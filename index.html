@@ -1800,7 +1800,7 @@
   }
   function parseProductFromLocation() {
     const path = window.location.pathname || "";
-    const m = path.match(/\\/producto(?:s)?\\/([^\\/#?]+)/i) || path.match(/\\/product\\/([^\\/#?]+)/i);
+    const m = path.match(/\/producto(?:s)?\/([^\/#?]+)/i) || path.match(/\/product\/([^\/#?]+)/i);
     if (m) return m[1];
     const q = new URLSearchParams(window.location.search);
     return q.get("producto") || q.get("product") || null;
@@ -3267,7 +3267,7 @@
       } catch (err) {
         console.warn("[clubcito]", err);
         showTyping(false);
-        const msg = (err && err.message) ? String(err.message).replace(/^FirebaseError:\\s*/i, "") : "";
+        const msg = (err && err.message) ? String(err.message).replace(/^FirebaseError:\s*/i, "") : "";
         bubble(msg && msg.length < 180 ? msg : "Tuve un problema de conexión. Probá de nuevo o escribinos por WhatsApp al local.", "bot");
       } finally {
         busy = false; sendBtn.disabled = false;
