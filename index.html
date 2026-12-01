@@ -3256,10 +3256,27 @@
       if (busy || !message) return;
       busy = true; sendBtn.disabled = true; showTyping(true);
       try {
-        if (!functions) throw new Error("Servicio no disponible");
-        const fn = httpsCallable(functions, "clubcitoChat");
-        const res = await withTimeout(fn({ message, history: history.slice(-8) }), 40000);
-        const reply = (res && res.data && res.data.reply) || "No pude responder ahora. Escribinos por WhatsApp.";
+        const res = await withTimeout(
+  fetch("https://clubcito-chat.bauuorodaa.workers.dev/", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+      message,
+      history: history.slice(-8)
+    })
+  }),
+  40000
+);
+
+const data = await res.json();
+
+if (!res.ok) {
+  throw new Error(data.error || "Error de conexión con Clubcito");
+}
+
+const reply = data.reply || "No pude responder ahora. Escribinos por WhatsApp.";
         history.push({ role: "user", text: message });
         history.push({ role: "model", text: reply });
         showTyping(false);
