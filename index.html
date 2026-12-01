@@ -217,6 +217,65 @@
   .trk-step.done::before, .trk-step.cur::before { background: #c9a24b; }
   .trk-step.cur { color: #efe6d8; font-weight: 600; }
   .trk-step.cur .trk-dot { border-color: #c9a24b; color: #e6cf9c; box-shadow: 0 0 0 4px rgba(201,162,75,.25); }
+
+  /* ---- Clubcito assistant ---- */
+  #clubcito-root { position: fixed; z-index: 90; right: 1rem; bottom: 1rem; font-family: Inter, system-ui, sans-serif; }
+  @media (max-width: 640px) { #clubcito-root { right: .75rem; bottom: .75rem; left: .75rem; } }
+  #clubcito-fab {
+    display: inline-flex; align-items: center; gap: .65rem; padding: .85rem 1.15rem;
+    border-radius: 9999px; border: 1px solid rgba(201,162,75,.45); background: linear-gradient(135deg, #26161a, #1e1114);
+    color: #e6cf9c; box-shadow: 0 12px 32px -12px rgba(0,0,0,.7), 0 0 0 1px rgba(201,162,75,.12);
+    cursor: pointer; transition: transform .2s, box-shadow .2s, background .2s;
+  }
+  #clubcito-fab:hover { transform: translateY(-2px); box-shadow: 0 16px 36px -12px rgba(201,162,75,.35); }
+  #clubcito-fab .cda-fab-label { font-size: .82rem; font-weight: 500; max-width: 14rem; text-align: left; line-height: 1.25; }
+  @media (max-width: 420px) { #clubcito-fab .cda-fab-label { display: none; } }
+  #clubcito-panel {
+    position: absolute; right: 0; bottom: calc(100% + .75rem); width: min(100vw - 1.5rem, 380px);
+    height: min(72vh, 560px); display: flex; flex-direction: column;
+    border-radius: 1.15rem; border: 1px solid rgba(201,162,75,.28);
+    background: rgba(38,22,26,.96); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    box-shadow: 0 28px 60px -20px rgba(0,0,0,.85); overflow: hidden;
+    opacity: 0; transform: translateY(12px) scale(.98); pointer-events: none;
+    transition: opacity .28s ease, transform .28s cubic-bezier(.16,1,.3,1);
+  }
+  #clubcito-panel.open { opacity: 1; transform: none; pointer-events: auto; }
+  #clubcito-header {
+    display: flex; align-items: center; gap: .75rem; padding: .9rem 1rem;
+    border-bottom: 1px solid rgba(201,162,75,.2); background: linear-gradient(180deg, rgba(201,162,75,.08), transparent);
+  }
+  #clubcito-header .avatar {
+    width: 40px; height: 40px; border-radius: 9999px; background: radial-gradient(circle at 30% 30%, #e6cf9c, #7c1f2f);
+    display: grid; place-items: center; color: #140b0c; font-weight: 700; font-size: 14px; flex-shrink: 0;
+  }
+  #clubcito-msgs { flex: 1; overflow-y: auto; padding: 1rem; display: flex; flex-direction: column; gap: .65rem; }
+  .cda-bubble { max-width: 88%; padding: .7rem .9rem; border-radius: 1rem; font-size: .875rem; line-height: 1.45; }
+  .cda-bubble.bot { align-self: flex-start; background: rgba(20,11,12,.65); border: 1px solid rgba(201,162,75,.2); color: #efe6d8; border-bottom-left-radius: .35rem; }
+  .cda-bubble.user { align-self: flex-end; background: rgba(201,162,75,.18); border: 1px solid rgba(201,162,75,.35); color: #e6cf9c; border-bottom-right-radius: .35rem; }
+  .cda-typing { align-self: flex-start; display: inline-flex; gap: 4px; padding: .6rem .85rem; }
+  .cda-typing span { width: 6px; height: 6px; border-radius: 50%; background: #c9a24b; animation: cdaDot 1.2s infinite ease-in-out; }
+  .cda-typing span:nth-child(2) { animation-delay: .15s; } .cda-typing span:nth-child(3) { animation-delay: .3s; }
+  @keyframes cdaDot { 0%, 80%, 100% { opacity: .3; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-3px); } }
+  #clubcito-suggest { display: flex; flex-wrap: wrap; gap: .4rem; padding: 0 1rem .5rem; }
+  #clubcito-suggest button {
+    font-size: 11px; padding: .35rem .65rem; border-radius: 9999px; border: 1px solid rgba(201,162,75,.3);
+    background: transparent; color: #e6cf9c; cursor: pointer;
+  }
+  #clubcito-suggest button:hover { background: rgba(201,162,75,.12); }
+  #clubcito-form { display: flex; gap: .5rem; padding: .75rem; border-top: 1px solid rgba(201,162,75,.18); }
+  #clubcito-input {
+    flex: 1; border-radius: .75rem; border: 1px solid rgba(201,162,75,.25); background: rgba(20,11,12,.55);
+    color: #efe6d8; padding: .65rem .85rem; font-size: .9rem;
+  }
+  #clubcito-send {
+    border-radius: .75rem; border: 0; background: #c9a24b; color: #140b0c; font-weight: 600;
+    padding: 0 1rem; cursor: pointer;
+  }
+  #clubcito-send:disabled { opacity: .5; cursor: not-allowed; }
+  @media (prefers-reduced-motion: reduce) {
+    #clubcito-panel, #clubcito-fab, .cda-typing span { transition: none !important; animation: none !important; }
+  }
+
 </style>
 
 <meta property="og:site_name" content="Club del Anfitrión">
@@ -298,7 +357,7 @@
   .pp-thumb.on{border-color:#c9a45c;opacity:1}
   .pp-thumb img,.pp-thumb video{width:100%;height:100%;object-fit:cover}
 </style>
-<script>try{if(/[?&](producto|product)=/.test(location.search))document.documentElement.classList.add("pp-boot")}catch(e){}</script>
+<script>try{if(/[?&](producto|product)=/.test(location.search)||/\/producto(?:s)?\//i.test(location.pathname)||/\/product\//i.test(location.pathname))document.documentElement.classList.add("pp-boot")}catch(e){}</script>
 </head>
 
 <body class="font-sans text-cream antialiased selection:bg-gold selection:text-wine-black">
@@ -1705,6 +1764,48 @@
       cat ? `<button type="button" data-pp="cat" data-v="${esc(cat)}" class="hover:text-gold-soft underline-offset-2 hover:underline">${esc(cat)}</button>` : "",
       p.bodega ? `<span>${esc(p.bodega)}</span>` : "", `<span class="text-cream">${esc(p.titulo)}</span>`].filter(Boolean).join(`<span class="text-gold/40">›</span>`);
   }
+
+  /* —— URLs limpias de producto: /producto/slug-id —— */
+  function slugify(str) {
+    return String(str || "")
+      .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "")
+      .slice(0, 80) || "producto";
+  }
+  function productSlug(p) {
+    if (!p) return "";
+    const base = slugify(p.titulo || p.nombre || "producto");
+    const short = String(p.id || "").replace(/[^a-zA-Z0-9]/g, "").slice(-8) || "x";
+    return base + "-" + short;
+  }
+  function productPath(p) {
+    return "/producto/" + productSlug(p);
+  }
+  function findProductBySlugOrId(token) {
+    if (!token) return null;
+    const t = decodeURIComponent(String(token)).trim();
+    let p = S.products.find((x) => x.id === t);
+    if (p) return p;
+    // match trailing id fragment in slug
+    p = S.products.find((x) => productSlug(x) === t);
+    if (p) return p;
+    const short = t.split("-").pop();
+    if (short && short.length >= 4) {
+      p = S.products.find((x) => String(x.id || "").replace(/[^a-zA-Z0-9]/g, "").endsWith(short));
+      if (p) return p;
+    }
+    return null;
+  }
+  function parseProductFromLocation() {
+    const path = window.location.pathname || "";
+    const m = path.match(/\\/producto(?:s)?\\/([^\\/#?]+)/i) || path.match(/\\/product\\/([^\\/#?]+)/i);
+    if (m) return m[1];
+    const q = new URLSearchParams(window.location.search);
+    return q.get("producto") || q.get("product") || null;
+  }
+
   function openProductPage(id, push) {
     const p = S.products.find((x) => x.id === id);
     if (!p || p.oculto === true) return false;
@@ -1712,7 +1813,20 @@
     PG.p = p; PG.id = id; PG.qty = 1; PG.media = getMedia(p, 1200); PG.i = 0;
     renderProductPage();
     pgHideSections(true); pgEl.classList.remove("hidden"); document.documentElement.classList.remove("pp-boot");
-    if (push) { try { history.pushState({ producto: id }, "", `?producto=${encodeURIComponent(id)}`); } catch (_) {} }
+    if (push) {
+      try {
+        const pth = productPath(p);
+        history.pushState({ producto: id, slug: productSlug(p) }, p.titulo || "", pth);
+        document.title = (p.titulo || "Producto") + " | Club del Anfitrión";
+        const can = document.querySelector('link[rel="canonical"]');
+        if (can) can.href = "https://clubdelanfitrion.com.ar" + pth;
+        // Open Graph dinámico básico
+        const ogt = document.querySelector('meta[property="og:title"]');
+        if (ogt) ogt.setAttribute("content", document.title);
+        const ogu = document.querySelector('meta[property="og:url"]');
+        if (ogu) ogu.setAttribute("content", "https://clubdelanfitrion.com.ar" + pth);
+      } catch (_) {}
+    }
     PG.open = true;
     document.title = `${p.titulo} | Club del Anfitrión`;
     window.scrollTo(0, 0);
@@ -1724,12 +1838,13 @@
     pgBox.querySelectorAll("video").forEach((v) => { try { v.pause(); } catch (_) {} });
     pgBox.innerHTML = ""; document.title = PG.title;
     if (mode === "pop") return;
-    try { if (mode === "silent") history.replaceState(null, "", window.location.pathname); else history.pushState(null, "", window.location.pathname); } catch (_) {}
+    try { const home = "/"; if (mode === "silent") history.replaceState(null, "", home); else history.pushState(null, "", home); const can = document.querySelector('link[rel="canonical"]'); if (can) can.href = "https://clubdelanfitrion.com.ar/"; } catch (_) {}
     if (mode !== "silent") { const t = $("productos"); if (t) setTimeout(() => t.scrollIntoView(), 30); }
   }
   window.addEventListener("popstate", () => {
-    const id = new URLSearchParams(window.location.search).get("producto");
-    if (id && S.products.some((x) => x.id === id)) openProductPage(id, false); else closeProductPage("pop");
+    const token = parseProductFromLocation();
+    const found = findProductBySlugOrId(token);
+    if (found) openProductPage(found.id, false); else if (token) closeProductPage("pop");
   });
   $("pp-back").addEventListener("click", () => closeProductPage());
   document.addEventListener("click", (e) => { if (PG.open && e.target.closest('a[href^="#"]')) closeProductPage("silent"); });
@@ -3067,7 +3182,135 @@
   });
 
   $("auth-reg-dni").addEventListener("input", (e) => { const c = e.target.value.replace(/\D/g, "").slice(0, 8); if (c !== e.target.value) e.target.value = c; });
+
+  /* ============================================================
+   *  CLUBCITO — asistente (Cloud Function clubcitoChat)
+   * ============================================================ */
+  (function initClubcito() {
+    const panel = document.getElementById("clubcito-panel");
+    const fab = document.getElementById("clubcito-fab");
+    const msgs = document.getElementById("clubcito-msgs");
+    const form = document.getElementById("clubcito-form");
+    const input = document.getElementById("clubcito-input");
+    const sendBtn = document.getElementById("clubcito-send");
+    const suggest = document.getElementById("clubcito-suggest");
+    if (!panel || !fab || !form) return;
+
+    let open = false;
+    let busy = false;
+    const history = [];
+    const SUGGESTIONS = [
+      "¿Qué promociones hay disponibles?",
+      "¿Hay algún cupón de descuento?",
+      "¿Qué beneficios puedo canjear?",
+      "¿Cuáles son los horarios de atención?",
+      "¿Dónde están ubicados?",
+      "¿Cómo funciona el Club de Clientes?"
+    ];
+
+    function bubble(text, who) {
+      const el = document.createElement("div");
+      el.className = "cda-bubble " + (who === "user" ? "user" : "bot");
+      el.textContent = text;
+      msgs.appendChild(el);
+      msgs.scrollTop = msgs.scrollHeight;
+    }
+    function showTyping(on) {
+      const old = msgs.querySelector(".cda-typing");
+      if (old) old.remove();
+      if (!on) return;
+      const el = document.createElement("div");
+      el.className = "cda-typing";
+      el.innerHTML = "<span></span><span></span><span></span>";
+      el.setAttribute("aria-label", "Clubcito está escribiendo");
+      msgs.appendChild(el);
+      msgs.scrollTop = msgs.scrollHeight;
+    }
+    function renderSuggest() {
+      suggest.innerHTML = "";
+      SUGGESTIONS.forEach((q) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.textContent = q;
+        b.addEventListener("click", () => { input.value = q; form.requestSubmit(); });
+        suggest.appendChild(b);
+      });
+    }
+    function setOpen(v) {
+      open = v;
+      panel.classList.toggle("open", open);
+      panel.setAttribute("aria-hidden", open ? "false" : "true");
+      fab.setAttribute("aria-expanded", open ? "true" : "false");
+      if (open) {
+        if (!msgs.childElementCount) {
+          bubble("¡Hola! Soy Clubcito, el asistente de Club del Anfitrión. ¿En qué puedo ayudarte hoy?", "bot");
+          renderSuggest();
+        }
+        setTimeout(() => input.focus(), 200);
+      }
+    }
+    fab.addEventListener("click", () => setOpen(!open));
+    document.getElementById("clubcito-close")?.addEventListener("click", () => setOpen(false));
+
+    async function ask(message) {
+      if (busy || !message) return;
+      busy = true; sendBtn.disabled = true; showTyping(true);
+      try {
+        if (!functions) throw new Error("Servicio no disponible");
+        const fn = httpsCallable(functions, "clubcitoChat");
+        const res = await withTimeout(fn({ message, history: history.slice(-8) }), 40000);
+        const reply = (res && res.data && res.data.reply) || "No pude responder ahora. Escribinos por WhatsApp.";
+        history.push({ role: "user", text: message });
+        history.push({ role: "model", text: reply });
+        showTyping(false);
+        bubble(reply, "bot");
+      } catch (err) {
+        console.warn("[clubcito]", err);
+        showTyping(false);
+        const msg = (err && err.message) ? String(err.message).replace(/^FirebaseError:\\s*/i, "") : "";
+        bubble(msg && msg.length < 180 ? msg : "Tuve un problema de conexión. Probá de nuevo o escribinos por WhatsApp al local.", "bot");
+      } finally {
+        busy = false; sendBtn.disabled = false;
+      }
+    }
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const message = input.value.trim();
+      if (!message) return;
+      bubble(message, "user");
+      input.value = "";
+      suggest.innerHTML = "";
+      ask(message);
+    });
+  })();
+
   renderCart();
 </script>
+
+<!-- CLUBCITO — Asistente IA -->
+<div id="clubcito-root" aria-live="polite">
+  <div id="clubcito-panel" role="dialog" aria-label="Chat con Clubcito" aria-hidden="true">
+    <div id="clubcito-header">
+      <div class="avatar" aria-hidden="true">C</div>
+      <div class="min-w-0 flex-1">
+        <p class="text-cream font-medium text-sm leading-tight">Clubcito</p>
+        <p class="text-stone text-xs">Tu asistente de Club del Anfitrión · <span id="clubcito-status">En línea</span></p>
+      </div>
+      <button type="button" id="clubcito-close" class="text-stone hover:text-gold-soft p-1" aria-label="Cerrar chat">✕</button>
+    </div>
+    <div id="clubcito-msgs"></div>
+    <div id="clubcito-suggest"></div>
+    <form id="clubcito-form" autocomplete="off">
+      <input id="clubcito-input" type="text" maxlength="800" placeholder="Escribí tu consulta…" aria-label="Mensaje para Clubcito">
+      <button type="submit" id="clubcito-send">Enviar</button>
+    </form>
+  </div>
+  <button type="button" id="clubcito-fab" aria-expanded="false" aria-controls="clubcito-panel">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M21 15a4 4 0 0 1-4 4H8l-5 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4z"/></svg>
+    <span class="cda-fab-label">¿Necesitás ayuda? Escribile a Clubcito</span>
+  </button>
+</div>
+
 </body>
 </html>
