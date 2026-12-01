@@ -30,38 +30,79 @@
     },
   };
 </script>
+
 <style>
   html { scroll-behavior: smooth; }
   body {
-    background-color: #140b0c;
+    background-color: #0c0708;
     background-image:
-      radial-gradient(ellipse 90% 60% at 15% -10%, rgba(124,31,47,0.28), transparent 60%),
-      radial-gradient(ellipse 70% 50% at 100% 0%, rgba(201,162,75,0.06), transparent 55%);
+      radial-gradient(ellipse 90% 55% at 10% -15%, rgba(124,31,47,0.32), transparent 55%),
+      radial-gradient(ellipse 70% 45% at 100% 0%, rgba(201,162,75,0.07), transparent 50%),
+      radial-gradient(ellipse 50% 40% at 50% 100%, rgba(92,17,40,0.15), transparent 60%);
+    min-height: 100vh;
   }
   .hairline { background: linear-gradient(90deg, transparent, rgba(201,162,75,.55), transparent); height: 1px; }
   .label-serif { font-family: "Fraunces", serif; font-style: italic; }
-  .btn-press { transition: transform .18s ease, box-shadow .25s ease; }
-  .btn-press:hover { transform: translateY(-1px); box-shadow: 0 8px 20px -10px rgba(201,162,75,.5); }
+  .btn-press { transition: transform .18s ease, box-shadow .25s ease, background .2s, border-color .2s; }
+  .btn-press:hover { transform: translateY(-1px); box-shadow: 0 10px 24px -12px rgba(201,162,75,.45); }
   .btn-press:active { transform: scale(.98); }
   input:focus, textarea:focus, button:focus-visible, a:focus-visible {
     outline: 2px solid #c9a24b; outline-offset: 2px;
   }
-  .tab-btn.active { background: rgba(201,162,75,.18); color: #e6cf9c; border-color: rgba(201,162,75,.45); }
+  .tab-btn {
+    transition: background .2s, color .2s, border-color .2s, transform .15s;
+  }
+  .tab-btn.active {
+    background: linear-gradient(135deg, rgba(201,162,75,.22), rgba(124,31,47,.18));
+    color: #e6cf9c; border-color: rgba(201,162,75,.5);
+    box-shadow: 0 0 0 1px rgba(201,162,75,.12), inset 0 1px 0 rgba(255,255,255,.04);
+  }
+  .tab-btn:hover:not(.active) { border-color: rgba(201,162,75,.35); color: #efe6d8; }
   #toast-box { position: fixed; top: 1rem; right: 1rem; z-index: 200; display: flex; flex-direction: column; gap: .5rem; }
-  .toast { min-width: 240px; max-width: 340px; }
-  .card { border: 1px solid rgba(201,162,75,.15); background: rgba(38,22,26,.55); border-radius: 1rem; }
+  .toast { min-width: 240px; max-width: 340px; animation: toastIn .35s ease; }
+  @keyframes toastIn { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
+  .card {
+    border: 1px solid rgba(201,162,75,.14);
+    background: linear-gradient(165deg, rgba(48,28,34,.72), rgba(28,16,20,.78));
+    border-radius: 1.15rem;
+    box-shadow: 0 18px 40px -24px rgba(0,0,0,.75), inset 0 1px 0 rgba(255,255,255,.03);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
   .cred-card {
-    background: linear-gradient(145deg, #26161a 0%, #1e1114 50%, #140b0c 100%);
-    border: 1px solid rgba(201,162,75,.35);
-    box-shadow: 0 20px 40px -20px rgba(0,0,0,.7), inset 0 1px 0 rgba(201,162,75,.15);
+    background:
+      linear-gradient(145deg, rgba(48,28,34,.95) 0%, rgba(30,17,20,.98) 45%, rgba(20,11,12,1) 100%);
+    border: 1px solid rgba(201,162,75,.38);
+    box-shadow:
+      0 24px 48px -20px rgba(0,0,0,.8),
+      inset 0 1px 0 rgba(201,162,75,.18),
+      0 0 0 1px rgba(0,0,0,.3);
+    position: relative;
+    overflow: hidden;
+  }
+  .cred-card::before {
+    content: "";
+    position: absolute; inset: -40% -20% auto auto; width: 60%; height: 80%;
+    background: radial-gradient(circle, rgba(201,162,75,.12), transparent 70%);
+    pointer-events: none;
   }
   .progress-bar {
-    height: 8px; border-radius: 9999px; background: rgba(201,162,75,.15); overflow: hidden;
+    height: 10px; border-radius: 9999px; background: rgba(201,162,75,.12); overflow: hidden;
+    border: 1px solid rgba(201,162,75,.15);
   }
   .progress-fill {
     height: 100%; border-radius: 9999px;
-    background: linear-gradient(90deg, #c9a24b, #e6cf9c);
-    transition: width .6s ease;
+    background: linear-gradient(90deg, #a8842f, #c9a24b, #e6cf9c);
+    box-shadow: 0 0 12px rgba(201,162,75,.35);
+    transition: width .7s cubic-bezier(.16,1,.3,1);
+  }
+  .stat-glow {
+    position: relative;
+  }
+  .stat-glow::after {
+    content: ""; position: absolute; inset: auto 20% -30% 20%; height: 40%;
+    background: radial-gradient(ellipse, rgba(201,162,75,.15), transparent 70%);
+    pointer-events: none;
   }
   .trk { display: flex; align-items: flex-start; }
   .trk-step { flex: 1; text-align: center; position: relative; font-size: 10px; line-height: 1.25; color: #b4a293; padding: 0 2px; }
@@ -80,8 +121,35 @@
   .trk-step.done::before, .trk-step.cur::before { background: #c9a24b; }
   .trk-step.cur { color: #efe6d8; font-weight: 600; }
   .trk-step.cur .trk-dot { border-color: #c9a24b; color: #e6cf9c; box-shadow: 0 0 0 3px rgba(201,162,75,.25); }
-  .modal-backdrop { background: rgba(20,11,12,.75); backdrop-filter: blur(6px); }
+  .modal-backdrop { background: rgba(12,7,8,.78); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+  .fade-up { animation: fadeUp .5s cubic-bezier(.16,1,.3,1) both; }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+  .skeleton {
+    background: linear-gradient(90deg, rgba(255,255,255,.04) 25%, rgba(255,255,255,.09) 50%, rgba(255,255,255,.04) 75%);
+    background-size: 200% 100%; animation: shimmer 1.4s ease infinite; border-radius: .5rem;
+  }
+  @keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+  .empty-state {
+    border: 1px dashed rgba(201,162,75,.25); border-radius: 1rem; padding: 2.5rem 1.5rem; text-align: center;
+    background: rgba(20,11,12,.35);
+  }
+  .nivel-pill {
+    display: inline-flex; align-items: center; gap: .35rem;
+    padding: .25rem .7rem; border-radius: 9999px; font-size: 11px; font-weight: 600; letter-spacing: .04em;
+    border: 1px solid rgba(201,162,75,.4); background: rgba(201,162,75,.12); color: #e6cf9c;
+  }
+  .glass-panel {
+    background: rgba(38,22,26,.55);
+    border: 1px solid rgba(201,162,75,.18);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .fade-up, .toast, .progress-fill, .skeleton { animation: none !important; transition: none !important; }
+  }
 </style>
+
 <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
 </head>
 <body class="font-sans text-cream antialiased min-h-screen">
