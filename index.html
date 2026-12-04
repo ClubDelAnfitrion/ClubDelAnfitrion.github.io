@@ -219,63 +219,306 @@
   .trk-step.cur .trk-dot { border-color: #c9a24b; color: #e6cf9c; box-shadow: 0 0 0 4px rgba(201,162,75,.25); }
 
   /* ---- Clubcito assistant ---- */
-  #clubcito-root { position: fixed; z-index: 90; right: 1rem; bottom: 1rem; font-family: Inter, system-ui, sans-serif; }
-  @media (max-width: 640px) { #clubcito-root { right: .75rem; bottom: .75rem; left: .75rem; } }
-  #clubcito-fab {
-    display: inline-flex; align-items: center; gap: .65rem; padding: .85rem 1.15rem;
-    border-radius: 9999px; border: 1px solid rgba(201,162,75,.45); background: linear-gradient(135deg, #26161a, #1e1114);
-    color: #e6cf9c; box-shadow: 0 12px 32px -12px rgba(0,0,0,.7), 0 0 0 1px rgba(201,162,75,.12);
-    cursor: pointer; transition: transform .2s, box-shadow .2s, background .2s;
+  /* ---- Clubcito assistant (versión final) ---- */
+  #clubcito-root {
+    position: fixed;
+    z-index: 90;
+    right: 1rem;
+    bottom: 1rem;
+    font-family: Inter, system-ui, sans-serif;
   }
-  #clubcito-fab:hover { transform: translateY(-2px); box-shadow: 0 16px 36px -12px rgba(201,162,75,.35); }
-  #clubcito-fab .cda-fab-label { font-size: .82rem; font-weight: 500; max-width: 14rem; text-align: left; line-height: 1.25; }
-  @media (max-width: 420px) { #clubcito-fab .cda-fab-label { display: none; } }
-  #clubcito-panel {
-    position: absolute; right: 0; bottom: calc(100% + .75rem); width: min(100vw - 1.5rem, 380px);
-    height: min(72vh, 560px); display: flex; flex-direction: column;
-    border-radius: 1.15rem; border: 1px solid rgba(201,162,75,.28);
-    background: rgba(38,22,26,.96); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
-    box-shadow: 0 28px 60px -20px rgba(0,0,0,.85); overflow: hidden;
-    opacity: 0; transform: translateY(12px) scale(.98); pointer-events: none;
-    transition: opacity .28s ease, transform .28s cubic-bezier(.16,1,.3,1);
-  }
-  #clubcito-panel.open { opacity: 1; transform: none; pointer-events: auto; }
-  #clubcito-header {
-    display: flex; align-items: center; gap: .75rem; padding: .9rem 1rem;
-    border-bottom: 1px solid rgba(201,162,75,.2); background: linear-gradient(180deg, rgba(201,162,75,.08), transparent);
-  }
-  #clubcito-header .avatar {
-    width: 40px; height: 40px; border-radius: 9999px; background: radial-gradient(circle at 30% 30%, #e6cf9c, #7c1f2f);
-    display: grid; place-items: center; color: #140b0c; font-weight: 700; font-size: 14px; flex-shrink: 0;
-  }
-  #clubcito-msgs { flex: 1; overflow-y: auto; padding: 1rem; display: flex; flex-direction: column; gap: .65rem; }
-  .cda-bubble { max-width: 88%; padding: .7rem .9rem; border-radius: 1rem; font-size: .875rem; line-height: 1.45; }
-  .cda-bubble.bot { align-self: flex-start; background: rgba(20,11,12,.65); border: 1px solid rgba(201,162,75,.2); color: #efe6d8; border-bottom-left-radius: .35rem; }
-  .cda-bubble.user { align-self: flex-end; background: rgba(201,162,75,.18); border: 1px solid rgba(201,162,75,.35); color: #e6cf9c; border-bottom-right-radius: .35rem; }
-  .cda-typing { align-self: flex-start; display: inline-flex; gap: 4px; padding: .6rem .85rem; }
-  .cda-typing span { width: 6px; height: 6px; border-radius: 50%; background: #c9a24b; animation: cdaDot 1.2s infinite ease-in-out; }
-  .cda-typing span:nth-child(2) { animation-delay: .15s; } .cda-typing span:nth-child(3) { animation-delay: .3s; }
-  @keyframes cdaDot { 0%, 80%, 100% { opacity: .3; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-3px); } }
-  #clubcito-suggest { display: flex; flex-wrap: wrap; gap: .4rem; padding: 0 1rem .5rem; }
-  #clubcito-suggest button {
-    font-size: 11px; padding: .35rem .65rem; border-radius: 9999px; border: 1px solid rgba(201,162,75,.3);
-    background: transparent; color: #e6cf9c; cursor: pointer;
-  }
-  #clubcito-suggest button:hover { background: rgba(201,162,75,.12); }
-  #clubcito-form { display: flex; gap: .5rem; padding: .75rem; border-top: 1px solid rgba(201,162,75,.18); }
-  #clubcito-input {
-    flex: 1; border-radius: .75rem; border: 1px solid rgba(201,162,75,.25); background: rgba(20,11,12,.55);
-    color: #efe6d8; padding: .65rem .85rem; font-size: .9rem;
-  }
-  #clubcito-send {
-    border-radius: .75rem; border: 0; background: #c9a24b; color: #140b0c; font-weight: 600;
-    padding: 0 1rem; cursor: pointer;
-  }
-  #clubcito-send:disabled { opacity: .5; cursor: not-allowed; }
-  @media (prefers-reduced-motion: reduce) {
-    #clubcito-panel, #clubcito-fab, .cda-typing span { transition: none !important; animation: none !important; }
+  @media (max-width: 640px) {
+    #clubcito-root {
+      right: .75rem;
+      bottom: 5.5rem;
+      left: auto;
+    }
   }
 
+  #clubcito-fab {
+    display: inline-flex;
+    align-items: center;
+    gap: .65rem;
+    padding: .85rem 1.15rem;
+    border-radius: 9999px;
+    border: 1px solid rgba(201,162,75,.45);
+    background: linear-gradient(135deg, #26161a, #1e1114);
+    color: #e6cf9c;
+    box-shadow: 0 12px 32px -12px rgba(0,0,0,.7), 0 0 0 1px rgba(201,162,75,.12);
+    cursor: pointer;
+    transition: transform .25s cubic-bezier(.16,1,.3,1), opacity .25s, box-shadow .25s, visibility .25s;
+  }
+  #clubcito-fab:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 16px 36px -12px rgba(201,162,75,.35);
+  }
+  #clubcito-fab .cda-fab-label {
+    font-size: .82rem;
+    font-weight: 500;
+    max-width: 14rem;
+    text-align: left;
+    line-height: 1.25;
+  }
+  @media (max-width: 420px) {
+    #clubcito-fab .cda-fab-label { display: none; }
+    #clubcito-fab { padding: .9rem; }
+  }
+
+  #clubcito-root.is-open #clubcito-fab {
+    opacity: 0;
+    visibility: hidden;
+    transform: scale(.85) translateY(8px);
+    pointer-events: none;
+  }
+
+  #clubcito-panel {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: min(100vw - 1.5rem, 400px);
+    height: min(78vh, 620px);
+    display: flex;
+    flex-direction: column;
+    border-radius: 1.25rem;
+    border: 1px solid rgba(201,162,75,.28);
+    background: rgba(38,22,26,.97);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    box-shadow: 0 28px 60px -20px rgba(0,0,0,.85);
+    overflow: hidden;
+    opacity: 0;
+    transform: translateY(18px) scale(.96);
+    pointer-events: none;
+    transition: opacity .32s cubic-bezier(.16,1,.3,1), transform .32s cubic-bezier(.16,1,.3,1);
+  }
+  #clubcito-panel.open {
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+  }
+  @media (max-width: 640px) {
+    #clubcito-panel {
+      width: calc(100vw - 1.5rem);
+      height: min(82vh, 640px);
+      bottom: 0;
+      right: 0;
+    }
+  }
+
+  #clubcito-header {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    padding: .9rem 1rem;
+    border-bottom: 1px solid rgba(201,162,75,.2);
+    background: linear-gradient(180deg, rgba(201,162,75,.08), transparent);
+    flex-shrink: 0;
+  }
+  #clubcito-header .avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 9999px;
+    background: radial-gradient(circle at 30% 30%, #e6cf9c, #7c1f2f);
+    display: grid;
+    place-items: center;
+    color: #140b0c;
+    font-weight: 700;
+    font-size: 14px;
+    flex-shrink: 0;
+  }
+
+  #clubcito-msgs {
+    flex: 1;
+    overflow-y: auto;
+    padding: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: .75rem;
+    scroll-behavior: smooth;
+  }
+
+  .cda-bubble {
+    max-width: 90%;
+    padding: .75rem .95rem;
+    border-radius: 1.05rem;
+    font-size: .9rem;
+    line-height: 1.45;
+    white-space: pre-wrap;
+  }
+  .cda-bubble.bot {
+    align-self: flex-start;
+    background: rgba(20,11,12,.65);
+    border: 1px solid rgba(201,162,75,.2);
+    color: #efe6d8;
+    border-bottom-left-radius: .35rem;
+  }
+  .cda-bubble.user {
+    align-self: flex-end;
+    background: rgba(201,162,75,.18);
+    border: 1px solid rgba(201,162,75,.35);
+    color: #e6cf9c;
+    border-bottom-right-radius: .35rem;
+  }
+
+  .cda-thinking {
+    align-self: flex-start;
+    display: flex;
+    flex-direction: column;
+    gap: .45rem;
+    max-width: 92%;
+    padding: .7rem .9rem;
+    border-radius: 1rem;
+    background: rgba(20,11,12,.55);
+    border: 1px solid rgba(201,162,75,.18);
+  }
+  .cda-thinking-row {
+    display: inline-flex;
+    align-items: center;
+    gap: .55rem;
+  }
+  .cda-wave {
+    display: inline-flex;
+    gap: 4px;
+    align-items: flex-end;
+    height: 14px;
+  }
+  .cda-wave span {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: #c9a24b;
+    animation: cdaWave 1.1s ease-in-out infinite;
+  }
+  .cda-wave span:nth-child(2) { animation-delay: .15s; }
+  .cda-wave span:nth-child(3) { animation-delay: .3s; }
+  @keyframes cdaWave {
+    0%, 60%, 100% { transform: translateY(0); opacity: .35; }
+    30% { transform: translateY(-5px); opacity: 1; }
+  }
+  .cda-status {
+    font-size: .8rem;
+    color: #b4a293;
+    line-height: 1.3;
+  }
+
+  .cda-products {
+    display: flex;
+    flex-direction: column;
+    gap: .55rem;
+    margin-top: .35rem;
+    width: 100%;
+  }
+  .cda-product-card {
+    display: flex;
+    gap: .7rem;
+    align-items: center;
+    padding: .55rem .65rem;
+    border-radius: .85rem;
+    border: 1px solid rgba(201,162,75,.25);
+    background: rgba(20,11,12,.55);
+    cursor: pointer;
+    transition: border-color .2s, background .2s, transform .15s;
+    text-align: left;
+    width: 100%;
+  }
+  .cda-product-card:hover {
+    border-color: rgba(201,162,75,.55);
+    background: rgba(201,162,75,.08);
+    transform: translateY(-1px);
+  }
+  .cda-product-card img {
+    width: 52px;
+    height: 52px;
+    object-fit: cover;
+    border-radius: .55rem;
+    background: #140b0c;
+    flex-shrink: 0;
+  }
+  .cda-product-card .info {
+    min-width: 0;
+    flex: 1;
+  }
+  .cda-product-card .title {
+    font-size: .82rem;
+    color: #efe6d8;
+    font-weight: 500;
+    line-height: 1.25;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .cda-product-card .price {
+    font-size: .8rem;
+    color: #e6cf9c;
+    margin-top: .2rem;
+    font-weight: 600;
+  }
+  .cda-product-card .meta {
+    font-size: .7rem;
+    color: #b4a293;
+    margin-top: .1rem;
+  }
+
+  #clubcito-suggest {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .4rem;
+    padding: 0 1rem .55rem;
+    flex-shrink: 0;
+  }
+  #clubcito-suggest:empty { display: none; }
+  #clubcito-suggest button {
+    font-size: 11px;
+    padding: .38rem .7rem;
+    border-radius: 9999px;
+    border: 1px solid rgba(201,162,75,.3);
+    background: transparent;
+    color: #e6cf9c;
+    cursor: pointer;
+    transition: background .15s;
+  }
+  #clubcito-suggest button:hover {
+    background: rgba(201,162,75,.12);
+  }
+
+  #clubcito-form {
+    display: flex;
+    gap: .5rem;
+    padding: .75rem;
+    border-top: 1px solid rgba(201,162,75,.18);
+    flex-shrink: 0;
+    background: rgba(20,11,12,.25);
+  }
+  #clubcito-input {
+    flex: 1;
+    border-radius: .75rem;
+    border: 1px solid rgba(201,162,75,.25);
+    background: rgba(20,11,12,.55);
+    color: #efe6d8;
+    padding: .7rem .9rem;
+    font-size: .9rem;
+  }
+  #clubcito-input::placeholder { color: rgba(180,162,147,.55); }
+  #clubcito-send {
+    border-radius: .75rem;
+    border: 0;
+    background: #c9a24b;
+    color: #140b0c;
+    font-weight: 600;
+    padding: 0 1.1rem;
+    cursor: pointer;
+    transition: opacity .15s, transform .15s;
+  }
+  #clubcito-send:hover:not(:disabled) { transform: scale(1.03); }
+  #clubcito-send:disabled { opacity: .5; cursor: not-allowed; }
+
+  @media (prefers-reduced-motion: reduce) {
+    #clubcito-panel, #clubcito-fab, .cda-wave span {
+      transition: none !important;
+      animation: none !important;
+    }
+  }
 </style>
 
 <meta property="og:site_name" content="Club del Anfitrión">
@@ -3184,9 +3427,10 @@
   $("auth-reg-dni").addEventListener("input", (e) => { const c = e.target.value.replace(/\D/g, "").slice(0, 8); if (c !== e.target.value) e.target.value = c; });
 
   /* ============================================================
-   *  CLUBCITO — asistente (Cloud Function clubcitoChat)
+   *  CLUBCITO — asistente (versión final)
    * ============================================================ */
   (function initClubcito() {
+    const root = document.getElementById("clubcito-root");
     const panel = document.getElementById("clubcito-panel");
     const fab = document.getElementById("clubcito-fab");
     const msgs = document.getElementById("clubcito-msgs");
@@ -3194,19 +3438,33 @@
     const input = document.getElementById("clubcito-input");
     const sendBtn = document.getElementById("clubcito-send");
     const suggest = document.getElementById("clubcito-suggest");
-    if (!panel || !fab || !form) return;
+    if (!panel || !fab || !form || !root) return;
 
     let open = false;
     let busy = false;
     const history = [];
+    let statusTimer = null;
+
     const SUGGESTIONS = [
       "¿Qué promociones hay disponibles?",
-      "¿Hay algún cupón de descuento?",
-      "¿Qué beneficios puedo canjear?",
-      "¿Cuáles son los horarios de atención?",
+      "Busco cajas navideñas",
+      "¿Cuáles son los horarios?",
       "¿Dónde están ubicados?",
-      "¿Cómo funciona el Club de Clientes?"
+      "¿Cómo funciona el Club de Clientes?",
+      "Quiero un vino tinto para regalo"
     ];
+
+    const THINKING_STEPS = [
+      "Revisando el catálogo…",
+      "Buscando las mejores opciones…",
+      "Comparando precios y disponibilidad…",
+      "Preparando tu respuesta…"
+    ];
+
+    function fmtPrice(n) {
+      if (n == null || isNaN(Number(n))) return "Consultar precio";
+      return Number(n).toLocaleString("es-AR", { style: "currency", currency: "ARS", maximumFractionDigits: 0 });
+    }
 
     function bubble(text, who) {
       const el = document.createElement("div");
@@ -3214,80 +3472,154 @@
       el.textContent = text;
       msgs.appendChild(el);
       msgs.scrollTop = msgs.scrollHeight;
+      return el;
     }
-    function showTyping(on) {
-      const old = msgs.querySelector(".cda-typing");
-      if (old) old.remove();
-      if (!on) return;
-      const el = document.createElement("div");
-      el.className = "cda-typing";
-      el.innerHTML = "<span></span><span></span><span></span>";
-      el.setAttribute("aria-label", "Clubcito está escribiendo");
-      msgs.appendChild(el);
+
+    function renderProductCards(products) {
+      if (!Array.isArray(products) || !products.length) return;
+      const wrap = document.createElement("div");
+      wrap.className = "cda-products";
+
+      products.slice(0, 4).forEach((p) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "cda-product-card";
+        const img = p.imagen
+          ? `<img src="${esc(p.imagen)}" alt="" loading="lazy">`
+          : `<div style="width:52px;height:52px;border-radius:.55rem;background:#140b0c;display:grid;place-items:center;color:#c9a24b;font-size:18px;">🍷</div>`;
+        btn.innerHTML = `
+          ${img}
+          <div class="info">
+            <div class="title">${esc(p.titulo || "Producto")}</div>
+            <div class="price">${esc(fmtPrice(p.precio ?? p.precioLista))}</div>
+            ${p.bodega || p.categoria ? `<div class="meta">${esc([p.bodega, p.categoria].filter(Boolean).join(" · "))}</div>` : ""}
+          </div>`;
+        btn.addEventListener("click", () => {
+          if (typeof openDetail === "function") {
+            openDetail("producto", p.id);
+          } else {
+            input.value = `Contame más de ${p.titulo}`;
+            form.requestSubmit();
+          }
+        });
+        wrap.appendChild(btn);
+      });
+
+      msgs.appendChild(wrap);
       msgs.scrollTop = msgs.scrollHeight;
     }
+
+    function showThinking(on) {
+      const old = msgs.querySelector(".cda-thinking");
+      if (old) old.remove();
+      if (statusTimer) { clearInterval(statusTimer); statusTimer = null; }
+      if (!on) return;
+
+      const el = document.createElement("div");
+      el.className = "cda-thinking";
+      el.innerHTML = `
+        <div class="cda-thinking-row">
+          <div class="cda-wave" aria-hidden="true"><span></span><span></span><span></span></div>
+          <span class="cda-status" id="clubcito-thinking-status">${THINKING_STEPS[0]}</span>
+        </div>`;
+      msgs.appendChild(el);
+      msgs.scrollTop = msgs.scrollHeight;
+
+      let i = 0;
+      statusTimer = setInterval(() => {
+        i = (i + 1) % THINKING_STEPS.length;
+        const st = document.getElementById("clubcito-thinking-status");
+        if (st) st.textContent = THINKING_STEPS[i];
+      }, 1800);
+    }
+
     function renderSuggest() {
       suggest.innerHTML = "";
       SUGGESTIONS.forEach((q) => {
         const b = document.createElement("button");
         b.type = "button";
         b.textContent = q;
-        b.addEventListener("click", () => { input.value = q; form.requestSubmit(); });
+        b.addEventListener("click", () => {
+          input.value = q;
+          form.requestSubmit();
+        });
         suggest.appendChild(b);
       });
     }
+
     function setOpen(v) {
       open = v;
       panel.classList.toggle("open", open);
+      root.classList.toggle("is-open", open);
       panel.setAttribute("aria-hidden", open ? "false" : "true");
       fab.setAttribute("aria-expanded", open ? "true" : "false");
+
       if (open) {
         if (!msgs.childElementCount) {
           bubble("¡Hola! Soy Clubcito, el asistente de Club del Anfitrión. ¿En qué puedo ayudarte hoy?", "bot");
           renderSuggest();
         }
-        setTimeout(() => input.focus(), 200);
+        setTimeout(() => input.focus(), 220);
       }
     }
-    fab.addEventListener("click", () => setOpen(!open));
+
+    fab.addEventListener("click", () => setOpen(true));
     document.getElementById("clubcito-close")?.addEventListener("click", () => setOpen(false));
+
+    input.addEventListener("input", () => {
+      if (input.value.trim().length > 0) {
+        suggest.innerHTML = "";
+      } else if (!busy && history.length === 0) {
+        renderSuggest();
+      }
+    });
 
     async function ask(message) {
       if (busy || !message) return;
-      busy = true; sendBtn.disabled = true; showTyping(true);
+      busy = true;
+      sendBtn.disabled = true;
+      suggest.innerHTML = "";
+      showThinking(true);
+
       try {
         const res = await withTimeout(
-  fetch("https://clubcito-chat.bauuorodaa.workers.dev/", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json"
-    },
-    body: JSON.stringify({
-      message,
-      history: history.slice(-8)
-    })
-  }),
-  40000
-);
+          fetch("https://clubcito-chat.bauuorodaa.workers.dev/", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              message,
+              history: history.slice(-8)
+            })
+          }),
+          40000
+        );
 
-const data = await res.json();
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Error de conexión con Clubcito");
 
-if (!res.ok) {
-  throw new Error(data.error || "Error de conexión con Clubcito");
-}
-
-const reply = data.reply || "No pude responder ahora. Escribinos por WhatsApp.";
+        const reply = data.reply || "No pude responder ahora. Escribinos por WhatsApp.";
         history.push({ role: "user", text: message });
         history.push({ role: "model", text: reply });
-        showTyping(false);
+
+        showThinking(false);
         bubble(reply, "bot");
+
+        if (Array.isArray(data.products) && data.products.length) {
+          renderProductCards(data.products);
+        }
       } catch (err) {
         console.warn("[clubcito]", err);
-        showTyping(false);
+        showThinking(false);
         const msg = (err && err.message) ? String(err.message).replace(/^FirebaseError:\s*/i, "") : "";
-        bubble(msg && msg.length < 180 ? msg : "Tuve un problema de conexión. Probá de nuevo o escribinos por WhatsApp al local.", "bot");
+        bubble(
+          msg && msg.length < 180
+            ? msg
+            : "Tuve un problema de conexión. Probá de nuevo o escribinos por WhatsApp al +54 9 3537 51-3148.",
+          "bot"
+        );
       } finally {
-        busy = false; sendBtn.disabled = false;
+        busy = false;
+        sendBtn.disabled = false;
       }
     }
 
