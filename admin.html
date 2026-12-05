@@ -16,8 +16,29 @@
 <link rel="preconnect" href="https://firestore.googleapis.com">
 <link rel="preconnect" href="https://res.cloudinary.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/admin-utilities.css">
-
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: {
+          wine: { DEFAULT: "#722f37", dark: "#5a252c", light: "#8b3a45", soft: "#a64d58" },
+          gold: { DEFAULT: "#c59d5f", soft: "#d4b57a", dark: "#a8844a" },
+          surface: "#f8f9fa",
+          card: "#ffffff",
+          ink: "#1a1a1a",
+          muted: "#6b7280",
+        },
+        fontFamily: { display: ['"Fraunces"', "serif"], sans: ['"Inter"', "sans-serif"] },
+        boxShadow: {
+          soft: "0 4px 24px -4px rgba(114,47,55,.08), 0 2px 8px -2px rgba(0,0,0,.04)",
+          card: "0 8px 30px -12px rgba(114,47,55,.12), 0 2px 6px -2px rgba(0,0,0,.04)",
+          modal: "0 25px 50px -12px rgba(0,0,0,.25)",
+        }
+      },
+    },
+  };
+</script>
 <style>
   :root { --wine: #722f37; --gold: #c59d5f; --surface: #f8f9fa; }
   html { scroll-behavior: smooth; }
@@ -95,8 +116,6 @@
   .order-card { border: 1px solid rgba(0,0,0,.08); background: #fff; border-radius: 1rem; }
   .status-badge { font-size: 11px; font-weight: 600; padding: 3px 10px; border-radius: 9999px; letter-spacing: .03em; }
 </style>
-<link rel="stylesheet" href="assets/admin.css">
-<script>try{document.documentElement.dataset.theme=localStorage.getItem("cda-admin-theme")||"dark"}catch{document.documentElement.dataset.theme="dark"}</script>
 </head>
 <body class="min-h-screen bg-surface text-ink antialiased">
 
@@ -312,11 +331,6 @@
                  class="flex-1 rounded-full bg-white border border-black/10 px-5 py-2.5 text-sm focus:border-gold shadow-soft">
           <button type="button" id="prod-new-btn" class="btn-press rounded-full bg-wine px-5 py-2.5 text-white text-sm font-medium hover:bg-wine-dark">+ Nuevo producto</button>
         </div>
-        <div class="admin-product-tools">
-          <label>Categoría<select id="prod-category"><option value="">Todas las categorías</option></select></label>
-          <label>Estado<select id="prod-status"><option value="">Todos los estados</option><option value="available">Disponibles</option><option value="unavailable">Sin disponibilidad</option><option value="public">Publicados</option><option value="hidden">Ocultos</option></select></label>
-          <button type="button" id="prod-view" aria-pressed="false">Vista cuadrícula</button><span id="prod-count" role="status"></span>
-        </div>
         <div id="prod-list" class="space-y-2">
           <div class="skeleton h-20 w-full"></div>
           <div class="skeleton h-20 w-full"></div>
@@ -444,7 +458,6 @@
         <!-- Contacto y horarios -->
         <div class="rounded-2xl bg-card border border-black/5 shadow-soft p-5 space-y-4">
           <h3 class="font-display text-xl">Contacto y horarios</h3>
-          <p class="text-muted text-sm">Clubcito consulta una copia pública de estos datos, separada de los datos de cobro.</p><button type="button" id="publish-contact" class="rounded-full border border-black/10 px-4 py-2 text-sm">Publicar contacto guardado en Clubcito</button>
           <div class="grid sm:grid-cols-2 gap-4">
             <div>
               <label class="block text-sm text-muted mb-1">WhatsApp</label>
@@ -595,8 +608,6 @@
             <input id="ef-precio-t" type="number" min="0" class="w-full rounded-xl bg-surface border border-black/10 px-4 py-2.5 text-sm">
           </div>
         </div>
-        <div class="grid grid-cols-2 gap-3"><label>Bodega / marca<input id="ef-bodega" class="w-full rounded-xl bg-surface border border-black/10 px-4 py-2.5 text-sm"></label><label>Stock (vacío: sin cantidad publicada)<input id="ef-stock" type="number" min="0" step="1" class="w-full rounded-xl bg-surface border border-black/10 px-4 py-2.5 text-sm"></label></div>
-        <label class="inline-flex items-center gap-2 text-sm"><input id="ef-hidden" type="checkbox"> Ocultar del catálogo</label><br>
         <label class="inline-flex items-center gap-2 text-sm"><input id="ef-disp" type="checkbox" checked> Disponible</label>
       </div>
       <!-- Promo fields -->
@@ -615,7 +626,7 @@
           </div>
           <div>
             <label class="block text-sm text-muted mb-1">Vigencia</label>
-            <input id="ef-pr-vigencia" type="date" class="w-full rounded-xl bg-surface border border-black/10 px-4 py-2.5 text-sm" placeholder="Hasta el 31/12">
+            <input id="ef-pr-vigencia" class="w-full rounded-xl bg-surface border border-black/10 px-4 py-2.5 text-sm" placeholder="Hasta el 31/12">
           </div>
           <div>
             <label class="block text-sm text-muted mb-1">Publicar desde</label>
@@ -680,8 +691,8 @@
       <!-- Media -->
       <div>
         <label class="block text-sm text-muted mb-2">Imágenes / Videos</label>
-        <div id="media-drop" role="button" tabindex="0" class="drop-zone rounded-xl p-6 text-center text-muted text-sm cursor-pointer">
-          Arrastrá archivos o hacé clic para seleccionar. Imágenes hasta 15 MB; videos hasta 100 MB. Usá las flechas para ordenar y «Portada» para elegir la imagen principal.
+        <div id="media-drop" class="drop-zone rounded-xl p-6 text-center text-muted text-sm cursor-pointer">
+          Arrastrá archivos o hacé clic para seleccionar
         </div>
         <input id="media-input" type="file" accept="image/*,video/*" multiple class="hidden">
         <div id="media-thumbs" class="flex flex-wrap gap-2 mt-3"></div>
@@ -724,7 +735,6 @@
         <label class="block text-sm text-muted mb-1">Vence (opcional)</label>
         <input id="cf-vence" type="date" class="w-full rounded-xl bg-surface border border-black/10 px-4 py-2.5 text-sm">
       </div>
-      <label class="inline-flex items-center gap-2 text-sm"><input id="cf-publico" type="checkbox"> Publicar este código en Clubcito (solo cupones generales)</label><br>
       <label class="inline-flex items-center gap-2 text-sm"><input id="cf-activo" type="checkbox" checked> Activo</label>
       <div class="flex gap-3 justify-end pt-2">
         <button type="button" id="cupon-cancel" class="rounded-full border border-black/10 px-5 py-2 text-sm text-muted">Cancelar</button>
@@ -750,7 +760,6 @@
         </select>
       </div>
     </div>
-    <div id="bulk-preview" role="status"></div>
     <div class="flex gap-3 justify-end mt-6">
       <button type="button" id="bulk-cancel" class="rounded-full border border-black/10 px-5 py-2 text-sm text-muted">Cancelar</button>
       <button type="button" id="bulk-apply" class="btn-press rounded-full bg-wine px-6 py-2 text-white text-sm font-medium">Aplicar</button>
@@ -766,7 +775,7 @@
   import {
     getFirestore, collection, doc, getDoc, getDocs, setDoc, addDoc, updateDoc,
     deleteDoc, query, where, orderBy, onSnapshot, serverTimestamp, writeBatch,
-    increment, limit, runTransaction
+    increment, limit
   } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
 
   const firebaseConfig = {
@@ -800,33 +809,6 @@
   let settings = {};
   let mediaFiles = [];
   let unsubPedidos = null;
-  let dataUnsubs = [], authGeneration = 0, adminAllowed = false, entityDirty = false, savingEntity = false, settingsDirty = false;
-  let socios = [], pointsSettings = {};
-  function stopData() {
-    dataUnsubs.splice(0).forEach(fn => fn()); unsubPedidos = null;
-    products=[]; promos=[]; events=[]; cupones=[]; mesas=[]; premios=[]; pedidos=[]; reservas=[]; socios=[];
-    clearTimeout(quickTimer);
-    document.getElementById('quick-results').replaceChildren();
-  }
-  function listen(ref, onNext, onError) {
-    const generation = authGeneration;
-    const stop = onSnapshot(ref, snap => { if (adminAllowed && generation === authGeneration) onNext(snap); }, error => {
-      if (generation !== authGeneration) return;
-      if (onError) onError(error); else toast('No se pudo actualizar una sección. Revisá conexión y permisos.', 'error');
-    });
-    dataUnsubs.push(stop); return stop;
-  }
-  window.addEventListener('beforeunload', e => { if (entityDirty || settingsDirty) { e.preventDefault(); e.returnValue=''; } });
-  document.getElementById('entity-modal').addEventListener('input', () => entityDirty=true);
-  document.getElementById('entity-modal').addEventListener('change', () => entityDirty=true);
-  document.getElementById('sec-ajustes').addEventListener('input', () => settingsDirty=true);
-  document.getElementById('sec-ajustes').addEventListener('change', () => settingsDirty=true);
-  function publicContact(d) { return Object.fromEntries(['whatsapp','email','address','horarios','horario','lunesViernes','sabados','domingosFeriados'].filter(k => d[k] !== undefined).map(k => [k,d[k]])); }
-  function couponPublic(c) { return c.publico === true ? {codigo:c.codigo,tipo:c.tipo,valor:c.valor,vence:c.vence||null,activo:c.activo === true,publico:true} : null; }
-  function syncCoupon(batch, id, fields) {
-    const projection = couponPublic(fields), ref = doc(db,'cupones_publicos',id);
-    if (projection) batch.set(ref, projection); else batch.delete(ref);
-  }
 
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;" }[c]));
   const money = (n) => (n == null || isNaN(Number(n))) ? "—" : new Intl.NumberFormat("es-AR", { style: "currency", currency: "ARS", maximumFractionDigits: 0 }).format(Number(n));
@@ -859,30 +841,40 @@
     fd.append("file", file);
     fd.append("upload_preset", CLOUDINARY_UPLOAD_PRESET);
     const endpoint = isVideo ? CLOUDINARY_VIDEO_URL : CLOUDINARY_IMAGE_URL;
-    const r = await fetch(endpoint, { method: "POST", body: fd, signal: AbortSignal.timeout(90000) });
+    const r = await fetch(endpoint, { method: "POST", body: fd });
     if (!r.ok) throw new Error("Error al subir archivo");
     const d = await r.json();
-    if (!d.secure_url || !/^https:\/\/res\.cloudinary\.com\//.test(d.secure_url)) throw new Error("Cloudinary no devolvió URL");
+    if (!d.secure_url) throw new Error("Cloudinary no devolvió URL");
     return d.secure_url;
   }
 
   /* Auth gate */
   onAuthStateChanged(auth, async (user) => {
-    const generation = ++authGeneration;
-    adminAllowed = false; stopData();
-    ['app-screen','login-screen','denied-screen'].forEach(id => document.getElementById(id).classList.add('hidden'));
-    document.getElementById('verify-screen').classList.remove('hidden');
-    if (!user) { document.getElementById('verify-screen').classList.add('hidden'); document.getElementById('login-screen').classList.remove('hidden'); return; }
-    let allowed = false;
+    document.getElementById("verify-screen").classList.add("hidden");
+    if (!user) {
+      document.getElementById("login-screen").classList.remove("hidden");
+      document.getElementById("app-screen").classList.add("hidden");
+      document.getElementById("denied-screen").classList.add("hidden");
+      return;
+    }
+    const isAdmin = user.email === ADMIN_EMAIL || (user.token && user.token.admin === true);
+    // Also check custom claims if available
+    let claimsAdmin = false;
     try {
-      const token = await user.getIdTokenResult(true);
-      allowed = token.claims.admin === true || token.claims.email === ADMIN_EMAIL && token.claims.email_verified === true;
-    } catch { toast('No se pudo verificar la autorización. Volvé a iniciar sesión.', 'error'); }
-    if (generation !== authGeneration || auth.currentUser?.uid !== user.uid) return;
-    adminAllowed = allowed;
-    document.getElementById('verify-screen').classList.add('hidden');
-    document.getElementById(allowed ? 'app-screen' : 'denied-screen').classList.remove('hidden');
-    if (allowed) { document.getElementById('admin-email-label').textContent = user.email || ''; bootData(); }
+      const token = await user.getIdTokenResult();
+      claimsAdmin = token.claims.admin === true;
+    } catch (_) {}
+    if (user.email === ADMIN_EMAIL || claimsAdmin) {
+      document.getElementById("login-screen").classList.add("hidden");
+      document.getElementById("denied-screen").classList.add("hidden");
+      document.getElementById("app-screen").classList.remove("hidden");
+      document.getElementById("admin-email-label").textContent = user.email || "";
+      bootData();
+    } else {
+      document.getElementById("login-screen").classList.add("hidden");
+      document.getElementById("app-screen").classList.add("hidden");
+      document.getElementById("denied-screen").classList.remove("hidden");
+    }
   });
 
   document.getElementById("login-form").addEventListener("submit", async (e) => {
@@ -951,52 +943,51 @@
   /* Boot data */
   function bootData() {
     showProgress(20);
-    listen(collection(db, "productos"), (snap) => {
-      products = snap.docs.map(d => ({ ...d.data(), id: d.id }));
+    onSnapshot(collection(db, "productos"), (snap) => {
+      products = snap.docs.map(d => ({ id: d.id, ...d.data() }));
       renderProducts();
       updateStats();
     });
-    listen(collection(db, "promociones"), (snap) => {
-      promos = snap.docs.map(d => ({ ...d.data(), id: d.id }));
+    onSnapshot(collection(db, "promociones"), (snap) => {
+      promos = snap.docs.map(d => ({ id: d.id, ...d.data() }));
       renderPromos();
       updateStats();
     });
-    listen(collection(db, "eventos"), (snap) => {
-      events = snap.docs.map(d => ({ ...d.data(), id: d.id }));
+    onSnapshot(collection(db, "eventos"), (snap) => {
+      events = snap.docs.map(d => ({ id: d.id, ...d.data() }));
       renderEventos();
       updateStats();
     });
-    listen(collection(db, "cupones"), (snap) => {
-      cupones = snap.docs.map(d => ({ ...d.data(), id: d.id }));
+    onSnapshot(collection(db, "cupones"), (snap) => {
+      cupones = snap.docs.map(d => ({ id: d.id, ...d.data() }));
       renderCupones();
       updateStats();
     });
-    listen(collection(db, "mesas"), (snap) => {
-      mesas = snap.docs.map(d => ({ ...d.data(), id: d.id }));
+    onSnapshot(collection(db, "mesas"), (snap) => {
+      mesas = snap.docs.map(d => ({ id: d.id, ...d.data() }));
       renderMesas();
     });
-    listen(collection(db, "premios_canje"), (snap) => {
-      premios = snap.docs.map(d => ({ ...d.data(), id: d.id }));
+    onSnapshot(collection(db, "premios_canje"), (snap) => {
+      premios = snap.docs.map(d => ({ id: d.id, ...d.data() }));
       renderPremios();
     }, () => {
       // fallback collection name
-      listen(collection(db, "canjes"), (snap) => {
-        premios = snap.docs.map(d => ({ ...d.data(), id: d.id }));
+      onSnapshot(collection(db, "canjes"), (snap) => {
+        premios = snap.docs.map(d => ({ id: d.id, ...d.data() }));
         renderPremios();
       });
     });
-    listen(collection(db, "reservas"), (snap) => {
-      reservas = snap.docs.map(d => ({ ...d.data(), id: d.id }))
+    onSnapshot(collection(db, "reservas"), (snap) => {
+      reservas = snap.docs.map(d => ({ id: d.id, ...d.data() }))
         .sort((a, b) => (b.creadoEn?.toMillis?.() || 0) - (a.creadoEn?.toMillis?.() || 0));
       renderReservas();
     });
-    listen(collection(db, "usuarios"), (snap) => {
-      socios = snap.docs.map(d => ({id:d.id,...d.data()}));
+    onSnapshot(collection(db, "usuarios"), (snap) => {
       document.getElementById("stat-socios").textContent = snap.size;
     });
-    listen(doc(db, "settings", "general"), (snap) => {
+    onSnapshot(doc(db, "settings", "general"), (snap) => {
       settings = snap.exists() ? snap.data() : {};
-      if (!settingsDirty) fillSettingsForm();
+      fillSettingsForm();
       if (settings.logoUrl) {
         ["side-logo", "login-logo", "verify-logo", "logo-preview"].forEach(id => {
           const el = document.getElementById(id);
@@ -1004,23 +995,16 @@
         });
       }
     });
-    listen(doc(db, 'settings', 'puntos'), snap => {
-      pointsSettings = snap.exists() ? snap.data() : {};
-      if (!settingsDirty) {
-        document.getElementById('set-pesos-punto').value = pointsSettings.pesosPorUnidad ?? '';
-        document.getElementById('set-puntos-unidad').value = pointsSettings.puntosPorUnidad ?? '';
-      }
-    });
     // Pedidos live
     if (unsubPedidos) unsubPedidos();
-    unsubPedidos = listen(query(collection(db, "pedidos"), orderBy("creadoEn", "desc"), limit(100)), (snap) => {
-      pedidos = snap.docs.map(d => ({ ...d.data(), id: d.id }));
+    unsubPedidos = onSnapshot(query(collection(db, "pedidos"), orderBy("creadoEn", "desc"), limit(100)), (snap) => {
+      pedidos = snap.docs.map(d => ({ id: d.id, ...d.data() }));
       renderPedidos();
     }, (err) => {
       console.warn("[pedidos]", err);
       // fallback without orderBy
-      listen(collection(db, "pedidos"), (snap) => {
-        pedidos = snap.docs.map(d => ({ ...d.data(), id: d.id }))
+      onSnapshot(collection(db, "pedidos"), (snap) => {
+        pedidos = snap.docs.map(d => ({ id: d.id, ...d.data() }))
           .sort((a, b) => (b.creadoEn?.toMillis?.() || 0) - (a.creadoEn?.toMillis?.() || 0));
         renderPedidos();
       });
@@ -1033,10 +1017,10 @@
     const pausados = products.length - activos;
     document.getElementById("stat-prod-activos").textContent = activos;
     document.getElementById("stat-prod-pausados").textContent = pausados;
-    document.getElementById("stat-promos").textContent = promos.filter(p => p.activo !== false && p.oculto!==true && (!p.publicarDesde || p.publicarDesde<=new Intl.DateTimeFormat("en-CA",{timeZone:"America/Argentina/Cordoba"}).format(new Date())) && /^\d{4}-\d{2}-\d{2}$/.test(p.vigencia||"") && p.vigencia>=new Intl.DateTimeFormat("en-CA",{timeZone:"America/Argentina/Cordoba"}).format(new Date())).length;
+    document.getElementById("stat-promos").textContent = promos.filter(p => p.activo !== false).length;
     document.getElementById("stat-cupones").textContent = cupones.filter(c => c.activo !== false).length;
     const nextEv = events
-      .filter(e => e.fecha && e.fecha >= new Intl.DateTimeFormat("en-CA", {timeZone:"America/Argentina/Cordoba"}).format(new Date()))
+      .filter(e => e.fecha)
       .sort((a, b) => String(a.fecha).localeCompare(String(b.fecha)))[0];
     document.getElementById("stat-evento").textContent = nextEv ? `${nextEv.titulo || "Evento"} · ${nextEv.fecha}` : "Sin eventos";
   }
@@ -1179,7 +1163,7 @@
         });
         // Acreditar puntos
         if (p.uid) {
-          const pts = Math.floor(Number(p.total || 0) / (pointsSettings.pesosPorUnidad || 100)) * (pointsSettings.puntosPorUnidad || 1);
+          const pts = Math.floor(Number(p.total || 0) / (settings.pesosPorUnidad || 100)) * (settings.puntosPorUnidad || 1);
           if (pts > 0) {
             await updateDoc(doc(db, "usuarios", p.uid), {
               puntos: increment(pts),
@@ -1321,13 +1305,8 @@
   /* ─── PRODUCTS (simplified list + existing modal logic) ─── */
   function renderProducts() {
     const q = (document.getElementById("prod-search")?.value || "").toLowerCase();
-    const norm = v => String(v||'').normalize('NFD').replace(/\p{M}/gu,'').toLowerCase();
-    const category = document.getElementById('prod-category').value, status = document.getElementById('prod-status').value;
-    const categoryEl = document.getElementById('prod-category');
-    categoryEl.innerHTML = '<option value="">Todas las categorías</option>' + [...new Set(products.map(p=>p.categoria).filter(Boolean))].sort().map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join(''); categoryEl.value=category;
-    let list = products.filter(p => (!category || p.categoria===category) && (!status || (status==='hidden' ? p.oculto===true : status==='public' ? p.oculto!==true : status==='available' ? p.disponible!==false && !(p.stock!=null && Number(p.stock)<=0) : p.disponible===false || p.stock!=null && Number(p.stock)<=0)));
-    if (q) list = list.filter(p => [p.titulo,p.categoria,p.bodega,p.codigoBarras].some(v=>norm(v).includes(norm(q))));
-    document.getElementById("prod-count").textContent = `${list.length} de ${products.length} productos`;
+    let list = products;
+    if (q) list = list.filter(p => (p.titulo || "").toLowerCase().includes(q) || (p.codigoBarras || "").includes(q));
     const el = document.getElementById("prod-list");
     if (!list.length) { el.innerHTML = '<p class="text-muted text-sm py-6 text-center">Sin productos.</p>'; return; }
     el.innerHTML = list.map(p => `
@@ -1337,11 +1316,11 @@
         </div>
         <div class="flex-1 min-w-0">
           <p class="font-medium truncate">${esc(p.titulo)}</p>
-          <p class="text-muted text-xs">${esc(p.categoria || "Sin categoría")} · ${p.oculto ? "Oculto · " : "Publicado · "}${money(p.precio)} ${p.disponible === false ? "· <span class='text-wine'>Pausado</span>" : ""}</p>
+          <p class="text-muted text-xs">${money(p.precio)} ${p.disponible === false ? "· <span class='text-wine'>Pausado</span>" : ""}</p>
         </div>
         <div class="flex gap-2">
-          <button type="button" data-edit-prod="${esc(p.id)}" class="rounded-full border border-wine/25 px-3 py-1.5 text-xs text-wine">Editar</button>
-          <button type="button" data-del-prod="${esc(p.id)}" class="rounded-full border border-red-200 px-3 py-1.5 text-xs text-red-600">Eliminar</button>
+          <button type="button" data-edit-prod="${p.id}" class="rounded-full border border-wine/25 px-3 py-1.5 text-xs text-wine">Editar</button>
+          <button type="button" data-del-prod="${p.id}" class="rounded-full border border-red-200 px-3 py-1.5 text-xs text-red-600">Eliminar</button>
         </div>
       </div>`).join("");
   }
@@ -1361,22 +1340,19 @@
     }
   });
 
-  ['prod-category','prod-status'].forEach(id=>document.getElementById(id).addEventListener('change',renderProducts));
-  document.getElementById('prod-view').addEventListener('click', e=>{ const grid=document.getElementById('prod-list').classList.toggle('admin-grid'); e.currentTarget.setAttribute('aria-pressed',String(grid)); e.currentTarget.textContent=grid?'Vista lista':'Vista cuadrícula'; });
   /* PROMOS */
   function renderPromos() {
     const el = document.getElementById("promo-list");
-    const filtered = promos.filter(p => String(p.titulo||"").toLowerCase().includes(document.getElementById("promo-search").value.toLowerCase()));
-    if (!filtered.length) { el.innerHTML = '<p class="text-muted text-sm py-6 text-center">Sin promociones.</p>'; return; }
-    el.innerHTML = filtered.map(p => `
+    if (!promos.length) { el.innerHTML = '<p class="text-muted text-sm py-6 text-center">Sin promociones.</p>'; return; }
+    el.innerHTML = promos.map(p => `
       <div class="flex flex-col sm:flex-row sm:items-center gap-3 rounded-xl border border-black/6 bg-card p-3 shadow-soft">
         <div class="flex-1 min-w-0">
           <p class="font-medium">${esc(p.titulo)}</p>
           <p class="text-muted text-xs">${money(p.precio)} · ${esc(p.vigencia || "")}</p>
         </div>
         <div class="flex gap-2">
-          <button type="button" data-edit-pr="${esc(p.id)}" class="rounded-full border border-wine/25 px-3 py-1.5 text-xs text-wine">Editar</button>
-          <button type="button" data-del-pr="${esc(p.id)}" class="rounded-full border border-red-200 px-3 py-1.5 text-xs text-red-600">Eliminar</button>
+          <button type="button" data-edit-pr="${p.id}" class="rounded-full border border-wine/25 px-3 py-1.5 text-xs text-wine">Editar</button>
+          <button type="button" data-del-pr="${p.id}" class="rounded-full border border-red-200 px-3 py-1.5 text-xs text-red-600">Eliminar</button>
         </div>
       </div>`).join("");
   }
@@ -1388,7 +1364,6 @@
     if (del) { if (!confirm("¿Eliminar?")) return; try { await deleteDoc(doc(db, "promociones", del.dataset.delPr)); toast("Eliminado"); } catch { toast("Error", "error"); } }
   });
 
-  document.getElementById("promo-search").addEventListener("input", renderPromos);
   /* EVENTOS */
   function renderEventos() {
     const el = document.getElementById("evento-list");
@@ -1400,8 +1375,8 @@
           <p class="text-muted text-xs">${esc(p.fecha)} ${esc(p.hora || "")} · ${esc(p.lugar || "")}</p>
         </div>
         <div class="flex gap-2">
-          <button type="button" data-edit-ev="${esc(p.id)}" class="rounded-full border border-wine/25 px-3 py-1.5 text-xs text-wine">Editar</button>
-          <button type="button" data-del-ev="${esc(p.id)}" class="rounded-full border border-red-200 px-3 py-1.5 text-xs text-red-600">Eliminar</button>
+          <button type="button" data-edit-ev="${p.id}" class="rounded-full border border-wine/25 px-3 py-1.5 text-xs text-wine">Editar</button>
+          <button type="button" data-del-ev="${p.id}" class="rounded-full border border-red-200 px-3 py-1.5 text-xs text-red-600">Eliminar</button>
         </div>
       </div>`).join("");
   }
@@ -1425,8 +1400,8 @@
           <p class="font-medium">${esc(m.nombre || m.titulo)}</p>
           <p class="text-muted text-xs">${m.capacidadMin || m.capacidad || "?"}–${m.capacidadMax || m.capacidad || "?"} pers. · ${m.disponible === false ? "No disponible" : "Disponible"}</p>
           <div class="flex gap-2 mt-2">
-            <button type="button" data-edit-mesa="${esc(m.id)}" class="rounded-full border border-wine/25 px-3 py-1 text-xs text-wine">Editar</button>
-            <button type="button" data-del-mesa="${esc(m.id)}" class="rounded-full border border-red-200 px-3 py-1 text-xs text-red-600">Eliminar</button>
+            <button type="button" data-edit-mesa="${m.id}" class="rounded-full border border-wine/25 px-3 py-1 text-xs text-wine">Editar</button>
+            <button type="button" data-del-mesa="${m.id}" class="rounded-full border border-red-200 px-3 py-1 text-xs text-red-600">Eliminar</button>
           </div>
         </div>
       </article>`;
@@ -1452,14 +1427,14 @@
           <p class="text-muted text-xs">${esc(r.telefono)} · ${fecha}</p>
         </div>
         <div class="flex gap-2 flex-wrap">
-          <select data-res-status="${esc(r.id)}" class="rounded-lg border border-black/10 px-2 py-1 text-xs">
+          <select data-res-status="${r.id}" class="rounded-lg border border-black/10 px-2 py-1 text-xs">
             <option value="pendiente" ${r.estado === "pendiente" ? "selected" : ""}>Pendiente</option>
             <option value="confirmada" ${r.estado === "confirmada" ? "selected" : ""}>Confirmada</option>
             <option value="rechazada" ${r.estado === "rechazada" ? "selected" : ""}>Rechazada</option>
           </select>
-          <select data-res-mesa="${esc(r.id)}" class="rounded-lg border border-black/10 px-2 py-1 text-xs">
+          <select data-res-mesa="${r.id}" class="rounded-lg border border-black/10 px-2 py-1 text-xs">
             <option value="">Sin mesa</option>
-            ${mesas.map(m => `<option value="${esc(m.id)}" ${r.mesaId === m.id ? "selected" : ""}>${esc(m.nombre || m.titulo)}</option>`).join("")}
+            ${mesas.map(m => `<option value="${m.id}" ${r.mesaId === m.id ? "selected" : ""}>${esc(m.nombre || m.titulo)}</option>`).join("")}
           </select>
         </div>
       </div>`;
@@ -1497,8 +1472,8 @@
           <p class="font-medium">${esc(c.titulo)}</p>
           <p class="text-gold font-display text-lg">${c.puntosNecesarios || 0} pts</p>
           <div class="flex gap-2 mt-2">
-            <button type="button" data-edit-premio="${esc(c.id)}" class="rounded-full border border-wine/25 px-3 py-1 text-xs text-wine">Editar</button>
-            <button type="button" data-del-premio="${esc(c.id)}" class="rounded-full border border-red-200 px-3 py-1 text-xs text-red-600">Eliminar</button>
+            <button type="button" data-edit-premio="${c.id}" class="rounded-full border border-wine/25 px-3 py-1 text-xs text-wine">Editar</button>
+            <button type="button" data-del-premio="${c.id}" class="rounded-full border border-red-200 px-3 py-1 text-xs text-red-600">Eliminar</button>
           </div>
         </div>
       </article>`;
@@ -1536,9 +1511,9 @@
           </p>
         </div>
         <div class="flex gap-2">
-          <button type="button" data-edit-cj="${esc(c.id)}" class="rounded-full border border-wine/25 px-3 py-1.5 text-xs text-wine">Editar</button>
-          <button type="button" data-toggle-cj="${esc(c.id)}" class="rounded-full border border-black/10 px-3 py-1.5 text-xs text-muted">${c.activo === false ? "Activar" : "Pausar"}</button>
-          <button type="button" data-del-cj="${esc(c.id)}" class="rounded-full border border-red-200 px-3 py-1.5 text-xs text-red-600">Eliminar</button>
+          <button type="button" data-edit-cj="${c.id}" class="rounded-full border border-wine/25 px-3 py-1.5 text-xs text-wine">Editar</button>
+          <button type="button" data-toggle-cj="${c.id}" class="rounded-full border border-black/10 px-3 py-1.5 text-xs text-muted">${c.activo === false ? "Activar" : "Pausar"}</button>
+          <button type="button" data-del-cj="${c.id}" class="rounded-full border border-red-200 px-3 py-1.5 text-xs text-red-600">Eliminar</button>
         </div>
       </div>`).join("");
   }
@@ -1551,16 +1526,15 @@
     if (tog) {
       const c = cupones.find(x => x.id === tog.dataset.toggleCj);
       if (!c) return;
-      try { const batch=writeBatch(db); const next={...c,activo:c.activo===false}; batch.update(doc(db,"cupones",c.id), {activo:next.activo}); syncCoupon(batch,c.id,next); await batch.commit(); toast(c.activo === false ? "Activado" : "Pausado"); }
+      try { await updateDoc(doc(db, "cupones", c.id), { activo: c.activo === false }); toast(c.activo === false ? "Activado" : "Pausado"); }
       catch { toast("Error", "error"); }
     }
-    if (del) { if (!confirm("¿Eliminar cupón?")) return; try { const batch=writeBatch(db); batch.delete(doc(db,"cupones",del.dataset.delCj)); batch.delete(doc(db,"cupones_publicos",del.dataset.delCj)); await batch.commit(); toast("Eliminado"); } catch { toast("Error", "error"); } }
+    if (del) { if (!confirm("¿Eliminar cupón?")) return; try { await deleteDoc(doc(db, "cupones", del.dataset.delCj)); toast("Eliminado"); } catch { toast("Error", "error"); } }
   });
 
   function openCuponModal(existing = null) {
     document.getElementById("cf-id").value = existing?.id || "";
     document.getElementById("cf-codigo").value = existing?.codigo || "";
-    document.getElementById("cf-publico").checked=existing?.publico===true;
     document.getElementById("cf-tipo").value = existing?.tipo || "porcentaje";
     document.getElementById("cf-valor").value = existing?.valor ?? "";
     document.getElementById("cf-vence").value = existing?.vence || "";
@@ -1578,19 +1552,13 @@
     const valor = Number(document.getElementById("cf-valor").value);
     const vence = document.getElementById("cf-vence").value || null;
     const activo = document.getElementById("cf-activo").checked;
-    if (!/^[A-Z0-9_-]{2,40}$/.test(codigo) || !Number.isFinite(valor) || valor<=0 || tipo==="porcentaje" && valor>100) { toast("Código y valor obligatorios", "error"); return; }
+    if (!codigo || !valor) { toast("Código y valor obligatorios", "error"); return; }
     showSaveOverlay("Guardando cupón…");
     try {
-      const fields = { codigo, tipo, valor, vence, activo, publico:document.getElementById("cf-publico").checked, actualizadoEn: serverTimestamp() };
+      const fields = { codigo, tipo, valor, vence, activo, actualizadoEn: serverTimestamp() };
       const id = document.getElementById("cf-id").value;
-      const old = cupones.find(c=>c.id===id) || {};
-      if(fields.publico && Object.keys(old).some(k=>!['id','codigo','tipo','valor','vence','activo','publico','creadoEn','actualizadoEn'].includes(k))) throw new Error('Este cupón contiene condiciones adicionales o personalizadas. Conservá el código privado.');
-      if(cupones.some(c=>c.id!==id && (c.codigo===codigo || c.id===codigo))) throw new Error('Ya existe ese código.');
-      const batch=writeBatch(db);
-      if(id && id!==codigo){ batch.delete(doc(db,'cupones',id)); batch.delete(doc(db,'cupones_publicos',id)); }
-      const {id:ignored,...previous}=old;
-      batch.set(doc(db,'cupones',codigo), {...previous,...fields,...(!id?{creadoEn:serverTimestamp()}:{})});
-      syncCoupon(batch,codigo,fields); await batch.commit();
+      if (id) await updateDoc(doc(db, "cupones", id), fields);
+      else await addDoc(collection(db, "cupones"), { ...fields, creadoEn: serverTimestamp() });
       showSaveSuccess("¡Cupón guardado correctamente!");
       closeCuponModal();
     } catch (err) {
@@ -1652,10 +1620,6 @@
       document.getElementById("ef-premio-disp").checked = existing ? existing.disponible !== false : true;
     }
 
-    entityDirty = false;
-    document.getElementById('ef-bodega').value = existing?.bodega || '';
-    document.getElementById('ef-stock').value = existing?.stock ?? '';
-    document.getElementById('ef-hidden').checked = existing?.oculto === true;
     mediaFiles = [];
     const imgs = existing?.imagenes || (existing?.imagenUrl ? [existing.imagenUrl] : []);
     const vids = existing?.videos || [];
@@ -1664,10 +1628,7 @@
     renderMediaThumbs();
     document.getElementById("entity-modal").classList.remove("hidden");
   }
-  function closeEntityModal(force = false) {
-    if (force !== true && savingEntity) return;
-    if (force !== true && entityDirty && !confirm('Tenés cambios sin guardar. ¿Descartarlos?')) return;
-    entityDirty = false;
+  function closeEntityModal() {
     document.getElementById("entity-modal").classList.add("hidden");
     mediaFiles.forEach(m => { if (m.previewUrl?.startsWith("blob:")) URL.revokeObjectURL(m.previewUrl); });
     mediaFiles = [];
@@ -1687,7 +1648,6 @@
   /* Media */
   const dropZone = document.getElementById("media-drop");
   const mediaInput = document.getElementById("media-input");
-  dropZone.addEventListener("keydown", e=>{if(e.key==="Enter" || e.key===" "){e.preventDefault();mediaInput.click();}});
   dropZone.addEventListener("click", () => mediaInput.click());
   dropZone.addEventListener("dragover", (e) => { e.preventDefault(); dropZone.classList.add("dragover"); });
   dropZone.addEventListener("dragleave", () => dropZone.classList.remove("dragover"));
@@ -1702,9 +1662,7 @@
     for (const file of files) {
       const isVideo = file.type.startsWith("video/");
       const isImage = file.type.startsWith("image/");
-      if (!isVideo && !isImage) { toast('Formato no admitido: '+file.name, 'error'); continue; }
-      if (file.size > (isVideo ? 100 : 15)*1024*1024) { toast('El archivo excede el tamaño permitido: '+file.name, 'error'); continue; }
-      entityDirty = true;
+      if (!isVideo && !isImage) continue;
       mediaFiles.push({
         file,
         previewUrl: URL.createObjectURL(file),
@@ -1718,43 +1676,36 @@
   function renderMediaThumbs() {
     const box = document.getElementById("media-thumbs");
     box.innerHTML = mediaFiles.map((m, i) => `
-      <div class="media-item"><div class="media-thumb ${m.isCover ? "is-cover" : ""}" data-idx="${i}">
+      <div class="media-thumb ${m.isCover ? "is-cover" : ""}" data-idx="${i}">
         ${m.type === "video" ? `<video src="${esc(m.previewUrl)}" muted></video>` : `<img src="${esc(m.previewUrl)}" alt="">`}
         <button type="button" class="remove-btn" data-rm="${i}">✕</button>
         ${m.isCover ? '<span class="cover-badge">PORTADA</span>' : ""}
-      </div><div class="media-controls"><button type="button" data-move="${i}" data-dir="-1" aria-label="Mover archivo hacia el inicio" ${i===0?"disabled":""}>←</button>${m.type === "image" ? `<button type="button" data-cover="${i}">Portada</button>` : "Video"}<button type="button" data-move="${i}" data-dir="1" aria-label="Mover archivo hacia el final" ${i===mediaFiles.length-1?"disabled":""}>→</button></div></div>`).join("");
+      </div>`).join("");
   }
   document.getElementById("media-thumbs").addEventListener("click", (e) => {
-    const move=e.target.closest('[data-move]'), cover=e.target.closest('[data-cover]');
-    if(move){const i=Number(move.dataset.move),j=i+Number(move.dataset.dir);if(j>=0&&j<mediaFiles.length){[mediaFiles[i],mediaFiles[j]]=[mediaFiles[j],mediaFiles[i]];entityDirty=true;renderMediaThumbs();}return;}
-    if(cover){mediaFiles.forEach((m,i)=>m.isCover=i===Number(cover.dataset.cover));entityDirty=true;renderMediaThumbs();return;}
     const rm = e.target.closest("[data-rm]");
     if (rm) {
       const i = Number(rm.dataset.rm);
       const m = mediaFiles[i];
       if (m.previewUrl?.startsWith("blob:")) URL.revokeObjectURL(m.previewUrl);
-      mediaFiles.splice(i, 1); entityDirty=true;
+      mediaFiles.splice(i, 1);
       if (mediaFiles.length && !mediaFiles.some(x => x.isCover)) mediaFiles[0].isCover = true;
       renderMediaThumbs();
       return;
     }
     const thumb = e.target.closest(".media-thumb");
-    if (thumb?.dataset.idx != null && mediaFiles[Number(thumb.dataset.idx)]?.type === "image") {
-      entityDirty=true;
+    if (thumb?.dataset.idx != null) {
       mediaFiles.forEach((m, i) => { m.isCover = i === Number(thumb.dataset.idx); });
       renderMediaThumbs();
     }
   });
 
   document.getElementById("entity-save").addEventListener("click", async () => {
-    if(savingEntity || !adminAllowed) return;
     const type = document.getElementById("ef-type").value;
     const id = document.getElementById("ef-id").value;
     const titulo = document.getElementById("ef-titulo").value.trim();
     if (!titulo) { toast("El título es obligatorio", "error"); return; }
 
-    for(const id of ['ef-precio','ef-precio-t','ef-stock','ef-pr-precio','ef-ev-precio']) {const el=document.getElementById(id); if(el.value!=='' && (!Number.isFinite(Number(el.value)) || Number(el.value)<0)){toast('Revisá los importes y el stock. No pueden ser negativos.', 'error');return;}}
-    savingEntity=true;
     showSaveOverlay("Subiendo archivos…");
     try {
       const imageUrls = [];
@@ -1769,7 +1720,6 @@
         } else if (m.file) {
           document.getElementById("save-msg").textContent = `Subiendo ${m.type === "video" ? "video" : "imagen"} ${i + 1}…`;
           const url = await uploadFile(m.file, m.type === "video");
-          m.existingUrl=url; // Reintentar un guardado no vuelve a subir los archivos exitosos.
           if (m.type === "image") imageUrls.push(url);
           else videoUrls.push(url);
         }
@@ -1795,9 +1745,6 @@
         fields.precio = hasPrice(document.getElementById("ef-precio").value) ? Number(document.getElementById("ef-precio").value) : null;
         fields.precioTransferencia = hasPrice(document.getElementById("ef-precio-t").value) ? Number(document.getElementById("ef-precio-t").value) : null;
         fields.disponible = document.getElementById("ef-disp").checked;
-        fields.oculto = document.getElementById('ef-hidden').checked;
-        fields.bodega = document.getElementById('ef-bodega').value.trim();
-        fields.stock = document.getElementById('ef-stock').value === '' ? null : Math.floor(Number(document.getElementById('ef-stock').value));
         if (id) await updateDoc(doc(db, "productos", id), fields);
         else await addDoc(collection(db, "productos"), { ...fields, creadoEn: serverTimestamp() });
         showSaveSuccess("¡Producto guardado!");
@@ -1842,12 +1789,12 @@
         }
         showSaveSuccess("¡Premio guardado!");
       }
-      closeEntityModal(true);
+      closeEntityModal();
     } catch (err) {
       console.error(err);
       hideSaveOverlay();
       toast(err.message || "Error al guardar", "error");
-    } finally { savingEntity=false; }
+    }
   });
 
   /* Save overlay */
@@ -1867,44 +1814,36 @@
 
   /* Bulk price */
   document.getElementById("bulk-price-btn")?.addEventListener("click", () => {
-    fillCategorySelects(); bulkPreview=null;document.getElementById("bulk-preview").replaceChildren();document.getElementById("bulk-apply").textContent="Previsualizar";
+    fillCategorySelects();
     document.getElementById("bulk-modal").classList.remove("hidden");
   });
   document.getElementById("bulk-cancel")?.addEventListener("click", () => document.getElementById("bulk-modal").classList.add("hidden"));
-  let bulkPreview=null;
-  ['bulk-pct','bulk-cat'].forEach(id=>document.getElementById(id).addEventListener('input',()=>{bulkPreview=null;document.getElementById('bulk-preview').replaceChildren();document.getElementById('bulk-apply').textContent='Previsualizar';}));
-  document.getElementById('bulk-apply').textContent='Previsualizar';
-  document.getElementById('bulk-apply').addEventListener('click',async()=>{
-    const pct=Number(document.getElementById('bulk-pct').value),cat=document.getElementById('bulk-cat').value;
-    if(!Number.isFinite(pct)||pct<=-100||pct===0||pct>1000){toast('Ingresá un porcentaje mayor a −100 y hasta 1000.','error');return;}
-    if(!bulkPreview){
-      const factor=1+pct/100;
-      bulkPreview=products.filter(p=>(cat==='__all__'||p.categoria===cat)&&(hasPrice(p.precio)||hasPrice(p.precioTransferencia))).map(p=>({id:p.id,titulo:p.titulo,old:p.precio??null,oldT:p.precioTransferencia??null,updates:{...(hasPrice(p.precio)?{precio:Math.round(Number(p.precio)*factor)}:{}),...(hasPrice(p.precioTransferencia)?{precioTransferencia:Math.round(Number(p.precioTransferencia)*factor)}:{})}}));
-      if(!bulkPreview.length||bulkPreview.length>400){toast('Elegí entre 1 y 400 productos; usá una categoría para reducir el alcance.','error');bulkPreview=null;return;}
-      document.getElementById('bulk-preview').innerHTML=`<p>${bulkPreview.length} productos. Revisá ambos precios antes de confirmar.</p><table><thead><tr><th>Producto</th><th>Lista</th><th>Transferencia</th></tr></thead><tbody>${bulkPreview.map(p=>`<tr><td>${esc(p.titulo)}</td><td>${money(p.old)} → ${money(p.updates.precio)}</td><td>${money(p.oldT)} → ${money(p.updates.precioTransferencia)}</td></tr>`).join('')}</tbody></table>`;
-      document.getElementById('bulk-apply').textContent='Confirmar actualización';return;
-    }
-    if(!confirm(`¿Confirmás los precios previsualizados de ${bulkPreview.length} productos?`))return;
-    showSaveOverlay('Actualizando precios…');
-    try{
-      const changes=bulkPreview;
-      await runTransaction(db,async tx=>{
-        const snapshots=await Promise.all(changes.map(p=>tx.get(doc(db,'productos',p.id))));
-        snapshots.forEach((snap,i)=>{const p=changes[i],d=snap.data();if(!snap.exists()||(d.precio??null)!==p.old||(d.precioTransferencia??null)!==p.oldT)throw new Error('El catálogo cambió desde la previsualización. Volvé a revisar.');});
-        changes.forEach(p=>tx.update(doc(db,'productos',p.id),{...p.updates,actualizadoEn:serverTimestamp()}));
+  document.getElementById("bulk-apply")?.addEventListener("click", async () => {
+    const pct = Number(document.getElementById("bulk-pct").value);
+    if (!pct || isNaN(pct)) { toast("Ingresá un porcentaje válido", "error"); return; }
+    const cat = document.getElementById("bulk-cat").value;
+    const targets = products.filter(p => cat === "__all__" || p.categoria === cat);
+    if (!targets.length) { toast("No hay productos en esa categoría", "error"); return; }
+    if (!confirm(`¿Aplicar ${pct}% a ${targets.length} producto(s)?`)) return;
+    showSaveOverlay("Actualizando precios…");
+    try {
+      const factor = 1 + pct / 100;
+      const batch = writeBatch(db);
+      targets.forEach(p => {
+        const updates = {};
+        if (hasPrice(p.precio)) updates.precio = Math.round(Number(p.precio) * factor);
+        if (hasPrice(p.precioTransferencia)) updates.precioTransferencia = Math.round(Number(p.precioTransferencia) * factor);
+        if (Object.keys(updates).length) batch.update(doc(db, "productos", p.id), updates);
       });
-      showSaveSuccess(`${changes.length} productos actualizados.`);document.getElementById('bulk-modal').classList.add('hidden');
-    }catch(e){hideSaveOverlay();toast(e.message||'No se aplicaron los cambios.','error');}
-    finally{bulkPreview=null;document.getElementById('bulk-apply').textContent='Previsualizar';document.getElementById('bulk-preview').replaceChildren();}
+      await batch.commit();
+      showSaveSuccess(`¡${targets.length} productos actualizados!`);
+      document.getElementById("bulk-modal").classList.add("hidden");
+    } catch (err) {
+      hideSaveOverlay();
+      toast(err.message || "Error", "error");
+    }
   });
 
-  document.getElementById('publish-contact').addEventListener('click',async()=>{
-    const contact=publicContact(settings);
-    if(!Object.keys(contact).length){toast('Primero cargá el contacto en Ajustes.','error');return;}
-    const preview=Object.entries(contact).map(([k,v])=>k+': '+(typeof v==='object'?Object.values(v).join(' / '):v)).join('\n');
-    if(!confirm('Se publicarán únicamente los datos guardados de contacto:\n\n'+preview))return;
-    try{await setDoc(doc(db,'public','contact'),contact);toast('Contacto publicado en Clubcito.');}catch{toast('No se pudo publicar. Revisá permisos y conexión.','error');}
-  });
   /* Settings save */
   document.getElementById("logo-save")?.addEventListener("click", async () => {
     const file = document.getElementById("logo-file").files[0];
@@ -1960,7 +1899,7 @@
   document.getElementById("settings-save")?.addEventListener("click", async () => {
     showSaveOverlay("Guardando ajustes…");
     try {
-      const general = {
+      await setDoc(doc(db, "settings", "general"), {
         alias: document.getElementById("set-alias").value.trim() || DEFAULT_BANK.alias,
         titular: document.getElementById("set-titular").value.trim() || DEFAULT_BANK.titular,
         cuit: document.getElementById("set-cuit").value.trim() || DEFAULT_BANK.cuit,
@@ -1981,20 +1920,16 @@
           viaCargo: document.getElementById("set-env-viacargo").value.trim() || null
         },
         actualizadoEn: serverTimestamp()
-      };
-      const batch=writeBatch(db);
-      batch.set(doc(db,"settings","general"),general,{merge:true});
-      batch.set(doc(db,"public","contact"),publicContact(general));
+      }, { merge: true });
 
       const pesos = Number(document.getElementById("set-pesos-punto").value) || 100;
       const pts = Number(document.getElementById("set-puntos-unidad").value) || 1;
-      batch.set(doc(db, "settings", "puntos"), {
+      await setDoc(doc(db, "settings", "puntos"), {
         pesosPorUnidad: pesos,
         puntosPorUnidad: pts,
         actualizadoEn: serverTimestamp()
       }, { merge: true });
 
-      await batch.commit(); settingsDirty=false;
       showSaveSuccess("¡Ajustes guardados correctamente!");
     } catch {
       hideSaveOverlay();
@@ -2024,8 +1959,8 @@
     if (q.length < 2) { box.classList.add("hidden"); box.innerHTML = ""; return; }
     quickTimer = setTimeout(async () => {
       try {
-        if(!adminAllowed) return;
-        const hits = socios.filter(u => {
+        const snap = await getDocs(collection(db, "usuarios"));
+        const hits = snap.docs.map(d => ({ id: d.id, ...d.data() })).filter(u => {
           const nombre = ((u.nombre || "") + " " + (u.apellido || "")).toLowerCase();
           const dni = String(u.dni || "");
           const email = (u.email || "").toLowerCase();
@@ -2041,7 +1976,7 @@
                 <p class="text-muted text-xs">DNI ${esc(u.dni || "—")} · ${esc(u.email || "")} · ${u.puntos ?? 0} pts</p>
               </div>
               <div class="flex gap-1">
-                <button type="button" data-add-pts="${esc(u.id)}" class="rounded-full bg-wine px-3 py-1 text-white text-xs">+ Puntos</button>
+                <button type="button" data-add-pts="${u.id}" class="rounded-full bg-wine px-3 py-1 text-white text-xs">+ Puntos</button>
               </div>
             </div>`).join("");
         }
@@ -2059,8 +1994,8 @@
     const uid = btn.dataset.addPts;
     const monto = prompt("Monto de la compra ($):");
     if (!monto || isNaN(Number(monto))) return;
-    const pesos = pointsSettings.pesosPorUnidad || 100;
-    const ptsUnidad = pointsSettings.puntosPorUnidad || 1;
+    const pesos = settings.pesosPorUnidad || 100;
+    const ptsUnidad = settings.puntosPorUnidad || 1;
     const pts = Math.floor(Number(monto) / pesos) * ptsUnidad;
     if (pts <= 0) { toast("Monto insuficiente para generar puntos", "error"); return; }
     try {
@@ -2074,10 +2009,5 @@
     }
   });
 </script>
-<button type="button" id="admin-theme" class="theme-toggle" aria-label="Cambiar entre tema claro y oscuro">◐ Cambiar tema</button>
-<script>
-document.getElementById('admin-theme').addEventListener('click',()=>{const root=document.documentElement;root.dataset.theme=root.dataset.theme==='dark'?'light':'dark';try{localStorage.setItem('cda-admin-theme',root.dataset.theme)}catch{}});
-</script>
-<script src="assets/accessibility.js" defer></script>
 </body>
 </html>
