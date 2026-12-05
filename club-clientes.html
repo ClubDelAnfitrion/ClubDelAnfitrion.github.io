@@ -151,7 +151,9 @@
 </style>
 
 <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
-</head>
+<style>
+#member-view{max-width:1180px;margin:auto}.reward-journey{padding:28px;border-radius:24px;border:1px solid #c9a24b44;background:linear-gradient(125deg,#32151e,#1e1114)}.reward-journey progress{display:block;width:100%;height:12px;margin:22px 0;accent-color:#c9a24b;border-radius:9px;overflow:hidden}.reward-filter{display:flex;gap:10px;align-items:center;padding:15px 0 24px}.card{border-radius:22px;box-shadow:0 8px 30px #0002;transition:transform .2s,border-color .2s}#canjes-grid .card:hover{transform:translateY(-4px);border-color:#c9a24b80}[role=tablist]{position:sticky;top:0;z-index:20;padding:14px 0;background:#140b0cf5;backdrop-filter:blur(12px)}[id^=tab-]:not(.hidden){animation:club-enter .25s ease-out}#tab-perfil>.card{max-width:800px}input:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid #c9a24b;outline-offset:3px}@keyframes club-enter{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head>
 <body class="font-sans text-cream antialiased min-h-screen">
 
 <div id="toast-box" aria-live="polite"></div>
@@ -237,7 +239,7 @@
           </div>
         </div>
         <div>
-          <label class="block text-sm text-stone mb-1">DNI (obligatorio)</label>
+          <label class="block text-sm text-stone mb-1">DNI / CUIT (obligatorio)</label>
           <input id="reg-dni" inputmode="numeric" required pattern="[0-9]{6,10}"
                  class="w-full rounded-xl bg-wine-black/60 border border-gold/20 px-4 py-2.5 text-sm" placeholder="Solo números, 6 a 10 dígitos">
         </div>
@@ -334,7 +336,7 @@
     </div>
 
     <!-- Tab: Resumen -->
-    <div id="tab-resumen" class="space-y-4">
+    <div id="tab-resumen" class="space-y-4"><div class="reward-journey"><span class="text-xs uppercase tracking-widest text-gold">Tu próximo beneficio</span><h2 id="reward-next" class="font-display text-xl mt-2">Cargando premios…</h2><progress id="reward-progress" value="0" max="100" aria-label="Progreso hacia el próximo premio"></progress><div class="flex flex-wrap gap-3"><button id="member-copy" class="rounded-full border border-gold/40 px-4 py-2">Copiar identificador de socio</button><a href="index.html" class="rounded-full bg-gold text-wine-black px-4 py-2">Volver a la tienda</a></div></div>
       <div class="card p-5 sm:p-6">
         <h2 class="font-display text-xl mb-3">Tu actividad</h2>
         <ul class="text-stone text-sm space-y-2 leading-relaxed">
@@ -355,16 +357,16 @@
 
     <!-- Tab: Compras -->
     <div id="tab-compras" class="hidden space-y-3">
-      <p class="text-stone text-sm mb-2">Pedidos asociados a tu cuenta o a tu DNI. Podés cancelar mientras no hayan sido despachados.</p>
+      <p class="text-stone text-sm mb-2">Pedidos asociados a tu cuenta. Podés cancelar mientras no hayan sido despachados.</p>
       <div id="orders-list" class="space-y-3"></div>
     </div>
 
     <!-- Tab: Canjes -->
     <div id="tab-canjes" class="hidden">
       <p class="text-stone text-sm mb-4">Canjeá tus puntos por recompensas. Se genera un voucher único para presentar en el local.</p>
-      <div id="canjes-grid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      <label class="reward-filter"><input id="rewards-reachable" type="checkbox"> Mostrar solo premios que puedo canjear</label><div id="canjes-grid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
       <div id="canjes-empty" class="hidden card p-6 text-center text-stone text-sm">
-        Pronto vas a ver acá los productos de canje. Estate atento.
+        No hay premios disponibles para este filtro. Podés volver a ver todos los premios.
       </div>
       <div id="mis-vouchers" class="mt-8 hidden">
         <h3 class="font-display text-xl mb-3">Tus vouchers activos</h3>
@@ -390,7 +392,7 @@
             <p class="text-stone text-xs mt-1">Opcional. Máx. 5 MB. Se sube a Cloudinary.</p>
           </div>
         </div>
-        <form id="profile-form" class="grid sm:grid-cols-2 gap-4" novalidate>
+        <form id="profile-form" class="grid sm:grid-cols-2 gap-4" novalidate><div class="sm:col-span-2"><label for="pf-direccion" class="block text-sm text-stone mb-1">Dirección</label><input id="pf-direccion" type="text" maxlength="200" class="w-full rounded-xl bg-wine-black/60 border border-gold/20 px-4 py-2.5 text-sm"></div><div class="sm:col-span-2"><label for="pf-localidad" class="block text-sm text-stone mb-1">Localidad</label><input id="pf-localidad" type="text" maxlength="100" class="w-full rounded-xl bg-wine-black/60 border border-gold/20 px-4 py-2.5 text-sm"></div><div class="sm:col-span-2"><label for="pf-nacimiento" class="block text-sm text-stone mb-1">Fecha de nacimiento</label><input id="pf-nacimiento" type="date" maxlength="10" class="w-full rounded-xl bg-wine-black/60 border border-gold/20 px-4 py-2.5 text-sm"></div>
           <div>
             <label class="block text-sm text-stone mb-1">Nombre</label>
             <input id="pf-nombre" required class="w-full rounded-xl bg-wine-black/60 border border-gold/20 px-4 py-2.5 text-sm">
@@ -400,7 +402,7 @@
             <input id="pf-apellido" required class="w-full rounded-xl bg-wine-black/60 border border-gold/20 px-4 py-2.5 text-sm">
           </div>
           <div class="sm:col-span-2">
-            <label class="block text-sm text-stone mb-1">DNI (obligatorio)</label>
+            <label class="block text-sm text-stone mb-1">DNI / CUIT (obligatorio)</label>
             <input id="pf-dni" inputmode="numeric" required class="w-full rounded-xl bg-wine-black/60 border border-gold/20 px-4 py-2.5 text-sm" placeholder="Solo números">
           </div>
           <div class="sm:col-span-2">
@@ -480,7 +482,7 @@
     signOut, onAuthStateChanged, getAdditionalUserInfo
   } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
   import {
-    getFirestore, collection, doc, getDoc, getDocs, setDoc, updateDoc,
+    getFirestore, collection, doc, getDoc, getDocs, setDoc, updateDoc, runTransaction,
     query, where, orderBy, onSnapshot, serverTimestamp,
     addDoc, limit
   } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
@@ -612,7 +614,7 @@
     document.getElementById("welcome-name").textContent = name;
     document.getElementById("welcome-email").textContent = user.email || "";
     document.getElementById("header-auth-btn").textContent = "Mi cuenta";
-    fillProfileForm(user);
+    if(!document.getElementById("profile-form").contains(document.activeElement))fillProfileForm(user);
     updateCredencial();
     renderSummary();
     renderOrders();
@@ -625,6 +627,7 @@
     document.getElementById("pf-dni").value = profile?.dni || "";
     document.getElementById("pf-email").value = user.email || profile?.email || "";
     document.getElementById("pf-tel").value = profile?.telefono || "";
+    ['direccion','localidad','nacimiento'].forEach(k=>document.getElementById('pf-'+k).value=profile?.[k]||'');
     const prev = document.getElementById("pf-foto-preview");
     if (prev) {
       if (profile?.fotoUrl) {
@@ -724,7 +727,11 @@
   }
 
   function renderCanjes() {
-    const available = canjes.filter(c => c.disponible !== false);
+    const all=canjes.filter(c=>c.disponible!==false);
+    const pts=Number(profile?.puntos)||0, next=all.filter(c=>Number(c.puntosNecesarios)>pts).sort((a,b)=>Number(a.puntosNecesarios)-Number(b.puntosNecesarios))[0];
+    const progress=document.getElementById('reward-progress');progress.max=next?Number(next.puntosNecesarios):Math.max(1,pts);progress.value=pts;
+    document.getElementById('reward-next').textContent=next?`Te faltan ${Number(next.puntosNecesarios)-pts} puntos para ${next.titulo}.`:all.length?'¡Ya podés elegir entre los premios disponibles!':'Pronto vas a descubrir nuevos premios.';
+    const available=all.filter(c=>!document.getElementById('rewards-reachable').checked||Number(c.puntosNecesarios)<=pts);
     const grid = document.getElementById("canjes-grid");
     const empty = document.getElementById("canjes-empty");
     document.getElementById("sum-canjes").textContent = available.length;
@@ -793,90 +800,18 @@
     }).join("");
   }
 
-  async function loadUserData(user) {
-    if (unsubProfile) { unsubProfile(); unsubProfile = null; }
-    if (unsubOrders) { unsubOrders(); unsubOrders = null; }
-    if (unsubMov) { unsubMov(); unsubMov = null; }
 
-    unsubProfile = onSnapshot(doc(db, "usuarios", user.uid), (snap) => {
-      profile = snap.exists() ? snap.data() : null;
-      if (auth.currentUser) {
-        showMember(auth.currentUser);
-        if (profile && !profile.dni) {
-          document.getElementById("dni-modal").classList.remove("hidden");
-        }
-      }
-    }, (err) => {
-      console.warn("[perfil]", err);
-      profile = null;
-      if (auth.currentUser) showMember(auth.currentUser);
-    });
-
-    // Pedidos
-    try {
-      const byUid = await getDocs(query(collection(db, "pedidos"), where("uid", "==", user.uid)));
-      const map = new Map();
-      byUid.forEach(d => map.set(d.id, { id: d.id, ...d.data() }));
-
-      setTimeout(async () => {
-        try {
-          const dniNow = (await getDoc(doc(db, "usuarios", user.uid))).data()?.dni;
-          if (dniNow) {
-            const byDni = await getDocs(query(collection(db, "pedidos"), where("dni", "==", String(dniNow))));
-            byDni.forEach(d => map.set(d.id, { id: d.id, ...d.data() }));
-          }
-        } catch (_) {}
-        orders = [...map.values()].sort((a, b) => {
-          const ta = a.creadoEn?.toMillis ? a.creadoEn.toMillis() : 0;
-          const tb = b.creadoEn?.toMillis ? b.creadoEn.toMillis() : 0;
-          return tb - ta;
-        });
-        renderSummary();
-        renderOrders();
-      }, 400);
-
-      orders = [...map.values()].sort((a, b) => {
-        const ta = a.creadoEn?.toMillis ? a.creadoEn.toMillis() : 0;
-        const tb = b.creadoEn?.toMillis ? b.creadoEn.toMillis() : 0;
-        return tb - ta;
-      });
-      renderOrders();
-      renderSummary();
-    } catch (e) {
-      console.warn("[pedidos]", e);
-      orders = [];
-      renderOrders();
-    }
-
-    // Movimientos de puntos
-    try {
-      unsubMov = onSnapshot(
-        query(collection(db, "movimientos_puntos"), where("uid", "==", user.uid), orderBy("creadoEn", "desc"), limit(50)),
-        (snap) => {
-          movimientos = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-          renderActividad();
-        },
-        () => {
-          // fallback sin orderBy
-          getDocs(query(collection(db, "movimientos_puntos"), where("uid", "==", user.uid))).then(snap => {
-            movimientos = snap.docs.map(d => ({ id: d.id, ...d.data() }))
-              .sort((a, b) => (b.creadoEn?.toMillis?.() || 0) - (a.creadoEn?.toMillis?.() || 0));
-            renderActividad();
-          });
-        }
-      );
-    } catch (_) {}
-
-    // Vouchers del usuario
-    try {
-      const vSnap = await getDocs(query(collection(db, "vouchers_canje"), where("uid", "==", user.uid)));
-      vouchers = vSnap.docs.map(d => ({ id: d.id, ...d.data() }));
-      renderVouchers();
-    } catch (_) {
-      vouchers = [];
-    }
+  let userGeneration=0, unsubVouchers=null;
+  function stopUserData(){userGeneration++;[unsubProfile,unsubOrders,unsubMov,unsubVouchers].forEach(off=>off?.());unsubProfile=unsubOrders=unsubMov=unsubVouchers=null;}
+  function loadUserData(user){
+    stopUserData();const generation=userGeneration;
+    const current=()=>generation===userGeneration&&auth.currentUser?.uid===user.uid;
+    const error=()=>{if(current())toast('No pudimos actualizar tu cuenta. Revisá la conexión e intentá de nuevo.','error');};
+    unsubProfile=onSnapshot(doc(db,'usuarios',user.uid),snap=>{if(!current())return;profile=snap.exists()?snap.data():null;showMember(user);renderCanjes();},error);
+    unsubOrders=onSnapshot(query(collection(db,'pedidos'),where('uid','==',user.uid)),snap=>{if(!current())return;orders=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.creadoEn?.toMillis?.()||0)-(a.creadoEn?.toMillis?.()||0));renderSummary();renderOrders();},error);
+    unsubMov=onSnapshot(query(collection(db,'movimientos_puntos'),where('uid','==',user.uid)),snap=>{if(!current())return;movimientos=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.creadoEn?.toMillis?.()||0)-(a.creadoEn?.toMillis?.()||0)).slice(0,50);renderActividad();},error);
+    unsubVouchers=onSnapshot(query(collection(db,'vouchers_canje'),where('uid','==',user.uid)),snap=>{if(!current())return;vouchers=snap.docs.map(d=>({id:d.id,...d.data()}));renderVouchers();},error);
   }
-
   // Canjes / premios públicos
   onSnapshot(collection(db, "premios_canje"), (snap) => {
     canjes = snap.docs.map(d => ({ id: d.id, ...d.data() }));
@@ -896,6 +831,7 @@
   }, () => {});
 
   onAuthStateChanged(auth, (user) => {
+    stopUserData(); profile=null;orders=[];movimientos=[];vouchers=[];renderOrders();renderActividad();renderVouchers();renderCanjes();
     if (user) {
       loadUserData(user);
       showMember(user);
@@ -935,22 +871,9 @@
       const isNew = !!(getAdditionalUserInfo(result) || {}).isNewUser;
       const ref = doc(db, "usuarios", u.uid);
       const snap = await getDoc(ref);
-      if (!snap.exists()) {
-        const parts = String(u.displayName || "").trim().split(/\s+/);
-        const nombre = parts[0] || "";
-        const apellido = parts.slice(1).join(" ") || "";
-        await setDoc(ref, {
-          nombre, apellido,
-          email: u.email || "",
-          puntos: 0,
-          clubAdherido: true,
-          creadoEn: serverTimestamp()
-        });
-        sendWelcomeEmail({ email: u.email, nombre });
-        // Pedir DNI
-        document.getElementById("dni-modal").classList.remove("hidden");
-      } else if (!snap.data().dni) {
-        document.getElementById("dni-modal").classList.remove("hidden");
+      if (!snap.exists() || !snap.data().dni || !snap.data().telefono) {
+        document.querySelector('[data-tab="perfil"]').click();
+        toast('Completá tus datos para activar tu perfil.');
       }
       toast("Sesión iniciada");
     } catch (e) {
@@ -961,16 +884,16 @@
 
   document.getElementById("dni-modal-save").addEventListener("click", async () => {
     const dni = document.getElementById("dni-modal-input").value.trim().replace(/\D/g, "");
-    if (dni.length < 6 || dni.length > 10) {
-      toast("DNI inválido (6 a 10 dígitos)", "error");
+    if (!/^(\d{7,8}|\d{11})$/.test(dni)) {
+      toast("Ingresá DNI de 7 u 8 dígitos o CUIT de 11", "error");
       return;
     }
     const user = auth.currentUser;
     if (!user) return;
     try {
-      await setDoc(doc(db, "usuarios", user.uid), { dni, actualizadoEn: serverTimestamp() }, { merge: true });
+      document.getElementById("pf-dni").value=dni; document.querySelector('[data-tab="perfil"]').click();
       document.getElementById("dni-modal").classList.add("hidden");
-      toast("DNI guardado");
+      toast("Completá y guardá tus datos para actualizar el DNI.");
     } catch (err) {
       toast(err.message || "Error al guardar DNI", "error");
     }
@@ -999,16 +922,16 @@
     const email = document.getElementById("reg-email").value.trim();
     const pass = document.getElementById("reg-pass").value;
     if (!nombre || !apellido) { setAuthMsg("Completá nombre y apellido.", true); return; }
-    if (dni.length < 6 || dni.length > 10) { setAuthMsg("DNI inválido (6 a 10 dígitos).", true); return; }
+    if (!/^(\d{7,8}|\d{11})$/.test(dni)) { setAuthMsg("Ingresá DNI de 7 u 8 dígitos o CUIT de 11.", true); return; }
     if (!telefono || telefono.length < 6) { setAuthMsg("Ingresá un teléfono válido.", true); return; }
     if (pass.length < 6) { setAuthMsg("La contraseña debe tener al menos 6 caracteres.", true); return; }
     setAuthMsg("Creando cuenta…");
     try {
       const cred = await createUserWithEmailAndPassword(auth, email, pass);
       try { await updateProfile(cred.user, { displayName: `${nombre} ${apellido}` }); } catch (_) {}
-      await setDoc(doc(db, "usuarios", cred.user.uid), {
+      await persistMemberProfile(cred.user, {
         nombre, apellido, dni, telefono, email, puntos: 0, clubAdherido: true, creadoEn: serverTimestamp()
-      }, { merge: true });
+      });
       await sendWelcomeEmail({ email, nombre });
       toast("Registro exitoso");
       setAuthMsg("Tu cuenta ya está registrada. Cuando realices una compra, indicá tu DNI al personal para sumar puntos.");
@@ -1050,6 +973,19 @@
     });
   });
 
+  document.getElementById('rewards-reachable').onchange=renderCanjes;
+  document.getElementById('member-copy').onclick=async()=>{try{if(!auth.currentUser)return;await navigator.clipboard.writeText(auth.currentUser.uid);toast('Identificador copiado');}catch(_){toast('No pudimos copiar el identificador.','error');}};
+  async function persistMemberProfile(user,payload){
+    await runTransaction(db, async tx=>{
+        const profileRef=doc(db,'usuarios',user.uid), oldSnap=await tx.get(profileRef), old=oldSnap.data()||{};
+        const normPhone=v=>{let t=String(v||'').replace(/\D/g,'');if(t.startsWith('54'))t=t.slice(2);if(t.startsWith('9'))t=t.slice(1);if(t.startsWith('0'))t=t.slice(1);return t.length>10?t.slice(-10):t;};
+        const entries=[['dni',payload.dni,old.dni],['tel',normPhone(payload.telefono),normPhone(old.telefono)]];
+        const checks=[];
+        for(const [tipo,value,previous] of entries){const ref=doc(db,'usuarios_lookup',tipo+'_'+value);const snap=await tx.get(ref);if(snap.exists()&&snap.data().uid!==user.uid)throw new Error('El DNI o teléfono ya está asociado a otra cuenta.');let oldRef=null,oldLookup=null;if(previous&&previous!==value){oldRef=doc(db,'usuarios_lookup',tipo+'_'+previous);oldLookup=await tx.get(oldRef);}checks.push({tipo,ref,snap,oldRef,oldLookup});}
+        tx.set(profileRef,payload,{merge:true});
+        for(const c of checks){if(!c.snap.exists())tx.set(c.ref,{uid:user.uid,email:user.email,tipo:c.tipo,creadoEn:serverTimestamp()});if(c.oldLookup?.exists()&&c.oldLookup.data().uid===user.uid)tx.delete(c.oldRef);}
+      });
+  }
   /* Profile save */
   document.getElementById("profile-form").addEventListener("submit", async (e) => {
     e.preventDefault();
@@ -1061,7 +997,11 @@
     const telefono = document.getElementById("pf-tel").value.trim();
     const msg = document.getElementById("profile-msg");
     if (!nombre || !apellido) { msg.textContent = "Completá nombre y apellido."; return; }
-    if (dni.length < 6 || dni.length > 10) { msg.textContent = "DNI inválido (6 a 10 dígitos)."; return; }
+    if (!/^(\d{7,8}|\d{11})$/.test(dni)) { msg.textContent = "Ingresá un DNI de 7 u 8 dígitos, o CUIT de 11."; return; }
+    if (nombre.length>100||apellido.length>100||telefono.replace(/\D/g,'').length<6||telefono.length>30){msg.textContent='Revisá el nombre y el teléfono (6 a 30 caracteres).';return;}
+    const direccion=document.getElementById('pf-direccion').value.trim(), localidad=document.getElementById('pf-localidad').value.trim(), nacimiento=document.getElementById('pf-nacimiento').value;
+    if(nacimiento && (nacimiento>new Date().toISOString().slice(0,10)||nacimiento<'1900-01-01')){msg.textContent='Revisá tu fecha de nacimiento.';return;}
+    const submit=e.currentTarget.querySelector('[type="submit"]');if(submit.disabled)return;submit.disabled=true;
     msg.textContent = "Guardando…";
     try {
       let fotoUrl = profile?.fotoUrl || null;
@@ -1071,22 +1011,24 @@
         fotoUrl = await uploadProfileImage(fileInput.files[0]);
       }
       const payload = {
-        nombre, apellido, dni, telefono: telefono || null,
+        nombre, apellido, dni, telefono, direccion, localidad, nacimiento,
         email: user.email || "",
         clubAdherido: true,
         actualizadoEn: serverTimestamp()
       };
       if (fotoUrl) payload.fotoUrl = fotoUrl;
-      await setDoc(doc(db, "usuarios", user.uid), payload, { merge: true });
+      
+      // Perfil e índice de búsqueda se actualizan juntos, sin modificar puntos ni roles.
+      await persistMemberProfile(user,payload);
       msg.textContent = "Datos guardados.";
       toast("Perfil actualizado");
       if (fileInput) fileInput.value = "";
       loadUserData(user);
     } catch (err) {
       console.error(err);
-      msg.textContent = err.message || "No se pudo guardar. Revisá permisos de Firestore.";
+      msg.textContent = err.message?.startsWith("El DNI") ? err.message : "No se pudo guardar. Revisá los datos y volvé a intentar.";
       toast("Error al guardar", "error");
-    }
+    } finally { submit.disabled=false; }
   });
 
   /* Cancel order (cliente) */
