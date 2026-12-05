@@ -71,21 +71,8 @@
 <link rel="dns-prefetch" href="https://res.cloudinary.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400;1,9..144,500&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 
-<script src="https://cdn.tailwindcss.com"></script>
-<script>
-  tailwind.config = {
-    theme: {
-      extend: {
-        colors: {
-          "wine-black": "#140b0c", "wine-dark": "#1e1114", "wine-panel": "#26161a",
-          "burgundy": "#5c1128", "garnet": "#7c1f2f", "garnet-light": "#9c3244",
-          "gold": "#c9a24b", "gold-soft": "#e6cf9c", "cream": "#efe6d8", "stone": "#b4a293",
-        },
-        fontFamily: { display: ['"Fraunces"', "serif"], sans: ['"Inter"', "sans-serif"] },
-      },
-    },
-  };
-</script>
+<link rel="stylesheet" href="assets/index-utilities.css">
+
 
 <style>
   :root { --wine-black:#140b0c; --wine-panel:#26161a; --gold:#c9a24b; --gold-soft:#e6cf9c; --cream:#efe6d8; --stone:#b4a293; --garnet:#7c1f2f; }
@@ -372,6 +359,7 @@
   .pp-thumb img,.pp-thumb video{width:100%;height:100%;object-fit:cover}
 </style>
 <script>try{if(/[?&](producto|product)=/.test(location.search)||/\/producto(?:s)?\//i.test(location.pathname)||/\/product\//i.test(location.pathname))document.documentElement.classList.add("pp-boot")}catch(e){}</script>
+<link rel="stylesheet" href="assets/store.css">
 </head>
 
 <body class="font-sans text-cream antialiased selection:bg-gold selection:text-wine-black">
@@ -991,8 +979,9 @@
   import {
     getFirestore, initializeFirestore, persistentLocalCache, persistentMultipleTabManager,
     collection, onSnapshot, addDoc, serverTimestamp, Timestamp,
-    doc, getDoc, getDocs, setDoc
+    doc, getDoc, getDocFromServer, getDocs, setDoc
   } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
+  import { initializeAppCheck, ReCaptchaV3Provider } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app-check.js";
   import { getFunctions, httpsCallable } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-functions.js";
 
   /* ---------- Helpers ---------- */
@@ -1005,12 +994,12 @@
   const digits = (s) => String(s ?? "").replace(/\D/g, "");
   const isEmail = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
   const norm = (s) => String(s ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
-  const todayISO = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+  const todayISO = () => new Intl.DateTimeFormat("en-CA", {timeZone:"America/Argentina/Cordoba",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
   const fmtDate = (iso) => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || ""); return m ? `${m[3]}/${m[2]}/${m[1]}` : (iso || ""); };
   const tsMillis = (x) => (x && typeof x.toMillis === "function") ? x.toMillis() : 0;
   const DNI_SALT = "cda|";
   const sha256Hex = async (s) => { const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)); return [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, "0")).join(""); };
-  const withTimeout = (p, ms = 4500) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), ms))]);
+  const withTimeout = (p, ms = 4500) => { let timer; return Promise.race([p, new Promise((_,rej)=>{timer=setTimeout(()=>rej(new Error("timeout")),ms);})]).finally(()=>clearTimeout(timer)); };
 
   function showToast(message, type = "success") {
     const box = $("toast-container"); if (!box) return;
@@ -1064,9 +1053,12 @@
   const CLOUDINARY_IMAGE_URL = `https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/image/upload`;
   const CLOUDINARY_VIDEO_URL = `https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/video/upload`;
 
-  let app, db, auth, googleProvider, functions, createOrderFn;
+  let app, db, auth, googleProvider, functions, createOrderFn, validateCouponFn, checkIdentityFn, saveClientProfileFn;
   try {
     app = initializeApp(firebaseConfig);
+    // Clave de sitio pública de reCAPTCHA registrada en Firebase App Check; ver guía.
+    const appCheckSiteKey=document.querySelector('meta[name="firebase-app-check-site-key"]')?.content;
+    if(appCheckSiteKey) initializeAppCheck(app,{provider:new ReCaptchaV3Provider(appCheckSiteKey),isTokenAutoRefreshEnabled:true});
     /* Long-polling automático: evita que el catálogo "no cargue" en redes que bloquean WebChannel/WebSocket */
     try {
       db = initializeFirestore(app, {
@@ -1083,6 +1075,9 @@
     googleProvider.setCustomParameters({ prompt: "select_account" });
     functions = getFunctions(app, "us-central1");
     createOrderFn = httpsCallable(functions, "createOrder");
+    validateCouponFn = httpsCallable(functions, "validateCoupon");
+    checkIdentityFn=httpsCallable(functions,"checkIdentity");
+    saveClientProfileFn=httpsCallable(functions,"saveClientProfile");
   } catch (e) {
     console.error("[firebase init]", e);
     showToast("Error al inicializar Firebase. Recargá la página.", "error");
@@ -1127,7 +1122,7 @@
       let settled = false;
       const deliver = (snap) => {
         settled = true; S.loaded[key] = true;
-        try { onData(snap.docs.map((d) => ({ id: d.id, ...d.data() }))); }
+        try { onData(snap.docs.map((d) => ({ ...d.data(), id: d.id }))); }
         catch (e) { console.error(`[render ${key}]`, e); }
       };
       watchers[key] = onSnapshot(collection(db, key), (snap) => {
@@ -1395,7 +1390,7 @@
   const listPrice = (p) => hasPrice(p.precio) ? Number(p.precio) : null;
   const transferPrice = (p) => hasPrice(p.precioTransferencia) ? Number(p.precioTransferencia) : null;
   const payPrice = (p) => transferPrice(p) ?? listPrice(p);
-  const isAvailable = (p) => p.disponible !== false && !(isNum(p.stock) && p.stock <= 0);
+  const isAvailable = (p) => p.oculto !== true && p.disponible !== false && !(p.stock !== null && p.stock !== undefined && p.stock !== "" && Number(p.stock) <= 0);
 
   function promoPriceText(x) {
     if (!hasPrice(x.precio)) return "Consultar precio";
@@ -1419,28 +1414,35 @@
     return `<div data-auto-slider class="absolute inset-0">${slides}<div class="absolute bottom-3 inset-x-0 flex justify-center gap-1.5 pointer-events-none">${dots}</div></div>`;
   }
 
-  function startAutoSliders(root) {
-    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    root.querySelectorAll("[data-auto-slider]").forEach((el) => {
-      if (el.dataset.running) return; el.dataset.running = "1";
-      const slides = el.querySelectorAll("[data-slide]"), dots = el.querySelectorAll("[data-dot]");
-      if (slides.length < 2) return;
-      let cur = 0;
-      const timer = setInterval(() => {
-        if (!el.isConnected) { clearInterval(timer); return; }
-        if (document.hidden) return;
-        slides[cur].style.opacity = 0; dots[cur].classList.remove("on");
-        cur = (cur + 1) % slides.length;
-        slides[cur].style.opacity = 1; dots[cur].classList.add("on");
-      }, SLIDE_INTERVAL_MS);
-    });
+  const sliderNodes=new Map(); let sliderTimer=null;
+  const sliderObserver=new IntersectionObserver(entries=>entries.forEach(entry=>{const state=sliderNodes.get(entry.target);if(state)state.visible=entry.isIntersecting;}),{threshold:.15});
+  function syncSliderClock(){
+    clearInterval(sliderTimer); sliderTimer=null;
+    if(document.hidden || matchMedia('(prefers-reduced-motion: reduce)').matches || !sliderNodes.size) return;
+    sliderTimer=setInterval(()=>{
+      for(const [el,state] of sliderNodes){
+        if(!el.isConnected){sliderObserver.unobserve(el);sliderNodes.delete(el);continue;}
+        if(!state.visible || el.closest('.pp-hide,.hidden')) continue;
+        const slides=el.querySelectorAll('[data-slide]'), dots=el.querySelectorAll('[data-dot]');
+        slides[state.i].style.opacity=0;dots[state.i].classList.remove('on');state.i=(state.i+1)%slides.length;
+        slides[state.i].style.opacity=1;dots[state.i].classList.add('on');
+      }
+      if(!sliderNodes.size)syncSliderClock();
+    },4000);
   }
+  function startAutoSliders(root){
+    for(const [el] of sliderNodes)if(!el.isConnected){sliderObserver.unobserve(el);sliderNodes.delete(el);}
+    root.querySelectorAll('[data-auto-slider]').forEach(el=>{if(!sliderNodes.has(el)){sliderNodes.set(el,{i:0,visible:false});sliderObserver.observe(el);}});
+    syncSliderClock();
+  }
+  document.addEventListener('visibilitychange',syncSliderClock);
+  matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change',syncSliderClock);
 
   function productCard(p) {
     const avail = isAvailable(p);
     const lp = listPrice(p), tp = transferPrice(p);
     const card = document.createElement("article");
-    card.className = `card-shell fade-in rounded-2xl overflow-hidden border border-gold/15 bg-wine-panel/50 flex flex-col relative ${avail ? "" : "card-out"}`;
+    card.className = `product-card card-shell fade-in rounded-2xl overflow-hidden border border-gold/15 bg-wine-panel/50 flex flex-col relative ${avail ? "" : "card-out"}`;
     let priceHtml;
     if (lp !== null) {
       priceHtml = `<p class="mt-4 text-gold-soft font-display text-2xl">${fmt(lp)}</p>` +
@@ -1454,12 +1456,14 @@
     const sub = [p.bodega, p.categoria].filter(Boolean).map(esc).join(" · ");
     card.innerHTML = `
       <div class="media-box aspect-[4/5] overflow-hidden bg-wine-black relative" role="button" tabindex="0" data-act="detail" data-kind="producto" data-id="${esc(p.id)}" aria-label="Ver ${esc(p.titulo)}">
+        <span class="product-media-label">${getImages(p).length ? "Ver producto ↗" : "Sin fotografía"}</span>
         ${avail ? "" : `<span class="badge-out absolute top-3 right-3 z-20">Sin Stock</span>`}
         ${cardMediaHTML(p, p.titulo)}
       </div>
-      <div class="p-6 flex flex-col flex-1">
+      <div class="product-copy p-6 flex flex-col flex-1">
+        <p class="product-availability">${esc(pgStock(p).txt)}</p>
         ${sub ? `<p class="text-gold/70 text-[11px] uppercase tracking-wide mb-1">${sub}</p>` : ""}
-        <h3 class="font-display text-xl mb-1.5 text-cream cursor-pointer hover:text-gold-soft transition-colors title-clamp" data-act="detail" data-kind="producto" data-id="${esc(p.id)}">${esc(p.titulo)}</h3>
+        <h3 class="font-display text-xl mb-1.5 text-cream title-clamp"><button type="button" data-act="detail" data-kind="producto" data-id="${esc(p.id)}" class="text-left hover:text-gold-soft">${esc(p.titulo)}</button></h3>
         <p class="text-stone text-sm leading-relaxed flex-1 desc-clamp">${esc(p.descripcion || "")}</p>
         ${priceHtml}
         <div class="flex flex-col gap-2.5 mt-4">
@@ -1512,7 +1516,7 @@
    * ============================================================ */
   function categoriesList() {
     const set = new Set();
-    S.products.forEach((p) => { const c = String(p.categoria || "").trim(); if (c && p.titulo) set.add(c); });
+    S.products.forEach((p) => { const c = String(p.categoria || "").trim(); if (c && p.titulo && p.oculto!==true) set.add(c); });
     return [...set].sort((a, b) => a.localeCompare(b, "es"));
   }
   function renderCategoryChips() {
@@ -1575,25 +1579,26 @@
   function tryDeepLink(kind, items) {
     if (deepLinkDone[kind]) return;
     const up = new URLSearchParams(window.location.search);
-    const id = kind === "producto" ? (up.get("producto") || up.get("product")) : kind === "promo" ? (up.get("promo") || up.get("promocion")) : (up.get("evento") || up.get("event"));
+    const id = kind === "producto" ? (findProductBySlugOrId(parseProductFromLocation())?.id || parseProductFromLocation()) : kind === "promo" ? (up.get("promo") || up.get("promocion")) : (up.get("evento") || up.get("event"));
     if (!id) { deepLinkDone[kind] = true; return; }
-    if (items.some((x) => x.id === id)) { deepLinkDone[kind] = true; if (kind === "producto") openProductPage(id, false); else setTimeout(() => openDetail(kind, id), 200); }
+    if (items.some((x) => x.id === id && x.oculto!==true)) { deepLinkDone[kind] = true; if (kind === "producto") openProductPage(id, false); else setTimeout(() => openDetail(kind, id), 200); }
     else if (kind === "producto" && S.loaded.productos) { deepLinkDone[kind] = true; document.documentElement.classList.remove("pp-boot"); showToast("Ese producto ya no está disponible.", "error"); }
   }
 
   retryFns.productos = watchCollection("productos", {
     onLoading: () => setSectionLoading("products", "products-grid"),
     onError: (e) => setSectionError("products", "products-grid", e && e.message === "timeout" ? "El catálogo está tardando en cargar. Revisá tu conexión e intentá de nuevo." : "No pudimos cargar el catálogo."),
-    onData: (items) => { S.products = items; renderCategoryChips(); renderProducts(); renderCart(); tryDeepLink("producto", items); }
+    onData: (items) => { S.products = items; renderCategoryChips(); renderProducts(); renderCart(); tryDeepLink("producto", items);
+      if (PG.open) { const fresh=items.find(p=>p.id===PG.id && p.oculto!==true); if(!fresh){closeProductPage('silent');showToast('Este producto ya no está publicado.','error');} else if(JSON.stringify(fresh)!==JSON.stringify(PG.p)){PG.p=fresh;PG.media=getMedia(fresh,1200);PG.i=0;PG.qty=1;renderProductPage();} } }
   });
   retryFns.promociones = watchCollection("promociones", {
     onLoading: () => setSectionLoading("promos", "promos-grid"),
     onError: (e) => setSectionError("promos", "promos-grid", e && e.message === "timeout" ? "Las promociones están tardando en cargar. Intentá de nuevo." : "No pudimos cargar las promociones."),
     onData: (items) => {
-      S.promos = items;
       const today = todayISO();
-      const vis = items.filter((x) => x.titulo && !(x.publicarDesde && x.publicarDesde > today) && !(x.vigencia && x.vigencia < today))
+      const vis = items.filter((x) => x.titulo && x.activo!==false && x.oculto!==true && !(x.publicarDesde && x.publicarDesde > today) && !(x.vigencia && x.vigencia < today))
         .sort((a, b) => tsMillis(b.creadoEn) - tsMillis(a.creadoEn));
+      S.promos = vis;
       const grid = $("promos-grid"); clearSectionError("promos"); grid.innerHTML = "";
       $("promos-empty").classList.toggle("hidden", vis.length > 0);
       vis.forEach((x) => grid.appendChild(promoCard(x)));
@@ -1606,7 +1611,7 @@
     onError: (e) => setSectionError("events", "events-grid", e && e.message === "timeout" ? "Los eventos están tardando en cargar. Intentá de nuevo." : "No pudimos cargar los eventos."),
     onData: (items) => {
       const today = todayISO();
-      S.events = items.filter((ev) => ev.titulo && (!ev.fecha || ev.fecha >= today)).sort((a, b) => String(a.fecha || "9999").localeCompare(String(b.fecha || "9999")));
+      S.events = items.filter((ev) => ev.titulo && ev.activo!==false && ev.oculto!==true && (!ev.fecha || ev.fecha >= today)).sort((a, b) => String(a.fecha || "9999").localeCompare(String(b.fecha || "9999")));
       const grid = $("events-grid"); clearSectionError("events"); grid.innerHTML = "";
       $("events-empty").classList.toggle("hidden", S.events.length > 0);
       S.events.forEach((ev) => grid.appendChild(eventCard(ev)));
@@ -1705,16 +1710,16 @@
   /* ============================================================
    *  FICHA COMPLETA DE PRODUCTO (página con link compartible ?producto=ID)
    * ============================================================ */
-  const PG = { open: false, id: null, p: null, qty: 1, media: [], i: 0, title: document.title };
+  const PG = { scroll: 0, returnUrl: "/#productos", open: false, id: null, p: null, qty: 1, media: [], i: 0, title: document.title };
   const pgEl = $("producto-page"), pgBox = $("pp-content");
   setTimeout(() => document.documentElement.classList.remove("pp-boot"), 12000);
   const pgHideSections = (on) => document.querySelectorAll("main > section").forEach((s) => s.classList.toggle("pp-hide", on));
-  const pgUrl = (id) => `${window.location.origin}${window.location.pathname}?producto=${encodeURIComponent(id)}`;
+  const pgUrl = (id) => `${window.location.origin}/?producto=${encodeURIComponent(id)}`;
 
   function pgStock(p) {
     if (!isAvailable(p)) return { txt: "Sin stock", cls: "text-red-300" };
     if (isNum(p.stock) && p.stock > 0 && p.stock <= 5) return { txt: `¡Últimas ${esc(p.stock)} ${p.stock === 1 ? "unidad" : "unidades"}!`, cls: "text-gold-soft" };
-    return { txt: "Stock disponible", cls: "text-emerald-300" };
+    return p.disponible===true || Number(p.stock)>0 ? {txt:"Disponibilidad publicada",cls:"text-emerald-300"} : {txt:"Consultar disponibilidad",cls:"text-stone"};
   }
   function pgGalleryHTML() {
     const p = PG.p, t = esc(p.titulo);
@@ -1723,10 +1728,10 @@
     const mainEl = m.type === "video"
       ? `<video src="${esc(m.url)}" controls playsinline class="w-full h-full object-contain bg-black"></video>`
       : `<img src="${esc(m.url)}" alt="${t}" class="w-full h-full object-contain" draggable="false">`;
-    const thumbs = PG.media.map((x, i) => `<button type="button" data-pp="thumb" data-i="${i}" class="pp-thumb${i === PG.i ? " on" : ""}" aria-label="Ver imagen ${i + 1}">${x.type === "video" ? `<span class="grid place-items-center w-full h-full text-gold-soft text-xl">▶</span>` : `<img src="${esc(cldUrl(x.raw || x.url, 160))}" alt="" loading="lazy">`}</button>`).join("");
+    const thumbs = PG.media.map((x, i) => `<button type="button" data-pp="thumb" data-i="${i}" class="pp-thumb${i === PG.i ? " on" : ""}" aria-label="Ver ${x.type === "video" ? "video" : "imagen"} ${i + 1}" aria-pressed="${i === PG.i}">${x.type === "video" ? `<span class="grid place-items-center w-full h-full text-gold-soft text-xl">▶</span>` : `<img src="${esc(cldUrl(x.raw || x.url, 160))}" alt="" loading="lazy">`}</button>`).join("");
     return `<div class="flex flex-col-reverse md:flex-row gap-3">
       <div class="flex md:flex-col gap-2 overflow-x-auto md:overflow-y-auto md:max-h-[560px] pb-1">${thumbs}</div>
-      <div class="flex-1 min-w-0"><div id="pp-main" data-pp="main" class="${m.type === "video" ? "" : "pp-zoom cursor-zoom-in"} relative aspect-square rounded-2xl overflow-hidden border border-gold/15 bg-black">${mainEl}</div>
+      <div class="flex-1 min-w-0"><div id="pp-main" data-pp="main" class="${m.type === "video" ? "" : "pp-zoom cursor-zoom-in"} relative aspect-square rounded-2xl overflow-hidden border border-gold/15 bg-black">${mainEl}</div>${PG.media.length>1 ? `<div class="pp-gallery-controls"><button type="button" data-pp="prev" aria-label="Archivo anterior">←</button><span aria-live="polite">${PG.i+1} / ${PG.media.length}</span><button type="button" data-pp="next" aria-label="Archivo siguiente">→</button></div>` : ""}
       ${m.type === "image" ? `<p class="text-stone text-[11px] mt-2 text-center">Pasá el mouse para hacer zoom · Tocá para ampliar</p>` : ""}</div>
     </div>`;
   }
@@ -1734,7 +1739,7 @@
     const p = PG.p, lp = listPrice(p), tp = transferPrice(p), avail = isAvailable(p), st = pgStock(p);
     const sku = p.sku || p.codigoBarras || "";
     const price = lp !== null && tp !== null && tp < lp
-      ? `<p class="text-stone text-sm">Precio de lista: <span class="line-through">${fmt(lp)}</span></p><p class="text-gold-soft font-display text-4xl mt-1">${fmt(tp)}</p><p class="mt-2"><span class="transfer-chip">Precio con transferencia / efectivo</span></p>`
+      ? `<p class="text-stone text-sm">Precio de lista: <span>${fmt(lp)}</span></p><p class="text-gold-soft font-display text-4xl mt-1">${fmt(tp)}</p><p class="mt-2"><span class="transfer-chip">Precio con transferencia / efectivo</span></p>`
       : (lp !== null ? `<p class="text-gold-soft font-display text-4xl">${fmt(lp)}</p>` + (tp !== null ? `<p class="mt-2"><span class="transfer-chip">Transferencia / efectivo: <strong>${fmt(tp)}</strong></span></p>` : "")
         : tp !== null ? `<p class="text-gold-soft font-display text-4xl">${fmt(tp)}</p><p class="mt-2"><span class="transfer-chip">Precio transferencia / efectivo</span></p>`
         : `<p class="text-stone font-display text-2xl">Consultar precio</p>`);
@@ -1753,8 +1758,9 @@
     const specs = specKeys.length ? `<table class="w-full text-sm mt-3"><tbody>${specKeys.map(([k, v]) => `<tr class="border-b border-gold/10"><th class="text-left font-normal text-stone py-2 pr-4 w-1/3">${esc(k)}</th><td class="text-cream py-2">${esc(v)}</td></tr>`).join("")}</tbody></table>` : "";
     pgBox.innerHTML = `
       <div class="grid lg:grid-cols-[1.15fr_1fr] gap-8 lg:gap-12">
-        <div id="pp-gal">${pgGalleryHTML()}</div>
-        <div>
+        <div id="pp-gal" class="pp-gallery">${pgGalleryHTML()}</div>
+        <div class="pp-info">
+          <p class="pp-eyebrow">${esc(p.categoria || "Catálogo del Club")}</p>
           <p class="text-xs text-stone mb-2">${sku ? `Código: ${esc(sku)} · ` : ""}<span class="${st.cls} font-medium">${st.txt}</span></p>
           <h1 class="font-display text-3xl sm:text-4xl text-cream leading-tight">${esc(p.titulo)}</h1>
           ${p.bodega ? `<p class="text-gold/80 text-sm mt-2">${esc(p.bodega)}</p>` : ""}
@@ -1795,11 +1801,11 @@
     return base + "-" + short;
   }
   function productPath(p) {
-    return "/producto/" + productSlug(p);
+    return "/?producto=" + encodeURIComponent(p.id);
   }
   function findProductBySlugOrId(token) {
     if (!token) return null;
-    const t = decodeURIComponent(String(token)).trim();
+    let t; try {t=decodeURIComponent(String(token)).trim();}catch{return null;}
     let p = S.products.find((x) => x.id === t);
     if (p) return p;
     // match trailing id fragment in slug
@@ -1823,14 +1829,16 @@
   function openProductPage(id, push) {
     const p = S.products.find((x) => x.id === id);
     if (!p || p.oculto === true) return false;
-    if (!PG.open) PG.title = document.title;
+    if (!PG.open) { PG.title = document.title; PG.scroll = window.scrollY; PG.returnUrl = location.pathname+location.search+location.hash; }
+    pgBox.querySelectorAll('video').forEach(v=>v.pause());
     PG.p = p; PG.id = id; PG.qty = 1; PG.media = getMedia(p, 1200); PG.i = 0;
     renderProductPage();
     pgHideSections(true); pgEl.classList.remove("hidden"); document.documentElement.classList.remove("pp-boot");
     if (push) {
       try {
         const pth = productPath(p);
-        history.pushState({ producto: id, slug: productSlug(p) }, p.titulo || "", pth);
+        history.replaceState({...history.state,catalogScroll:PG.scroll},"",location.href);
+        history.pushState({ producto: id, slug: productSlug(p), fromCatalog:true }, p.titulo || "", pth);
         document.title = (p.titulo || "Producto") + " | Club del Anfitrión";
         const can = document.querySelector('link[rel="canonical"]');
         if (can) can.href = "https://clubdelanfitrion.com.ar" + pth;
@@ -1848,17 +1856,19 @@
   }
   function closeProductPage(mode) {
     if (!PG.open) return;
-    PG.open = false; pgEl.classList.add("hidden"); pgHideSections(false);
-    pgBox.querySelectorAll("video").forEach((v) => { try { v.pause(); } catch (_) {} });
-    pgBox.innerHTML = ""; document.title = PG.title;
-    if (mode === "pop") return;
-    try { const home = "/"; if (mode === "silent") history.replaceState(null, "", home); else history.pushState(null, "", home); const can = document.querySelector('link[rel="canonical"]'); if (can) can.href = "https://clubdelanfitrion.com.ar/"; } catch (_) {}
-    if (mode !== "silent") { const t = $("productos"); if (t) setTimeout(() => t.scrollIntoView(), 30); }
+    if (!mode && history.state?.fromCatalog) { history.back(); return; }
+    PG.open = false; pgEl.classList.add('hidden'); pgHideSections(false);
+    pgBox.querySelectorAll('video').forEach(v=>v.pause()); pgBox.innerHTML=''; document.title=PG.title;
+    if(mode!=='pop') history.replaceState(null,'','/#productos');
+    const can=document.querySelector('link[rel="canonical"]'); if(can) can.href='https://clubdelanfitrion.com.ar/';
+    const ogt=document.querySelector('meta[property="og:title"]'); if(ogt) ogt.content=PG.title;
+    const ogu=document.querySelector('meta[property="og:url"]'); if(ogu) ogu.content='https://clubdelanfitrion.com.ar/';
+    if(mode!=='silent') requestAnimationFrame(()=>window.scrollTo({top:history.state?.catalogScroll ?? PG.scroll,behavior:'instant'}));
   }
-  window.addEventListener("popstate", () => {
-    const token = parseProductFromLocation();
-    const found = findProductBySlugOrId(token);
-    if (found) openProductPage(found.id, false); else if (token) closeProductPage("pop");
+  window.addEventListener('popstate', () => {
+    const token=parseProductFromLocation(), found=findProductBySlugOrId(token);
+    if(found && found.oculto!==true) openProductPage(found.id,false);
+    else {closeProductPage('pop');if(token) showToast('Ese producto ya no está disponible.','error');}
   });
   $("pp-back").addEventListener("click", () => closeProductPage());
   document.addEventListener("click", (e) => { if (PG.open && e.target.closest('a[href^="#"]')) closeProductPage("silent"); });
@@ -1869,6 +1879,8 @@
     img.style.transformOrigin = `${((e.clientX - r.left) / r.width) * 100}% ${((e.clientY - r.top) / r.height) * 100}%`;
   });
   function pgSetImage(i) {
+    if(!PG.media.length) return;
+    $("pp-gal").querySelectorAll("video").forEach(v=>v.pause());
     PG.i = (i + PG.media.length) % PG.media.length;
     $("pp-gal").innerHTML = pgGalleryHTML();
   }
@@ -1881,6 +1893,8 @@
     const b = e.target.closest("[data-pp]"); if (!b || !PG.p) return;
     const p = PG.p;
     switch (b.dataset.pp) {
+      case "prev": pgSetImage(PG.i-1); break;
+      case "next": pgSetImage(PG.i+1); break;
       case "thumb": pgSetImage(Number(b.dataset.i) || 0); break;
       case "main": {
         const m = PG.media[PG.i];
@@ -1927,7 +1941,7 @@
     const item = (kind === "producto" ? S.products : kind === "promo" ? S.promos : S.events).find((x) => x.id === id);
     const title = (item && item.titulo) || "Club del Anfitrión";
     const param = kind === "producto" ? "producto" : kind === "promo" ? "promo" : "evento";
-    const url = `${window.location.origin}${window.location.pathname}?${param}=${encodeURIComponent(id)}`;
+    const url = `${window.location.origin}/?${param}=${encodeURIComponent(id)}`;
     if (navigator.share) {
       navigator.share({ title, text: `Mirá esto en Club del Anfitrión: ${title}`, url }).catch(() => {});
     } else if (navigator.clipboard) {
@@ -2128,8 +2142,8 @@
     const jobs = [getDoc(doc(db, "settings", "general")).then((snap) => { if (snap.exists()) mergeSettings("general", snap.data()); })];
     if (co.coupon) {
       const code = co.coupon.codigo;
-      jobs.push(getDoc(doc(db, "cupones", code)).then((snap) => {
-        const r = evalCoupon(code, snap);
+      jobs.push(validateCouponFn({codigo:code}).then((result) => {
+        const r = result.data;
         if (r.ok) co.coupon = r.coupon; else { co.coupon = null; co.couponMsg = r.msg; }
       }));
     }
@@ -2441,8 +2455,8 @@
     if (!db) return msg("No hay conexión con el servidor. Recargá la página.");
     const btn = $("cart-coupon-apply"); if (btn) { btn.disabled = true; btn.textContent = "…"; }
     try {
-      const snap = await withTimeout(getDoc(doc(db, "cupones", code)), 4500);
-      const r = evalCoupon(code, snap);
+      const result = await withTimeout(validateCouponFn({codigo:code}), 9000);
+      const r = result.data;
       if (r.ok) co.coupon = r.coupon;
       co.couponMsg = r.msg;
     } catch (e) { console.warn("[cupón]", e); co.couponMsg = "No pudimos validar el cupón ahora. Intentá de nuevo."; }
@@ -2509,6 +2523,7 @@
     if (live && co.open) renderCheckout();
   }
 
+  let orderAttempt = null;
   async function confirmOrder() {
     if (co.busy) return;
     const t = calcTotals();
@@ -2523,14 +2538,16 @@
     const f = co.f, zone = computeZone(), user = auth && auth.currentUser;
     const quote = t.ship.aCotizar;
     const totalFinal = t.total === null ? t.sub - t.desc : t.total;
-    const clientRequestId = "o_" + (user ? user.uid : "guest") + "_" + Date.now() + "_" + Math.random().toString(36).slice(2, 8);
+    const fingerprint=JSON.stringify({uid:user?.uid,cart,f,coupon:co.coupon});
+    if(!orderAttempt || orderAttempt.fingerprint!==fingerprint) orderAttempt={fingerprint,id:'o_'+crypto.randomUUID()};
+    const clientRequestId=orderAttempt.id;
 
     // Mapear tipo de entrega al contrato de la Function
     let tipoEntrega = "retiro";
     if (f.entrega === "retiro") tipoEntrega = "retiro";
     else if (zone === "local") tipoEntrega = "cadeteria";
-    else if (t.ship.carrier === "andreani" || (t.ship.tipo || "").includes("andreani")) tipoEntrega = "andreani";
-    else if (t.ship.carrier === "via_cargo" || (t.ship.tipo || "").includes("via")) tipoEntrega = "via_cargo";
+    else if (f.carrier.startsWith("andreani_")) tipoEntrega = "andreani";
+    else if (f.carrier.startsWith("viacargo_")) tipoEntrega = "via_cargo";
     else tipoEntrega = t.ship.tipo || "cadeteria";
 
     const payload = {
@@ -2560,7 +2577,7 @@
     try {
       const result = await withTimeout(createOrderFn(payload), 20000);
       const data = result && result.data ? result.data : {};
-      if (!data.ok || !data.codigo) throw new Error("Respuesta inválida del servidor");
+      if (!data.ok || !data.codigo || !Number.isFinite(data.total) || data.total<0 || !quote && (!Number.isFinite(data.montoTransferencia) || data.montoTransferencia<0)) throw new Error("El servidor no confirmó el importe final. Revisá el pedido antes de pagar.");
 
       const code = data.codigo;
       const serverTotal = typeof data.total === "number" ? data.total : totalFinal;
@@ -2583,7 +2600,7 @@
         expired: false,
         pts: pointsFor(serverTotal)
       };
-      cart = []; saveCart();
+      orderAttempt=null; cart = []; saveCart();
       if (!quote) watchOrder(code);
       renderCart();
       co.busy = false; renderCheckout(); coModal.scrollTop = 0; tickOrderTimer();
@@ -2906,33 +2923,10 @@
 
   const splitName = (n) => { const p = String(n || "").trim().split(/\s+/).filter(Boolean); return { nombre: p[0] || "", apellido: p.slice(1).join(" ") }; };
   const normTel = (t) => { let d = digits(t); if (d.startsWith("54")) d = d.slice(2); if (d.startsWith("9")) d = d.slice(1); if (d.startsWith("0")) d = d.slice(1); return d.length > 10 ? d.slice(-10) : d; };
-  const maskEmail = (e) => { const [u, dom] = String(e || "").split("@"); if (!dom) return "•••"; return u.slice(0, 2) + "•••@" + dom; };
-  const lookupKey = { mail: (e) => "mail_" + String(e).trim().toLowerCase(), dni: (d) => "dni_" + d, tel: (t) => "tel_" + normTel(t) };
-
-  /* Índice de unicidad (usuarios_lookup): undefined = no se pudo consultar, null = no existe */
-  async function getLookup(key) {
-    try { const s = await withTimeout(getDoc(doc(db, "usuarios_lookup", key)), 8000); return s.exists() ? s.data() : null; }
-    catch (e) { console.warn("[lookup]", e); return undefined; }
-  }
-  async function writeLookups(user, { dni, telefono }) {
-    if (!db || !user || !user.email) return;
-    const jobs = [["mail", lookupKey.mail(user.email)]];
-    if (dni) jobs.push(["dni", lookupKey.dni(dni)]);
-    if (telefono && normTel(telefono).length >= 6) jobs.push(["tel", lookupKey.tel(telefono)]);
-    for (const [tipo, key] of jobs) {
-      try {
-        const ex = await getDoc(doc(db, "usuarios_lookup", key));
-        if (ex.exists()) continue;
-        await setDoc(doc(db, "usuarios_lookup", key), { uid: user.uid, email: String(user.email).toLowerCase(), tipo, creadoEn: serverTimestamp() });
-      } catch (e) { console.warn("[lookup write]", key, e); }
-    }
-  }
-  async function findDuplicate({ dni, telefono }, selfUid) {
-    const d = await getLookup(lookupKey.dni(dni));
-    if (d && d.uid !== selfUid) return { campo: "DNI", email: d.email };
-    const t = normTel(telefono).length >= 6 ? await getLookup(lookupKey.tel(telefono)) : null;
-    if (t && t.uid !== selfUid) return { campo: "número de teléfono", email: t.email };
-    return null;
+  async function findDuplicate({dni,telefono}) {
+    const result=await withTimeout(checkIdentityFn({dni,telefono}),10000);
+    if(typeof result.data?.duplicate!=='boolean')throw new Error('No se pudo verificar la identidad.');
+    return result.data.duplicate?{campo:result.data.campo}:null;
   }
 
   function showAuthNotice(text, tone, action) {
@@ -2946,11 +2940,7 @@
     }
   }
   async function showDuplicateNotice(dup) {
-    let sent = false;
-    try { await sendPasswordResetEmail(auth, dup.email); sent = true; } catch (e) { console.warn("[reset dup]", e); }
-    const masked = maskEmail(dup.email);
-    showAuthNotice(`Ya existe una cuenta con este ${dup.campo}, ¿deseás restablecer la contraseña? ` +
-      (sent ? `Enviamos los pasos de restablecer la contraseña al mail ${masked}` : `No pudimos enviar el correo a ${masked}. Probá con "¿Olvidaste tu contraseña?".`), "warn");
+    showAuthNotice(`Ya existe una cuenta con este ${dup.campo}. Iniciá sesión con tu correo o usá «¿Olvidaste tu contraseña?». Si necesitás corregir tus datos, contactá al local.`, 'warn');
   }
   function showWelcomeBanner(text) {
     const old = document.getElementById("cda-welcome"); if (old) old.remove();
@@ -2989,7 +2979,7 @@
     const nombre = (prof && prof.nombre) || fresh.nombre;
     if (prof && prof.dni && prof.telefono) {
       needsCompletion = null;
-      writeLookups(user, prof);
+
       if (justSignedIn) { justSignedIn = false; closeAuthModal(); showWelcomeBanner(`¡Bienvenido de vuelta, ${nombre || "!"}!`.replace(", !", "!")); }
       return;
     }
@@ -2999,15 +2989,12 @@
     openGoogleCompletion(user, nm, prof);
   }
 
-  async function ensureUserProfile(user, { nombre, apellido, telefono, dni }) {
+  async function ensureUserProfile(user, {nombre,apellido,telefono,dni}) {
     try {
-      const ref = doc(db, "usuarios", user.uid);
-      const snap = await getDoc(ref);
-      if (snap.exists()) await setDoc(ref, { nombre, apellido, dni, telefono, email: user.email || "", perfilCompleto: true, actualizadoEn: serverTimestamp() }, { merge: true });
-      else await setDoc(ref, { nombre, apellido, email: user.email || "", puntos: 0, clubAdherido: true, dni, telefono, perfilCompleto: true, creadoEn: serverTimestamp() });
-      profileCache = null;
-      return true;
-    } catch (e) { console.warn("[profile]", e); return false; }
+      const result=await withTimeout(saveClientProfileFn({nombre,apellido,telefono,dni}),12000);
+      if(result.data?.ok!==true)throw new Error('Perfil no confirmado');
+      profileCache=null;return true;
+    }catch(e){console.warn('[profile]',{code:e.code||'PROFILE_UNAVAILABLE'});return false;}
   }
   async function sendWelcomeEmail({ email, nombre }) {
     if (!window.emailjs || !email) return false;
@@ -3036,7 +3023,7 @@
     const user = auth.currentUser;
     if (!user) { setAuthBusy(false); setAuthMessage("Tu sesión expiró. Iniciá sesión de nuevo.", true); return; }
     setAuthMessage("Verificando datos...");
-    const dup = await findDuplicate({ dni, telefono }, user.uid);
+    let dup;try{dup=await findDuplicate({dni,telefono});}catch{setAuthBusy(false);setAuthMessage('No pudimos verificar tus datos. Intentá nuevamente.',true);return;}
     if (dup) {
       await showDuplicateNotice(dup);
       const hadDoc = !!(needsCompletion && needsCompletion.prof);
@@ -3046,7 +3033,7 @@
     const warnings = [];
     try { if (!user.displayName) await updateProfile(user, { displayName: `${nombre} ${apellido}` }); } catch (_) {}
     if (!(await ensureUserProfile(user, { nombre, apellido, telefono, dni }))) { setAuthBusy(false); setAuthMessage("No pudimos guardar tus datos. Intentá de nuevo.", true); return; }
-    await writeLookups(user, { dni, telefono });
+
     const isNewDoc = !(needsCompletion && needsCompletion.prof);
     needsCompletion = null; routedUid = user.uid;
     $("auth-register-form").reset(); setGoogleMode(false); setAuthBusy(false); closeAuthModal();
@@ -3070,7 +3057,7 @@
     setAuthBusy(true);
     if (googleMode) { await completeGoogleProfile({ nombre, apellido, telefono, dni }); return; }
     setAuthMessage("Verificando datos...");
-    const dup = await findDuplicate({ dni, telefono }, null);
+    let dup;try{dup=await findDuplicate({dni,telefono});}catch{setAuthBusy(false);setAuthMessage('No pudimos verificar tus datos. Intentá nuevamente.',true);return;}
     if (dup) { await showDuplicateNotice(dup); setAuthBusy(false); return; }
     setAuthMessage("Creando cuenta...");
     registering = true;
@@ -3080,7 +3067,7 @@
     const user = cred.user, warnings = [];
     try { await updateProfile(user, { displayName: `${nombre} ${apellido}` }); } catch (_) {}
     if (!(await ensureUserProfile(user, { nombre, apellido, telefono, dni }))) warnings.push("No se guardó el perfil.");
-    await writeLookups(user, { dni, telefono });
+
     if (!(await sendWelcomeEmail({ email: user.email, nombre }))) warnings.push("No se pudo enviar el mail de bienvenida.");
     routedUid = user.uid; registering = false;
     $("auth-register-form").reset(); setAuthBusy(false); closeAuthModal(); renderAuthState(user);
@@ -3115,17 +3102,9 @@
     if (Date.now() < resetCooldownUntil) return setAuthMessage("Esperá unos segundos.", true);
     setAuthBusy(true);
     try {
-      const hit = await getLookup(lookupKey.mail(email));
-      if (hit === null) {
-        showAuthNotice("No hay una cuenta registrada con este correo, ¿deseás registrarte?", "info", {
-          label: "Crear cuenta",
-          onClick: () => { $("auth-reg-email").value = email; showAuthView("register"); $("auth-reg-nombre").focus(); }
-        });
-        return;
-      }
       await sendPasswordResetEmail(auth, email);
       resetCooldownUntil = Date.now() + 30000;
-      showAuthNotice(`Enviamos los pasos para restablecer la contraseña a ${email}`, "info");
+      showAuthNotice("Si el correo corresponde a una cuenta, vas a recibir los pasos para restablecer la contraseña.", "info");
     } catch (error) { setAuthMessage(authErrorMessage(error), true); }
     finally { setAuthBusy(false); }
   });
@@ -3198,13 +3177,25 @@
   $("auth-reg-dni").addEventListener("input", (e) => { const c = e.target.value.replace(/\D/g, "").slice(0, 8); if (c !== e.target.value) e.target.value = c; });
 
   /* Puente opcional: Clubcito no depende de este módulo para inicializar. */
-  document.addEventListener("clubcito:product", (event) => {
-    const id = event.detail && event.detail.id;
-    if (typeof id === "string" && openProductPage(id, true)) {
-      event.preventDefault();
-      const heading = document.querySelector("#pp-content h1");
-      if (heading) { heading.tabIndex = -1; heading.focus({ preventScroll: true }); }
-    }
+  document.addEventListener('clubcito:product', event => {
+    const id=event.detail?.id;
+    if(typeof id!=='string' || !id || id.includes('/') || id.length>200 || !db) return;
+    event.preventDefault();
+    void (async()=>{
+      try {
+        const snap=await withTimeout(getDocFromServer(doc(db,'productos',id)),6000);
+        if(!snap.exists() || snap.data().oculto===true){showToast('Este producto ya no está publicado.','error');return;}
+        const fresh={...snap.data(),id}; const i=S.products.findIndex(p=>p.id===id);
+        if(i>=0)S.products[i]=fresh;else S.products.push(fresh);
+        openProductPage(id,true);const heading=document.querySelector('#pp-content h1');if(heading){heading.tabIndex=-1;heading.focus({preventScroll:true});}
+      }catch{showToast('No pude actualizar la ficha. Revisá tu conexión y reintentá.','error');}
+    })();
+  });
+  document.addEventListener('clubcito:commercial',event=>{
+    const {id,kind}=event.detail||{};
+    const item=(kind==='promo'?S.promos:kind==='evento'?S.events:[]).find(p=>p.id===id && p.oculto!==true && p.activo!==false);
+    if(!item || kind==='promo' && (item.publicarDesde>todayISO() || item.vigencia && item.vigencia<todayISO()))return;
+    event.preventDefault();openDetail(kind,id);
   });
   document.documentElement.dataset.clubcitoBridge = "1";
 
@@ -3221,6 +3212,7 @@
         <p>Tu asistente de Club del Anfitrión</p>
         <span id="clubcito-status" role="status">Listo para consultar</span>
       </div>
+      <button type="button" id="clubcito-reset" aria-label="Iniciar nueva conversación" title="Nueva conversación">＋</button>
       <button type="button" id="clubcito-close" aria-label="Cerrar chat">✕</button>
     </div>
     <div id="clubcito-msgs" role="log" aria-label="Conversación con Clubcito" aria-live="polite" aria-relevant="additions text" tabindex="0"></div>
@@ -3248,7 +3240,7 @@
 (function clubcitoBoot() {
   'use strict';
   function initClubcito() {
-    const ids = ['root', 'panel', 'fab', 'msgs', 'form', 'input', 'send', 'suggest', 'close', 'status', 'feedback', 'cancel', 'new', 'track'];
+    const ids = ['root', 'panel', 'fab', 'msgs', 'form', 'input', 'send', 'suggest', 'close', 'status', 'feedback', 'cancel', 'new', 'track', 'reset'];
     const el = Object.fromEntries(ids.map(id => [id, document.getElementById('clubcito-' + id)]));
     if (ids.some(id => !el[id]) || el.root.dataset.initialized === '1') return;
     el.root.dataset.initialized = '1';
@@ -3270,7 +3262,7 @@
       lastConnection = state;
       const current = navigator.onLine === false ? 'offline' : state;
       el.root.dataset.connection = current;
-      el.status.textContent = ({ ready: 'Listo para consultar', success: 'Última consulta respondida', busy: 'Procesando tu consulta', error: 'No se pudo completar', offline: 'Sin conexión de red' })[current];
+      el.status.textContent = ({ ready: 'Listo para consultar', success: 'Última consulta respondida', limited: 'Respuesta con información limitada', busy: 'Procesando tu consulta', error: 'No se pudo completar', offline: 'Sin conexión de red' })[current];
     }
     function syncViewport() {
       const vv = window.visualViewport;
@@ -3361,6 +3353,28 @@
       }
       turn.appendChild(wrap);
     }
+    function validateExtras(list,kind){
+      if(list===undefined) return [];
+      if(!Array.isArray(list)||list.length>4)throw clientError('INVALID_RESPONSE','Respuesta comercial inválida.');
+      return list.filter(x=>x && typeof x.id==='string' && x.id.length<=200 && (kind==='cupon' ? typeof x.codigo==='string' && /^[A-Z0-9_-]{2,40}$/.test(x.codigo) && x.publico===true && Number.isFinite(x.valor) && x.valor>0 : typeof x.titulo==='string' && x.titulo.length<=180));
+    }
+    function renderExtras(items,kind,turn){
+      for(const item of items){
+        const card=node('div','cda-commercial-card');
+        card.appendChild(node('div','meta',kind==='promo'?'PROMOCIÓN':kind==='evento'?'EVENTO':'CUPÓN PÚBLICO'));
+        card.appendChild(node('strong','',kind==='cupon'?item.codigo:item.titulo));
+        if(item.descripcion) card.appendChild(node('p','',String(item.descripcion).slice(0,220)));
+        if(kind==='cupon')card.appendChild(node('p','price',item.tipo==='porcentaje'?item.valor+'%':money(item.valor)));
+        else if(item.precio)card.appendChild(node('p','price',money(item.precio)+(item.tipoPrecio==='persona'?' por persona':'')));
+        const date=kind==='promo'?item.vigencia:kind==='evento'?item.fecha:item.vence;
+        if(date)card.appendChild(node('p','meta',(kind==='evento'?'Fecha: ':'Vence: ')+String(date)));
+        if(kind!=='cupon'){
+          const button=node('button','','Ver '+(kind==='promo'?'promoción':'evento'));button.type='button';
+          button.addEventListener('click',()=>{const event=new CustomEvent('clubcito:commercial',{detail:{id:item.id,kind},cancelable:true});document.dispatchEvent(event);if(event.defaultPrevented)setOpen(false,false);else el.feedback.textContent='Este contenido ya no está disponible o aún no terminó de cargar.';});card.appendChild(button);
+        }
+        turn.appendChild(card);
+      }
+    }
     function clientError(code, message, retryable = true, requestId = '') { return Object.assign(new Error(message), { code, retryable, requestId }); }
     const record = x => x !== null && typeof x === 'object' && !Array.isArray(x);
     function validateResponse(data, res) {
@@ -3374,9 +3388,9 @@
       if (!Array.isArray(products) || products.length > 4 || products.some(p => {
         if (!record(p) || typeof p.id !== 'string' || !p.id || p.id.length > 200 || typeof p.titulo !== 'string' || !p.titulo || p.titulo.length > 180) return true;
         if (['precio', 'precioTransferencia'].some(k => p[k] !== undefined && p[k] !== null && (typeof p[k] !== 'number' || !Number.isFinite(p[k]) || p[k] <= 0))) return true;
-        return ['categoria', 'bodega', 'imagen'].some(k => p[k] !== undefined && p[k] !== null && typeof p[k] !== 'string') || p.disponible !== undefined && typeof p.disponible !== 'boolean';
+        return ['categoria', 'bodega', 'imagen'].some(k => p[k] !== undefined && p[k] !== null && typeof p[k] !== 'string') || p.disponible !== undefined && p.disponible !== null && typeof p.disponible !== 'boolean';
       })) throw clientError('INVALID_RESPONSE', 'Recibí datos de productos inválidos. Intentá de nuevo.');
-      return { reply: data.reply, products };
+      return { reply: data.reply, products, mode:data.mode, promotions:validateExtras(data.promotions,'promo'), events:validateExtras(data.events,'evento'), coupons:validateExtras(data.coupons,'cupon') };
     }
     async function readResponse(res, signal) {
       if (!/^application\/json(?:\s*;|$)/i.test(res.headers.get('Content-Type') || '')) {
@@ -3428,8 +3442,8 @@
         const data = await readResponse(res, controller.signal);
         if (active?.id !== id || controller.signal.aborted) throw clientError('REQUEST_CANCELLED', 'Se canceló la consulta.');
         saveHistory(message, data.reply); indicator.remove();
-        bubble(data.reply, 'bot', turn); renderProducts(data.products, turn);
-        connection('success'); scrollLatest();
+        bubble(data.reply, 'bot', turn); renderProducts(data.products, turn); renderExtras(data.promotions,'promo',turn); renderExtras(data.events,'evento',turn); renderExtras(data.coupons,'cupon',turn);
+        connection(data.mode==='limited'?'limited':'success'); scrollLatest();
       } catch (error) {
         if (active?.id !== id) return false;
         const reason = active.reason;
@@ -3451,6 +3465,7 @@
       }
       return true;
     }
+    el.reset.addEventListener('click',()=>{if(active)active.controller.abort();active=null;sequence++;history.length=0;el.msgs.replaceChildren();el.feedback.textContent='';el.input.value='';setBusy(false);connection('ready');welcomeChat();el.input.focus();});
     el.form.addEventListener('submit', e => { e.preventDefault(); void ask(el.input.value); });
     el.input.addEventListener('input', () => { el.feedback.textContent = ''; });
     el.fab.addEventListener('click', () => setOpen(true));
@@ -3478,9 +3493,13 @@
     const observer = new MutationObserver(syncOverlays);
     observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
     modalIds.forEach(id => { const target = document.getElementById(id); if (target) observer.observe(target, { attributes: true, attributeFilter: ['class', 'hidden', 'aria-hidden'] }); });
+    function welcomeChat(){
+    el.suggest.replaceChildren();
     const welcome = node('div', 'cda-turn');
     bubble('¡Hola! Soy Clubcito. Te ayudo con el catálogo, promociones y eventos del Club. ¿Qué estás buscando?', 'bot', welcome); el.msgs.appendChild(welcome);
     suggestions.forEach(q => { const b = node('button', '', q); b.type = 'button'; b.addEventListener('click', () => { if (!busy) void ask(q); }); el.suggest.appendChild(b); });
+    }
+    welcomeChat();
     syncViewport(); syncOverlays(); setBusy(false); connection('ready'); setOpen(false, false);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initClubcito, { once: true });
@@ -3488,5 +3507,6 @@
 })();
 </script>
 
+<script src="assets/accessibility.js" defer></script>
 </body>
 </html>
