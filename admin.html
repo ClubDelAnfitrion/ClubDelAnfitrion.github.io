@@ -116,7 +116,10 @@
   .order-card { border: 1px solid rgba(0,0,0,.08); background: #fff; border-radius: 1rem; }
   .status-badge { font-size: 11px; font-weight: 600; padding: 3px 10px; border-radius: 9999px; letter-spacing: .03em; }
 </style>
-</head>
+<style>
+#app-screen.hidden{display:none!important}.product-admin-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:20px}.admin-product{overflow:hidden;border:1px solid #722f371c;border-radius:20px;background:white;box-shadow:0 6px 24px #722f370b;transition:transform .2s,box-shadow .2s}.admin-product:hover{transform:translateY(-3px);box-shadow:0 10px 28px #722f3720}.admin-product-image{aspect-ratio:4/5;position:relative;background:#140b0c;display:grid;place-items:center;color:#efe6d8}.admin-product-image img{width:100%;height:100%;object-fit:cover}.product-badge{position:absolute;top:12px;right:12px;background:#fffef5;padding:6px 10px;border-radius:20px;color:#5c1128;font-size:11px}.admin-product-info{padding:18px}.admin-product-info h3{margin:5px 0 10px}.admin-product-info button{font-size:12px}
+#product-delete{background:#fff;max-width:440px;width:calc(100% - 32px);border:1px solid #eee;border-radius:24px;padding:28px;color:#1a1a1a;box-shadow:0 30px 100px #0005}#product-delete::backdrop{background:#140b0cb3;backdrop-filter:blur(4px)}#product-delete[open]{animation:admin-enter .2s ease-out}#product-delete h2{font-size:22px;margin:20px 0 8px;font-weight:600}#delete-image{object-fit:cover;border-radius:12px}.delete-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:24px}.delete-actions button{padding:12px 22px;border-radius:99px;border:1px solid #ddd}#delete-confirm{background:#b91c1c;color:white;border-color:#b91c1c}button:disabled{opacity:.55;cursor:wait}:focus-visible{outline:3px solid #c59d5f;outline-offset:3px}section:not(.hidden){animation:admin-enter .22s ease-out}@keyframes admin-enter{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head>
 <body class="min-h-screen bg-surface text-ink antialiased">
 
 <div id="global-progress" aria-hidden="true"></div>
@@ -331,7 +334,7 @@
                  class="flex-1 rounded-full bg-white border border-black/10 px-5 py-2.5 text-sm focus:border-gold shadow-soft">
           <button type="button" id="prod-new-btn" class="btn-press rounded-full bg-wine px-5 py-2.5 text-white text-sm font-medium hover:bg-wine-dark">+ Nuevo producto</button>
         </div>
-        <div id="prod-list" class="space-y-2">
+        <label class="text-sm">Disponibilidad <select id="prod-filter" class="rounded-xl border p-2"><option value="todos">Todos</option><option value="disponibles">Disponibles</option><option value="agotados">Sin stock</option></select></label><div id="prod-list" class="space-y-2">
           <div class="skeleton h-20 w-full"></div>
           <div class="skeleton h-20 w-full"></div>
         </div>
@@ -608,7 +611,7 @@
             <input id="ef-precio-t" type="number" min="0" class="w-full rounded-xl bg-surface border border-black/10 px-4 py-2.5 text-sm">
           </div>
         </div>
-        <label class="inline-flex items-center gap-2 text-sm"><input id="ef-disp" type="checkbox" checked> Disponible</label>
+        <label class="block text-sm">Stock (vacío: sin cantidad informada)<input id="ef-stock" type="number" min="0" step="1" class="w-full rounded-xl border p-2"></label><label class="inline-flex items-center gap-2 text-sm"><input id="ef-disp" type="checkbox" checked> Disponible</label>
       </div>
       <!-- Promo fields -->
       <div id="ef-promo-fields" class="hidden space-y-3">
@@ -733,8 +736,11 @@
       </div>
       <div>
         <label class="block text-sm text-muted mb-1">Vence (opcional)</label>
-        <input id="cf-vence" type="date" class="w-full rounded-xl bg-surface border border-black/10 px-4 py-2.5 text-sm">
+        <input id="cf-vence" type="datetime-local" class="w-full rounded-xl bg-surface border border-black/10 px-4 py-2.5 text-sm">
       </div>
+      <label class="block text-sm">Inicio (hora argentina)<input id="cf-inicio" type="datetime-local" class="w-full rounded-xl border p-2"></label>
+      <label class="block text-sm">Límite de usos (0: sin límite)<input id="cf-max" type="number" min="0" step="1" class="w-full rounded-xl border p-2"></label>
+      <label class="block text-sm"><input id="cf-publico" type="checkbox"> Publicar en Clubcito</label>
       <label class="inline-flex items-center gap-2 text-sm"><input id="cf-activo" type="checkbox" checked> Activo</label>
       <div class="flex gap-3 justify-end pt-2">
         <button type="button" id="cupon-cancel" class="rounded-full border border-black/10 px-5 py-2 text-sm text-muted">Cancelar</button>
@@ -767,6 +773,7 @@
   </div>
 </div>
 
+<dialog id="product-delete" aria-labelledby="delete-title"><img id="delete-image" alt="" width="80" height="100"><h2 id="delete-title"></h2><p>Recordá que esta opción es definitiva.</p><div class="delete-actions"><button id="delete-cancel">Cancelar</button><button id="delete-confirm">Borrar</button></div></dialog>
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
   import {
@@ -775,7 +782,7 @@
   import {
     getFirestore, collection, doc, getDoc, getDocs, setDoc, addDoc, updateDoc,
     deleteDoc, query, where, orderBy, onSnapshot, serverTimestamp, writeBatch,
-    increment, limit
+    increment, limit, runTransaction, Timestamp
   } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
 
   const firebaseConfig = {
@@ -796,6 +803,30 @@
   const CLOUDINARY_UPLOAD_PRESET = "ClubDelAnfitrion";
   const CLOUDINARY_IMAGE_URL = `https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/image/upload`;
   const CLOUDINARY_VIDEO_URL = `https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/video/upload`;
+
+
+  // Fechas sin zona: hora argentina. Fechas de calendario: fin del día inclusivo.
+  function couponTime(value, end = false) {
+    if (value == null || value === '') return null;
+    if (typeof value.toMillis === 'function') return value.toMillis();
+    if (typeof value === 'object' && Number.isFinite(value.seconds)) return value.seconds * 1000;
+    if (value instanceof Date) return value.getTime();
+    let s = String(value).trim();
+    if (/^\d{4}-\d{2}-\d{2}$/.test(s)) s += end ? 'T23:59:59.999-03:00' : 'T00:00:00-03:00';
+    else if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?$/.test(s)) s += '-03:00';
+    return Date.parse(s);
+  }
+  const couponCode = v => String(v || '').trim().toUpperCase();
+  function couponState(d, now = Date.now()) {
+    const end = couponTime(d.fechaVencimiento ?? d.vence, true), start = couponTime(d.fechaInicio ?? d.inicio);
+    if ((end !== null && !Number.isFinite(end)) || (start !== null && !Number.isFinite(start))) return 'invalido';
+    if (end !== null && now >= end) return 'vencido';
+    if (d.activo !== true && d.activo !== 'true') return 'inactivo';
+    if (start !== null && now < start) return 'pendiente';
+    if (Number(d.maxUsos) > 0 && Number(d.usos || 0) >= Number(d.maxUsos)) return 'agotado';
+    return 'activo';
+  }
+  const couponDate = ms => new Intl.DateTimeFormat('es-AR', {timeZone:'America/Argentina/Buenos_Aires',day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(ms);
 
   const ADMIN_EMAIL = "clubdelanfitrion@gmail.com";
   const DEFAULT_BANK = {
@@ -837,6 +868,7 @@
   }
 
   async function uploadFile(file, isVideo = false) {
+    if (!file || !file.type.startsWith(isVideo?'video/':'image/') || file.size > (isVideo?100:10)*1024*1024) throw new Error('Formato o tamaño de archivo no permitido (imagen: 10 MB, video: 100 MB).');
     const fd = new FormData();
     fd.append("file", file);
     fd.append("upload_preset", CLOUDINARY_UPLOAD_PRESET);
@@ -848,8 +880,23 @@
     return d.secure_url;
   }
 
+  const liveSubscriptions = new Set(); let authGeneration = 0;
+  function listen(ref, next, error) {
+    const generation=authGeneration;
+    const off=onSnapshot(ref, snap=>{if(generation===authGeneration)next(snap);}, err=>{if(generation!==authGeneration)return; if(error)error(err); else toast('No pudimos actualizar los datos. Revisá la conexión y los permisos.', 'error');});
+    liveSubscriptions.add(off); return ()=>{off();liveSubscriptions.delete(off);};
+  }
+  function clearAdminState() {
+    liveSubscriptions.forEach(off=>off()); liveSubscriptions.clear(); unsubPedidos=null;
+    products=[];promos=[];events=[];cupones=[];mesas=[];premios=[];pedidos=[];reservas=[];settings={};mediaFiles=[];
+    document.querySelectorAll('#app-screen input, #app-screen textarea').forEach(el=>el.value='');
+    document.querySelectorAll('#prod-list,#promo-list,#event-list,#cupon-list,#pedidos-list,#reservas-list').forEach(el=>el.replaceChildren());
+    document.querySelectorAll('#mesas-list,#premios-list,#eventos-list').forEach(el=>el.replaceChildren());document.getElementById('product-delete')?.close();
+    document.querySelectorAll('.modal-backdrop').forEach(el=>el.classList.add('hidden'));
+  }
   /* Auth gate */
   onAuthStateChanged(auth, async (user) => {
+    const generation=++authGeneration; clearAdminState(); document.getElementById("app-screen").classList.add("hidden");
     document.getElementById("verify-screen").classList.add("hidden");
     if (!user) {
       document.getElementById("login-screen").classList.remove("hidden");
@@ -864,7 +911,8 @@
       const token = await user.getIdTokenResult();
       claimsAdmin = token.claims.admin === true;
     } catch (_) {}
-    if (user.email === ADMIN_EMAIL || claimsAdmin) {
+    if (generation !== authGeneration || auth.currentUser?.uid !== user.uid) return;
+    if ((user.email === ADMIN_EMAIL && user.emailVerified) || claimsAdmin) {
       document.getElementById("login-screen").classList.add("hidden");
       document.getElementById("denied-screen").classList.add("hidden");
       document.getElementById("app-screen").classList.remove("hidden");
@@ -943,49 +991,49 @@
   /* Boot data */
   function bootData() {
     showProgress(20);
-    onSnapshot(collection(db, "productos"), (snap) => {
+    listen(collection(db, "productos"), (snap) => {
       products = snap.docs.map(d => ({ id: d.id, ...d.data() }));
       renderProducts();
       updateStats();
     });
-    onSnapshot(collection(db, "promociones"), (snap) => {
+    listen(collection(db, "promociones"), (snap) => {
       promos = snap.docs.map(d => ({ id: d.id, ...d.data() }));
       renderPromos();
       updateStats();
     });
-    onSnapshot(collection(db, "eventos"), (snap) => {
+    listen(collection(db, "eventos"), (snap) => {
       events = snap.docs.map(d => ({ id: d.id, ...d.data() }));
       renderEventos();
       updateStats();
     });
-    onSnapshot(collection(db, "cupones"), (snap) => {
+    listen(collection(db, "cupones"), (snap) => {
       cupones = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-      renderCupones();
+      renderCupones(); migrateCoupons();
       updateStats();
     });
-    onSnapshot(collection(db, "mesas"), (snap) => {
+    listen(collection(db, "mesas"), (snap) => {
       mesas = snap.docs.map(d => ({ id: d.id, ...d.data() }));
       renderMesas();
     });
-    onSnapshot(collection(db, "premios_canje"), (snap) => {
+    listen(collection(db, "premios_canje"), (snap) => {
       premios = snap.docs.map(d => ({ id: d.id, ...d.data() }));
       renderPremios();
     }, () => {
       // fallback collection name
-      onSnapshot(collection(db, "canjes"), (snap) => {
+      listen(collection(db, "canjes"), (snap) => {
         premios = snap.docs.map(d => ({ id: d.id, ...d.data() }));
         renderPremios();
       });
     });
-    onSnapshot(collection(db, "reservas"), (snap) => {
+    listen(collection(db, "reservas"), (snap) => {
       reservas = snap.docs.map(d => ({ id: d.id, ...d.data() }))
         .sort((a, b) => (b.creadoEn?.toMillis?.() || 0) - (a.creadoEn?.toMillis?.() || 0));
       renderReservas();
     });
-    onSnapshot(collection(db, "usuarios"), (snap) => {
+    listen(collection(db, "usuarios"), (snap) => {
       document.getElementById("stat-socios").textContent = snap.size;
     });
-    onSnapshot(doc(db, "settings", "general"), (snap) => {
+    listen(doc(db, "settings", "general"), (snap) => {
       settings = snap.exists() ? snap.data() : {};
       fillSettingsForm();
       if (settings.logoUrl) {
@@ -997,13 +1045,13 @@
     });
     // Pedidos live
     if (unsubPedidos) unsubPedidos();
-    unsubPedidos = onSnapshot(query(collection(db, "pedidos"), orderBy("creadoEn", "desc"), limit(100)), (snap) => {
+    unsubPedidos = listen(query(collection(db, "pedidos"), orderBy("creadoEn", "desc"), limit(100)), (snap) => {
       pedidos = snap.docs.map(d => ({ id: d.id, ...d.data() }));
       renderPedidos();
     }, (err) => {
       console.warn("[pedidos]", err);
       // fallback without orderBy
-      onSnapshot(collection(db, "pedidos"), (snap) => {
+      listen(collection(db, "pedidos"), (snap) => {
         pedidos = snap.docs.map(d => ({ id: d.id, ...d.data() }))
           .sort((a, b) => (b.creadoEn?.toMillis?.() || 0) - (a.creadoEn?.toMillis?.() || 0));
         renderPedidos();
@@ -1142,6 +1190,26 @@
     }).join("");
   }
 
+
+  async function confirmPayment(id){
+    await runTransaction(db,async tx=>{
+      const ref=doc(db,'pedidos',id), snap=await tx.get(ref);if(!snap.exists())throw new Error('No se encontró el pedido.');const p=snap.data();
+      if(!['pendiente_pago','esperando_transferencia'].includes(p.estado))throw new Error('El pedido ya fue procesado. Actualizá la vista.');
+      const cfg=await tx.get(doc(db,'settings','puntos')), config=cfg.exists()?cfg.data():settings;
+      const movement=doc(db,'movimientos_puntos','pedido_'+id), previous=await tx.get(movement);
+      const userRef=p.uid?doc(db,'usuarios',p.uid):null, user=userRef?await tx.get(userRef):null;
+      const pts=Math.floor(Math.max(0,Number(p.total)||0)/Math.max(1,Number(config.pesosPorUnidad)||100))*Math.max(1,Number(config.puntosPorUnidad)||1);
+      tx.update(ref,{estado:'pago_confirmado',actualizadoEn:serverTimestamp(),puntosAcreditados:p.puntosAcreditados||pts});
+      tx.set(doc(db,'seguimiento',p.codigoRetiro||id),{estado:'pago_confirmado',actualizadoEn:serverTimestamp()},{merge:true});
+      if(user?.exists() && !previous.exists() && !p.puntosAcreditados && pts>0){tx.update(userRef,{puntos:increment(pts),actualizadoEn:serverTimestamp()});tx.set(movement,{uid:p.uid,tipo:'compra',puntos:pts,pedidoId:id,creadoEn:serverTimestamp()});}
+    });
+  }
+  async function updateOrderAndTracking(id,fields){
+    const p=pedidos.find(x=>x.id===id);const batch=writeBatch(db);
+    batch.update(doc(db,'pedidos',id),{...fields,actualizadoEn:serverTimestamp()});
+    const publicFields={actualizadoEn:serverTimestamp()};for(const key of ['estado','codigoSeguimiento'])if(key in fields)publicFields[key]=fields[key];
+    batch.set(doc(db,'seguimiento',p?.codigoRetiro||id),publicFields,{merge:true});await batch.commit();
+  }
   document.getElementById("ped-search").addEventListener("input", renderPedidos);
   document.getElementById("ped-filter").addEventListener("change", renderPedidos);
 
@@ -1157,28 +1225,7 @@
       if (!confirm("¿Confirmar pago y acreditar puntos?")) return;
       showSaveOverlay("Confirmando compra…");
       try {
-        await updateDoc(doc(db, "pedidos", id), {
-          estado: "pago_confirmado",
-          actualizadoEn: serverTimestamp()
-        });
-        // Acreditar puntos
-        if (p.uid) {
-          const pts = Math.floor(Number(p.total || 0) / (settings.pesosPorUnidad || 100)) * (settings.puntosPorUnidad || 1);
-          if (pts > 0) {
-            await updateDoc(doc(db, "usuarios", p.uid), {
-              puntos: increment(pts),
-              actualizadoEn: serverTimestamp()
-            });
-            await addDoc(collection(db, "movimientos_puntos"), {
-              uid: p.uid,
-              dni: p.dni || "",
-              tipo: "compra",
-              puntos: pts,
-              pedidoId: id,
-              creadoEn: serverTimestamp()
-            });
-          }
-        }
+        await confirmPayment(id);
         showSaveSuccess("¡Compra confirmada y puntos acreditados!");
       } catch (err) {
         hideSaveOverlay();
@@ -1196,7 +1243,7 @@
       const input = document.querySelector(`[data-tracking="${id}"]`);
       const val = (input?.value || "").trim();
       try {
-        await updateDoc(doc(db, "pedidos", id), { codigoSeguimiento: val, actualizadoEn: serverTimestamp() });
+        await updateOrderAndTracking(id,{codigoSeguimiento:val});
         toast("Guía guardada");
       } catch { toast("Error al guardar guía", "error"); }
     }
@@ -1224,7 +1271,7 @@
       return;
     }
     try {
-      await updateDoc(doc(db, "pedidos", id), { estado: nuevo, actualizadoEn: serverTimestamp() });
+      if(nuevo==="pago_confirmado") await confirmPayment(id); else await updateOrderAndTracking(id,{estado:nuevo});
       toast("Estado actualizado");
     } catch { toast("Error al actualizar estado", "error"); }
   });
@@ -1248,7 +1295,7 @@
     if (motivo.length < 5) return;
     showSaveOverlay("Cancelando…");
     try {
-      await updateDoc(doc(db, "pedidos", id), {
+      await updateOrderAndTracking(id, {
         estado: "cancelado",
         canceladoPor: "admin",
         motivoCancelacion: motivo,
@@ -1303,26 +1350,15 @@
   }
 
   /* ─── PRODUCTS (simplified list + existing modal logic) ─── */
+
+  const normalizedText=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+  function productImage(p) { const first=Array.isArray(p.imagenes)?p.imagenes.find(x=>typeof x==='string'&&x):null; return first || (typeof p.imagenUrl==='string'?p.imagenUrl:''); }
   function renderProducts() {
-    const q = (document.getElementById("prod-search")?.value || "").toLowerCase();
-    let list = products;
-    if (q) list = list.filter(p => (p.titulo || "").toLowerCase().includes(q) || (p.codigoBarras || "").includes(q));
-    const el = document.getElementById("prod-list");
-    if (!list.length) { el.innerHTML = '<p class="text-muted text-sm py-6 text-center">Sin productos.</p>'; return; }
-    el.innerHTML = list.map(p => `
-      <div class="flex flex-col sm:flex-row sm:items-center gap-3 rounded-xl border border-black/6 bg-card p-3 shadow-soft">
-        <div class="h-14 w-14 rounded-lg overflow-hidden bg-surface shrink-0">
-          ${p.imagenUrl || (p.imagenes && p.imagenes[0]) ? `<img src="${esc(cld(p.imagenUrl || p.imagenes[0], 100))}" class="w-full h-full object-cover" alt="">` : ""}
-        </div>
-        <div class="flex-1 min-w-0">
-          <p class="font-medium truncate">${esc(p.titulo)}</p>
-          <p class="text-muted text-xs">${money(p.precio)} ${p.disponible === false ? "· <span class='text-wine'>Pausado</span>" : ""}</p>
-        </div>
-        <div class="flex gap-2">
-          <button type="button" data-edit-prod="${p.id}" class="rounded-full border border-wine/25 px-3 py-1.5 text-xs text-wine">Editar</button>
-          <button type="button" data-del-prod="${p.id}" class="rounded-full border border-red-200 px-3 py-1.5 text-xs text-red-600">Eliminar</button>
-        </div>
-      </div>`).join("");
+    const q=normalizedText(document.getElementById('prod-search').value), filter=document.getElementById('prod-filter').value;
+    const available=p=>p.disponible!==false && !(p.stock!=null && p.stock!=='' && Number(p.stock)<=0);
+    const list=products.filter(p=>normalizedText([p.titulo,p.categoria,p.codigoBarras].join(' ')).includes(q) && (filter==='todos'||available(p)===(filter==='disponibles')));
+    const el=document.getElementById('prod-list'); el.className='product-admin-grid';
+    el.innerHTML=list.length?list.map(p=>`<article class="admin-product"><div class="admin-product-image">${productImage(p)?`<img src="${esc(cld(productImage(p),640))}" alt="${esc(p.titulo)}" loading="lazy">`:'<span>Sin imagen</span>'}<span class="product-badge">${available(p)?'Disponible':'Sin stock'}${p.destacado?' · Destacado':''}</span></div><div class="admin-product-info"><p class="text-xs text-muted">${esc(p.categoria||'Sin categoría')}</p><h3 class="font-display text-xl">${esc(p.titulo)}</h3><p class="text-wine text-xl">${money(p.precio)}</p><p class="text-sm text-muted">Stock: ${p.stock==null?'No informado':esc(p.stock)}</p><div class="flex gap-2 mt-3"><button data-edit-prod="${esc(p.id)}" class="rounded-full bg-wine text-white px-4 py-2">Modificar</button><button data-del-prod="${esc(p.id)}" class="rounded-full border border-red-200 text-red-700 px-4 py-2">Eliminar</button></div></div></article>`).join(''):'<p>Sin productos para estos filtros.</p>';
   }
   document.getElementById("prod-search")?.addEventListener("input", renderProducts);
   document.getElementById("prod-new-btn")?.addEventListener("click", () => openEntityModal("product"));
@@ -1334,12 +1370,20 @@
       if (p) openEntityModal("product", p);
     }
     if (del) {
-      if (!confirm("¿Eliminar producto?")) return;
-      try { await deleteDoc(doc(db, "productos", del.dataset.delProd)); toast("Eliminado"); }
-      catch { toast("No se pudo eliminar", "error"); }
+      openProductDelete(products.find(p=>p.id===del.dataset.delProd), del);
     }
   });
 
+
+  let deletingProduct=null, deleteBusy=false, deleteTrigger=null;
+  const deleteModal=document.getElementById('product-delete');
+  function openProductDelete(p,trigger){if(!p)return;deletingProduct=p;deleteTrigger=trigger;document.getElementById('delete-title').textContent=`¿Deseás borrar "${p.titulo}"?`;const img=document.getElementById('delete-image');img.src=productImage(p);img.hidden=!productImage(p);deleteModal.showModal();document.getElementById('delete-cancel').focus();}
+  function closeProductDelete(){if(deleteBusy)return;deleteModal.close();deletingProduct=null;deleteTrigger?.focus();}
+  deleteModal.addEventListener('cancel',e=>{e.preventDefault();closeProductDelete();});
+  deleteModal.addEventListener('click',e=>{if(e.target===deleteModal){const r=deleteModal.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closeProductDelete();}});
+  document.getElementById('delete-cancel').onclick=closeProductDelete;
+  document.getElementById('delete-confirm').onclick=async()=>{if(deleteBusy||!deletingProduct)return;deleteBusy=true;const b=document.getElementById('delete-confirm');b.disabled=true;b.textContent='Borrando…';try{await deleteDoc(doc(db,'productos',deletingProduct.id));toast('Producto eliminado');deleteBusy=false;closeProductDelete();}catch(_){toast('No se pudo borrar. Intentá de nuevo.','error');}finally{deleteBusy=false;b.disabled=false;b.textContent='Borrar';}};
+  document.getElementById('prod-filter').onchange=renderProducts;
   /* PROMOS */
   function renderPromos() {
     const el = document.getElementById("promo-list");
@@ -1497,6 +1541,35 @@
   });
 
   /* CUPONES */
+
+  let couponMigration=false; const migratedCoupons=new Set();
+  async function saveCoupon(data, oldId, action='editado') {
+    const code=couponCode(data.codigo || oldId);
+    if(!/^[A-Z0-9_-]{2,40}$/.test(code))throw new Error('Usá de 2 a 40 letras, números, guiones o guiones bajos.');
+    const ref=doc(db,'cupones',code), history=doc(db,'cupones_historial',code), event=doc(collection(history,'eventos'));
+    await runTransaction(db,async tx=>{
+      const current=await tx.get(ref);
+      const old=oldId && oldId!==code?await tx.get(doc(db,'cupones',oldId)):current;
+      if(current.exists() && oldId!==code)throw new Error('Ya existe otro cupón con ese código. Revisá los duplicados.');
+      if(oldId && !old.exists())throw new Error('El cupón fue eliminado o modificado. Actualizá la vista.');
+      const previous=old.exists()?old.data():{};
+      const changes=['auditado','estado','eliminado'].includes(action)?(action==='estado'?{activo:data.activo}:{}):data;
+      const base={...previous,...changes,codigo:code}; delete base.id;
+      const end=couponTime(base.fechaVencimiento ?? base.vence,true), start=couponTime(base.fechaInicio ?? base.inicio);
+      if((end!==null&&!Number.isFinite(end))||(start!==null&&!Number.isFinite(start))||(end!==null&&start!==null&&end<=start))throw new Error('Revisá las fechas de vigencia.');
+      const state=action==='eliminado'?'inactivo':couponState(base);
+      const final={...base,activo:base.activo===true||base.activo==='true',publico:base.publico===true,fechaVencimiento:end===null?null:Timestamp.fromMillis(end),fechaInicio:start===null?null:Timestamp.fromMillis(start),creadoEn:base.creadoEn||serverTimestamp(),actualizadoEn:serverTimestamp()};
+      const record={codigo:code,tipo:final.tipo,valor:final.valor,fechaInicio:final.fechaInicio,fechaVencimiento:final.fechaVencimiento,creadoEn:final.creadoEn,estado:state,accion:action,actualizadoEn:serverTimestamp(),...(state==='vencido'?{vencioEl:final.fechaVencimiento,detectadoEn:serverTimestamp()}:{})};
+      tx.set(history,record,{merge:true}); tx.set(event,{...record,registradoEn:serverTimestamp()});
+      if(action==='eliminado')tx.delete(ref);else tx.set(ref,final);
+      if(oldId&&oldId!==code){tx.delete(doc(db,'cupones',oldId));tx.set(doc(db,'cupones_historial',oldId),{codigo:oldId,nuevoCodigo:code,estado:'inactivo',accion:'renombrado',actualizadoEn:serverTimestamp()},{merge:true});}
+    });
+  }
+  async function migrateCoupons(){
+    if(couponMigration)return;couponMigration=true;
+    try{for(const c of [...cupones]){if(migratedCoupons.has(c.id))continue;migratedCoupons.add(c.id);try{await saveCoupon(c,c.id,'auditado');}catch(e){toast('Cupón '+(c.codigo||c.id)+': '+(e.message||'No se pudo actualizar el historial.'),'error');}}}
+    finally{couponMigration=false;}
+  }
   function renderCupones() {
     const el = document.getElementById("cupon-list");
     if (!cupones.length) { el.innerHTML = '<p class="text-muted text-sm py-6 text-center">Todavía no hay cupones.</p>'; return; }
@@ -1506,8 +1579,8 @@
           <p class="font-medium font-mono tracking-wide">${esc(c.codigo)}</p>
           <p class="text-muted text-xs">
             ${c.tipo === "porcentaje" ? c.valor + "%" : money(c.valor)}
-            ${c.vence ? " · Vence " + c.vence : ""}
-            · ${c.activo === false ? '<span class="text-wine">Pausado</span>' : '<span class="text-emerald-600">Activo</span>'}
+            ${couponTime(c.fechaVencimiento ?? c.vence,true) ? " · Vence " + esc(couponDate(couponTime(c.fechaVencimiento ?? c.vence,true))) : ""}
+            · ${esc(couponState(c))}
           </p>
         </div>
         <div class="flex gap-2">
@@ -1526,10 +1599,10 @@
     if (tog) {
       const c = cupones.find(x => x.id === tog.dataset.toggleCj);
       if (!c) return;
-      try { await updateDoc(doc(db, "cupones", c.id), { activo: c.activo === false }); toast(c.activo === false ? "Activado" : "Pausado"); }
+      try { await saveCoupon({...c, activo: c.activo === false}, c.id, "estado"); toast(c.activo === false ? "Activado" : "Pausado"); }
       catch { toast("Error", "error"); }
     }
-    if (del) { if (!confirm("¿Eliminar cupón?")) return; try { await deleteDoc(doc(db, "cupones", del.dataset.delCj)); toast("Eliminado"); } catch { toast("Error", "error"); } }
+    if (del) { if (!confirm("¿Eliminar cupón?")) return; try { await saveCoupon(cupones.find(c=>c.id===del.dataset.delCj), del.dataset.delCj, "eliminado"); toast("Eliminado"); } catch { toast("Error", "error"); } }
   });
 
   function openCuponModal(existing = null) {
@@ -1537,7 +1610,11 @@
     document.getElementById("cf-codigo").value = existing?.codigo || "";
     document.getElementById("cf-tipo").value = existing?.tipo || "porcentaje";
     document.getElementById("cf-valor").value = existing?.valor ?? "";
-    document.getElementById("cf-vence").value = existing?.vence || "";
+    const localInput=v=>{const ms=couponTime(v,true);return ms!=null&&Number.isFinite(ms)?new Date(ms-10800000).toISOString().slice(0,16):'';};
+    document.getElementById('cf-vence').value=localInput(existing?.fechaVencimiento ?? existing?.vence);
+    document.getElementById('cf-inicio').value=localInput(existing?.fechaInicio);
+    document.getElementById('cf-publico').checked=existing?.publico===true;
+    document.getElementById('cf-max').value=existing?.maxUsos||'';
     document.getElementById("cf-activo").checked = existing ? existing.activo !== false : true;
     document.getElementById("cupon-modal-title").textContent = existing ? "Editar cupón" : "Nuevo cupón";
     document.getElementById("cupon-modal").classList.remove("hidden");
@@ -1547,18 +1624,18 @@
   document.getElementById("cupon-cancel").addEventListener("click", closeCuponModal);
   document.getElementById("cupon-form").addEventListener("submit", async (e) => {
     e.preventDefault();
-    const codigo = document.getElementById("cf-codigo").value.trim().toUpperCase().replace(/\s+/g, "");
+    if(saving)return;
+    const codigo = document.getElementById("cf-codigo").value.trim().toUpperCase();
     const tipo = document.getElementById("cf-tipo").value;
     const valor = Number(document.getElementById("cf-valor").value);
     const vence = document.getElementById("cf-vence").value || null;
     const activo = document.getElementById("cf-activo").checked;
-    if (!codigo || !valor) { toast("Código y valor obligatorios", "error"); return; }
+    if (!/^[A-Z0-9_-]{2,40}$/.test(codigo) || !Number.isFinite(valor) || valor <= 0 || (tipo === "porcentaje" && valor > 100)) { toast("Código y valor obligatorios", "error"); return; }
     showSaveOverlay("Guardando cupón…");
     try {
-      const fields = { codigo, tipo, valor, vence, activo, actualizadoEn: serverTimestamp() };
+      const fields = { codigo, tipo, valor, vence, fechaVencimiento:vence, fechaInicio:document.getElementById('cf-inicio').value||null, maxUsos:Math.max(0,Math.floor(Number(document.getElementById('cf-max').value)||0)), publico:document.getElementById('cf-publico').checked, activo };
       const id = document.getElementById("cf-id").value;
-      if (id) await updateDoc(doc(db, "cupones", id), fields);
-      else await addDoc(collection(db, "cupones"), { ...fields, creadoEn: serverTimestamp() });
+      await saveCoupon(fields,id,id?"editado":"creado");
       showSaveSuccess("¡Cupón guardado correctamente!");
       closeCuponModal();
     } catch (err) {
@@ -1593,6 +1670,7 @@
       document.getElementById("ef-precio").value = hasPrice(existing?.precio) ? existing.precio : "";
       document.getElementById("ef-precio-t").value = hasPrice(existing?.precioTransferencia) ? existing.precioTransferencia : "";
       document.getElementById("ef-disp").checked = existing ? existing.disponible !== false : true;
+      document.getElementById("ef-stock").value=existing?.stock??"";
       fillCategorySelects();
       document.getElementById("ef-cat").value = existing?.categoria || "";
     }
@@ -1701,6 +1779,7 @@
   });
 
   document.getElementById("entity-save").addEventListener("click", async () => {
+    if(saving)return;
     const type = document.getElementById("ef-type").value;
     const id = document.getElementById("ef-id").value;
     const titulo = document.getElementById("ef-titulo").value.trim();
@@ -1745,6 +1824,9 @@
         fields.precio = hasPrice(document.getElementById("ef-precio").value) ? Number(document.getElementById("ef-precio").value) : null;
         fields.precioTransferencia = hasPrice(document.getElementById("ef-precio-t").value) ? Number(document.getElementById("ef-precio-t").value) : null;
         fields.disponible = document.getElementById("ef-disp").checked;
+        const stockValue=document.getElementById('ef-stock').value;
+        if(stockValue!==''&&(!Number.isInteger(Number(stockValue))||Number(stockValue)<0))throw new Error('Ingresá un stock entero, mayor o igual a cero.');
+        fields.stock=stockValue===''?null:Number(stockValue);
         if (id) await updateDoc(doc(db, "productos", id), fields);
         else await addDoc(collection(db, "productos"), { ...fields, creadoEn: serverTimestamp() });
         showSaveSuccess("¡Producto guardado!");
@@ -1798,18 +1880,20 @@
   });
 
   /* Save overlay */
+  let saving=false;
   function showSaveOverlay(msg) {
+    saving=true;
     document.getElementById("save-msg").textContent = msg || "Guardando…";
     document.getElementById("save-spinner-wrap").classList.remove("hidden");
     document.getElementById("save-success-wrap").classList.add("hidden");
     document.getElementById("save-overlay").classList.remove("hidden");
   }
-  function showSaveSuccess(msg) {
+  function showSaveSuccess(msg) { saving=false;
     document.getElementById("save-spinner-wrap").classList.add("hidden");
     document.getElementById("save-success-wrap").classList.remove("hidden");
     document.getElementById("save-success-msg").textContent = msg;
   }
-  function hideSaveOverlay() { document.getElementById("save-overlay").classList.add("hidden"); }
+  function hideSaveOverlay() { saving=false; document.getElementById("save-overlay").classList.add("hidden"); }
   document.getElementById("save-close-btn").addEventListener("click", hideSaveOverlay);
 
   /* Bulk price */
@@ -1820,7 +1904,7 @@
   document.getElementById("bulk-cancel")?.addEventListener("click", () => document.getElementById("bulk-modal").classList.add("hidden"));
   document.getElementById("bulk-apply")?.addEventListener("click", async () => {
     const pct = Number(document.getElementById("bulk-pct").value);
-    if (!pct || isNaN(pct)) { toast("Ingresá un porcentaje válido", "error"); return; }
+    if (!Number.isFinite(pct) || pct <= -100 || pct === 0) { toast("Ingresá un porcentaje válido", "error"); return; }
     const cat = document.getElementById("bulk-cat").value;
     const targets = products.filter(p => cat === "__all__" || p.categoria === cat);
     if (!targets.length) { toast("No hay productos en esa categoría", "error"); return; }
@@ -1828,14 +1912,14 @@
     showSaveOverlay("Actualizando precios…");
     try {
       const factor = 1 + pct / 100;
-      const batch = writeBatch(db);
-      targets.forEach(p => {
+      let batch = writeBatch(db), batchCount=0;
+      for (const p of targets) {
         const updates = {};
         if (hasPrice(p.precio)) updates.precio = Math.round(Number(p.precio) * factor);
         if (hasPrice(p.precioTransferencia)) updates.precioTransferencia = Math.round(Number(p.precioTransferencia) * factor);
-        if (Object.keys(updates).length) batch.update(doc(db, "productos", p.id), updates);
-      });
-      await batch.commit();
+        if (Object.keys(updates).length) { batch.update(doc(db, "productos", p.id), updates); if(++batchCount===400){await batch.commit();batch=writeBatch(db);batchCount=0;} }
+      }
+      if(batchCount) await batch.commit();
       showSaveSuccess(`¡${targets.length} productos actualizados!`);
       document.getElementById("bulk-modal").classList.add("hidden");
     } catch (err) {
