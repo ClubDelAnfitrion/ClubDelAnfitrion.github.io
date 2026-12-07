@@ -98,7 +98,7 @@
 <style>
 #app-screen.hidden{display:none!important}.product-admin-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:20px}.admin-product{overflow:hidden;border:1px solid #722f371c;border-radius:20px;background:white;box-shadow:0 6px 24px #722f370b;transition:transform .2s,box-shadow .2s}.admin-product:hover{transform:translateY(-3px);box-shadow:0 10px 28px #722f3720}.admin-product-image{aspect-ratio:4/5;position:relative;background:#140b0c;display:grid;place-items:center;color:#efe6d8}.admin-product-image img{width:100%;height:100%;object-fit:cover}.product-badge{position:absolute;top:12px;right:12px;background:#fffef5;padding:6px 10px;border-radius:20px;color:#5c1128;font-size:11px}.admin-product-info{padding:18px}.admin-product-info h3{margin:5px 0 10px}.admin-product-info button{font-size:12px}
 #product-delete{background:#fff;max-width:440px;width:calc(100% - 32px);border:1px solid #eee;border-radius:24px;padding:28px;color:#1a1a1a;box-shadow:0 30px 100px #0005}#product-delete::backdrop{background:#140b0cb3;backdrop-filter:blur(4px)}#product-delete[open]{animation:admin-enter .2s ease-out}#product-delete h2{font-size:22px;margin:20px 0 8px;font-weight:600}#delete-image{object-fit:cover;border-radius:12px}.delete-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:24px}.delete-actions button{padding:12px 22px;border-radius:99px;border:1px solid #ddd}#delete-confirm{background:#b91c1c;color:white;border-color:#b91c1c}button:disabled{opacity:.55;cursor:wait}:focus-visible{outline:3px solid #c59d5f;outline-offset:3px}section:not(.hidden){animation:admin-enter .22s ease-out}@keyframes admin-enter{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-</style><style>.cda-network{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);z-index:20000;background:#552236;color:#fff;padding:12px 20px;border-radius:12px;max-width:90vw;font:13px/1.5 sans-serif}.cda-network[hidden]{display:none}.cda-skip{position:fixed;left:12px;top:-100px;z-index:20001;background:#fff;color:#442035;padding:12px}.cda-skip:focus{top:12px}</style></head>
+</style><style>.cda-network{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);z-index:20000;background:#552236;color:#fff;padding:12px 20px;border-radius:12px;max-width:90vw;font:13px/1.5 sans-serif}.cda-network[hidden]{display:none}.cda-skip{position:fixed;left:12px;top:-100px;z-index:20001;background:#fff;color:#442035;padding:12px}.cda-skip:focus{top:12px}</style><style>.pickup-admin{padding:24px;border-left:4px solid #8a6341}.pickup-head{display:flex;justify-content:space-between;gap:16px;align-items:center}.pickup-head h3{font:24px Georgia;margin:8px 0}.pickup-head small{letter-spacing:.14em;font-size:10px;color:#875b35}.pickup-head>span{background:#f0e6d6;padding:8px 14px;border-radius:20px;font-size:12px}.pickup-admin p{margin:12px 0;line-height:1.6;font-size:14px}.pickup-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}.pickup-actions button{border:1px solid #b79a79;border-radius:24px;padding:10px 16px;font-size:13px}.pickup-actions button[data-pickup]{background:#64263e;color:white;border-color:#64263e}.pickup-alert{color:#aa2538;background:#fff1ee;padding:12px;border-radius:12px}div:has(>input[data-legacy-shipping]){display:none}</style></head>
 <body class="min-h-screen bg-surface text-ink antialiased">
 
 <div id="global-progress" aria-hidden="true"></div>
@@ -190,7 +190,7 @@
         <span class="text-base">📊</span> Resumen
       </button>
       <button type="button" data-section="pedidos" class="sidebar-link w-full text-left rounded-xl border border-transparent px-3 py-2.5 text-sm text-muted flex items-center gap-2.5">
-        <span class="text-base">📦</span> Pedidos Web y Envíos
+        <span class="text-base">📦</span> Pedidos y retiros
       </button>
       <button type="button" data-section="productos" class="sidebar-link w-full text-left rounded-xl border border-transparent px-3 py-2.5 text-sm text-muted flex items-center gap-2.5">
         <span class="text-base">🍷</span> Productos
@@ -290,7 +290,7 @@
           <input type="search" id="ped-search" placeholder="Buscar por #CDA-XXXX, nombre, apellido o DNI…"
                  class="flex-1 rounded-full bg-white border border-black/10 px-5 py-2.5 text-sm focus:border-gold shadow-soft">
           <select id="ped-filter" class="rounded-full bg-white border border-black/10 px-4 py-2.5 text-sm focus:border-gold">
-            <option value="todos">Todos los estados</option>
+            <option value="pendiente_confirmacion">Por confirmar (retiro)</option><option value="confirmado">Aceptados (retiro)</option><option value="todos">Todos los estados</option>
             <option value="pendiente_pago">Pendiente de pago</option>
             <option value="pago_confirmado">Pago confirmado</option>
             <option value="preparando">Preparando pedido</option>
@@ -359,6 +359,7 @@
 
       <!-- PREMIOS -->
       <section id="sec-premios" class="hidden space-y-5">
+        <form id="voucher-check-form" class="order-card p-5"><h3 class="font-display text-xl mb-3">Entregar un premio</h3><label for="voucher-check-code">Código del voucher</label><div class="flex flex-wrap gap-3 mt-2"><input id="voucher-check-code" required maxlength="60" placeholder="CANJE-…" class="rounded-xl border px-4 py-2"><button type="submit" class="rounded-full bg-wine text-white px-5 py-2">Consultar voucher</button></div><p id="voucher-check-result" role="status" class="my-3"></p><button id="voucher-use" hidden type="button" class="rounded-full bg-wine text-white px-5 py-2">Confirmar entrega del premio</button></form>
         <div class="flex justify-between items-center gap-3 flex-wrap">
           <p class="text-muted text-sm">Recompensas canjeables por puntos en el local</p>
           <button type="button" id="premio-new-btn" class="btn-press rounded-full bg-wine px-5 py-2.5 text-white text-sm font-medium hover:bg-wine-dark">+ Nuevo premio</button>
@@ -474,19 +475,19 @@
           <div class="grid sm:grid-cols-2 gap-4">
             <div>
               <label class="block text-sm text-muted mb-1">Cadetería Bell Ville ($)</label>
-              <input id="set-env-bv" type="number" min="0" class="w-full rounded-xl bg-surface border border-black/10 px-4 py-2.5 text-sm" placeholder="1500">
+              <input id="set-env-bv" data-legacy-shipping type="number" min="0" class="w-full rounded-xl bg-surface border border-black/10 px-4 py-2.5 text-sm" placeholder="1500">
             </div>
             <div>
               <label class="block text-sm text-muted mb-1">Mínimo envío gratis Bell Ville ($)</label>
-              <input id="set-env-gratis" type="number" min="0" class="w-full rounded-xl bg-surface border border-black/10 px-4 py-2.5 text-sm" placeholder="25000">
+              <input id="set-env-gratis" data-legacy-shipping type="number" min="0" class="w-full rounded-xl bg-surface border border-black/10 px-4 py-2.5 text-sm" placeholder="25000">
             </div>
             <div>
               <label class="block text-sm text-muted mb-1">Andreani (texto o $)</label>
-              <input id="set-env-andreani" class="w-full rounded-xl bg-surface border border-black/10 px-4 py-2.5 text-sm" placeholder="Cotizar según CP">
+              <input id="set-env-andreani" data-legacy-shipping class="w-full rounded-xl bg-surface border border-black/10 px-4 py-2.5 text-sm" placeholder="Cotizar según CP">
             </div>
             <div>
               <label class="block text-sm text-muted mb-1">Vía Cargo (texto o $)</label>
-              <input id="set-env-viacargo" class="w-full rounded-xl bg-surface border border-black/10 px-4 py-2.5 text-sm" placeholder="Cotizar según CP">
+              <input id="set-env-viacargo" data-legacy-shipping class="w-full rounded-xl bg-surface border border-black/10 px-4 py-2.5 text-sm" placeholder="Cotizar según CP">
             </div>
           </div>
         </div>
@@ -764,6 +765,7 @@
     increment, limit, runTransaction, Timestamp
   } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
 
+  import {getFunctions, httpsCallable} from "https://www.gstatic.com/firebasejs/10.12.5/firebase-functions.js";
   const firebaseConfig = {
     apiKey: "AIzaSyALsNxhMyC-GSQULpcj3CpwbDr81alvC0M",
     authDomain: "clubdelanfitrion-8a6f1.firebaseapp.com",
@@ -777,6 +779,7 @@
   const app = initializeApp(firebaseConfig);
   const auth = getAuth(app);
   const db = getFirestore(app);
+  const pickupAction = httpsCallable(getFunctions(app,"us-central1"),"managePickupOrder");
 
   const CLOUDINARY_CLOUD_NAME = "wb9mhrpv";
   const CLOUDINARY_UPLOAD_PRESET = "ClubDelAnfitrion";
@@ -891,7 +894,7 @@
       claimsAdmin = token.claims.admin === true;
     } catch (_) {}
     if (generation !== authGeneration || auth.currentUser?.uid !== user.uid) return;
-    if (claimsAdmin) {
+    if (claimsAdmin || (user.email === ADMIN_EMAIL && user.emailVerified === true)) {
       document.getElementById("login-screen").classList.add("hidden");
       document.getElementById("denied-screen").classList.add("hidden");
       document.getElementById("app-screen").classList.remove("hidden");
@@ -927,7 +930,7 @@
   /* Navigation */
   const sectionTitles = {
     dashboard: "Resumen",
-    pedidos: "Pedidos Web y Envíos",
+    pedidos: "Pedidos y retiros",
     productos: "Productos",
     promos: "Promociones",
     eventos: "Eventos",
@@ -1127,6 +1130,7 @@
       return;
     }
     el.innerHTML = list.map(p => {
+      if (p.backendVersion === "pickup-v1") return renderPickup(p);
       const st = p.estado || "pendiente_pago";
       const label = STATUS_LABELS[st] || st;
       const color = STATUS_COLORS[st] || "bg-gray-100 text-gray-700";
@@ -1173,6 +1177,34 @@
     }).join("");
   }
 
+
+  let checkedVoucher='';
+  const voucherApi=httpsCallable(getFunctions(app,'us-central1'),'cdaUseVoucher');
+  document.getElementById('voucher-check-code').oninput=()=>{checkedVoucher='';document.getElementById('voucher-use').hidden=true;};
+  document.getElementById('voucher-check-form').onsubmit=async e=>{
+    e.preventDefault();const button=e.currentTarget.querySelector('[type=submit]');if(button.disabled)return;button.disabled=true;checkedVoucher='';document.getElementById('voucher-use').hidden=true;
+    const out=document.getElementById('voucher-check-result');out.textContent='Consultando…';
+    try{const r=await voucherApi({codigo:document.getElementById('voucher-check-code').value,consumir:false});const d=r.data;checkedVoucher=d.codigo;out.textContent=d.titulo+' · '+d.nombre+' · DNI '+d.dni;document.getElementById('voucher-use').hidden=false;}
+    catch(err){out.textContent=err.message||'No pudimos consultar el voucher.';}finally{button.disabled=false;}
+  };
+  document.getElementById('voucher-use').onclick=async e=>{if(!checkedVoucher||e.target.disabled)return;if(!confirm('¿Entregaste el premio al socio indicado? El voucher quedará utilizado.'))return;e.target.disabled=true;try{await voucherApi({codigo:checkedVoucher,consumir:true});document.getElementById('voucher-check-result').textContent='Entrega registrada. Voucher utilizado.';checkedVoucher='';e.target.hidden=true;}catch(err){toast(err.message||'No pudimos registrar la entrega.','error');}finally{e.target.disabled=false;}};
+
+  function renderPickup(p) {
+    const labels={pendiente_confirmacion:'Por confirmar',confirmado:'Aceptado · pago en el local',preparando:'En preparación',listo_retiro:'Listo para retirar',entregado:'Entregado',cancelado:'Cancelado'};
+    const actions={pendiente_confirmacion:[['confirmar','Aceptar pedido']],confirmado:[['preparar','Preparar'],['listo','Listo para retirar']],preparando:[['listo','Listo para retirar']],listo_retiro:p.pagoEstado==='pagado'?[['entregar','Entregado']]:[]};
+    const buttons=(actions[p.estado]||[]).map(([a,t])=>`<button data-pickup="${a}" data-order="${esc(p.id)}">${t}</button>`).join('');
+    const payable=['confirmado','preparando','listo_retiro'].includes(p.estado)&&p.pagoEstado!=='pagado';
+    const cancelable=['pendiente_confirmacion','confirmado','preparando','listo_retiro'].includes(p.estado)&&p.pagoEstado!=='pagado';
+    return `<article class="order-card pickup-admin"><div class="pickup-head"><div><small>RETIRO EN EL LOCAL</small><h3>#${esc(p.codigoRetiro||p.id)}</h3></div><span>${esc(labels[p.estado]||p.estado)}</span></div><p>${esc(p.cliente?.nombre||'Cliente')} · ${esc(p.cliente?.telefono||'')}</p><p>${(p.items||[]).map(i=>esc(i.titulo)+' × '+Number(i.qty)).join(' · ')}</p><strong>${money(p.total)}</strong><p>Pago: ${p.pagoEstado==='pagado'?'Recibido':'Pendiente, al retirar'} · Puntos acreditados: ${Number(p.puntosAcreditados)||0}</p>${p.motivoCancelacion?`<p class="pickup-alert">${p.estado==='cancelado'?'Cancelado':'Solicitud de cancelación'}: ${esc(p.motivoCancelacion)}</p>`:''}<div class="pickup-actions">${buttons}${payable?`<button data-pickup="pagar" data-order="${esc(p.id)}">Registrar pago recibido</button>`:''}${cancelable?`<button data-cancel="${esc(p.id)}">Cancelar pedido</button>`:''}<button data-wa="${esc(p.id)}">WhatsApp</button></div></article>`;
+  }
+  document.getElementById('pedidos-list').addEventListener('click',async e=>{
+    const b=e.target.closest('[data-pickup]');if(!b||b.disabled)return;
+    if(b.dataset.pickup==='pagar'&&!confirm('¿Recibiste el pago completo? Esto acredita puntos al socio.'))return;
+    b.disabled=true;
+    try{await pickupAction({id:b.dataset.order,action:b.dataset.pickup});toast('Pedido actualizado');}
+    catch(err){toast(err.message||'No pudimos actualizar el pedido','error');}
+    finally{b.disabled=false;}
+  });
 
   async function confirmPayment(id){
     await runTransaction(db,async tx=>{
@@ -1288,9 +1320,14 @@
     const id = document.getElementById("cancel-order-id").value;
     const motivo = document.getElementById("cancel-motivo").value.trim();
     if (motivo.length < 5) return;
+    const cancelOrder=pedidos.find(p=>p.id===id);
+    if(String(cancelOrder?.cliente?.telefono||'').replace(/\D/g,'').length<8){toast('Falta un WhatsApp válido en el pedido. Corregilo antes de cancelar.','error');return;}
+    const cancelAction=document.getElementById('cancel-confirm');if(cancelAction.disabled)return;cancelAction.disabled=true;
     showSaveOverlay("Cancelando…");
     try {
-      await updateOrderAndTracking(id, {
+      const p = pedidos.find(p=>p.id===id);
+      if (p?.backendVersion === 'pickup-v1') await pickupAction({id,action:'cancelar',motivo});
+      else await updateOrderAndTracking(id, {
         estado: "cancelado",
         canceladoPor: "admin",
         motivoCancelacion: motivo,
@@ -1298,11 +1335,18 @@
         actualizadoEn: serverTimestamp()
       });
       document.getElementById("cancel-modal").classList.add("hidden");
-      showSaveSuccess("Solicitud registrada. Revisá stock, puntos y devolución antes de cerrar la cancelación.");
+      hideSaveOverlay();
+      toast(p?.backendVersion==='pickup-v1'?'Pedido cancelado. Stock restituido.':'Solicitud registrada para el pedido anterior.');
+      if(p) {
+        const phone=String(p.cliente?.telefono||'').replace(/\D/g,'');
+        const tel=phone.startsWith('54')?phone:'549'+phone.replace(/^0/,'');
+        const text=`Hola ${p.cliente?.nombre||''}, te contactamos de Club del Anfitrión por el pedido #${p.codigoRetiro||id}. ${p.backendVersion==='pickup-v1'?'Cancelamos tu pedido.':'Registramos la solicitud de cancelación.'} Motivo: ${motivo}. Escribinos si necesitás ayuda.`;
+        window.location.assign('https://wa.me/'+tel+'?text='+encodeURIComponent(text));
+      }
     } catch (err) {
       hideSaveOverlay();
       toast(err.message || "Error", "error");
-    }
+    } finally { document.getElementById("cancel-confirm").disabled=false; }
   });
 
   function openWhatsApp(p) {
@@ -1327,7 +1371,9 @@
     const st = p.estado || "pendiente_pago";
 
     let msg = "";
-    if (st === "pendiente_pago" || st === "esperando_transferencia") {
+    if(p.backendVersion==='pickup-v1') {
+      msg=`¡Hola ${nombre}! Te hablamos de Club del Anfitrión por tu pedido #${code}. Estado: ${p.estado}. Retiro en Córdoba 1309, Bell Ville. Total: ${total}. ${p.pagoEstado==='pagado'?'Pago recibido.':'Pagás en el local al retirar.'}${p.motivoCancelacion?' Motivo de cancelación: '+p.motivoCancelacion:''}`;
+    } else if (st === "pendiente_pago" || st === "esperando_transferencia") {
       msg = `¡Hola ${nombre}! Te hablamos de *Club del Anfitrión* 🍷 para finalizar tu compra (*${code}*).\n\nTenemos este celular registrado para tu pedido. Necesitamos unos pasos más para finalizar la compra:\n\n1️⃣ Enviar *${total}* al alias con estos datos:\nAlias: *${alias}*\nTitular: *${titular}*\nCUIT: *${cuit}*\nMedio de pago: *${medio}*\n\n2️⃣ Una vez transferido, pasanos el comprobante a este número para continuar y coordinar la entrega (${entrega}${dir ? " · " + dir : ""}).\n\nDetalle: ${items}.`;
     } else if (st === "pago_confirmado" || st === "preparando") {
       msg = `¡Hola ${nombre}! Te hablamos de *Club del Anfitrión* 🍷. ¡Tu compra *${code}* ya está confirmada y estamos preparando tu pedido! Te avisamos apenas salga.`;
