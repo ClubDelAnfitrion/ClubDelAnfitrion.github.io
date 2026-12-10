@@ -974,6 +974,16 @@
   })();
 </script>
 
+<script>
+// CDA Acceso v2.0.0: navegación independiente de la conexión con Firebase.
+document.addEventListener('click', function(event) {
+  const button = event.target.closest('#auth-open-btn, [data-act="open-auth"], [data-act="open-auth-register"]');
+  if (!button) return;
+  event.preventDefault(); event.stopImmediatePropagation();
+  const mode = button.dataset.act === 'open-auth-register' ? '?modo=registro' : button.dataset.act === 'open-auth' ? '?modo=login' : '';
+  location.assign('acceso.html' + mode);
+}, true);
+</script>
 <script type="module">
   /* ============================================================
    *  CLUB DEL ANFITRIÓN — MÓDULO PRINCIPAL
@@ -2829,9 +2839,9 @@ const validIdentity=value=>{const d=String(value||'');if(/^\d{7,8}$/.test(d))ret
     authStatus.textContent = view === "register" ? "Completá tus datos para crear tu cuenta." : "Ingresá o creá tu cuenta para continuar.";
     setAuthMessage("");
   }
+  // CDA Acceso v2.0.0: el acceso usa una página completa.
   function openAuthModal(view) {
-    openModal(authModal);
-    if (needsCompletion && auth && auth.currentUser) openGoogleCompletion(needsCompletion.user, needsCompletion.nm, needsCompletion.prof); else if (!auth || !auth.currentUser) showAuthView(view || "login"); else setAuthMessage("");
+    location.assign('acceso.html' + (view === 'register' ? '?modo=registro' : view === 'login' ? '?modo=login' : ''));
   }
   const closeAuthModal = () => closeModal(authModal);
   function authErrorMessage(error) {
@@ -2891,15 +2901,7 @@ const validIdentity=value=>{const d=String(value||'');if(/^\d{7,8}$/.test(d))ret
     $("auth-register-btn").textContent = googleMode ? "Activar mi cuenta" : REG_LABEL;
   }
   function openGoogleCompletion(user, nm, prof) {
-    needsCompletion = { user, nm, prof };
-    openModal(authModal);
-    authProfile.classList.add("hidden"); authFields.classList.remove("hidden");
-    showAuthView("register", true); setGoogleMode(true);
-    $("auth-reg-nombre").value = nm.nombre || ""; $("auth-reg-apellido").value = nm.apellido || "";
-    $("auth-reg-email").value = user.email || "";
-    $("auth-reg-dni").value = (prof && prof.dni) || ""; $("auth-reg-tel").value = (prof && prof.telefono) || "";
-    authStatus.textContent = `¡Bienvenido${nm.nombre ? ", " + nm.nombre : ""}! Completá tus datos para activar tu cuenta`;
-    try { (nm.apellido ? $("auth-reg-dni") : $("auth-reg-apellido")).focus(); } catch (_) {}
+    location.assign('acceso.html?modo=completar');
   }
 
   /* Tras iniciar sesión (Google o correo): ¿perfil completo con DNI y teléfono? */
@@ -3058,7 +3060,7 @@ const validIdentity=value=>{const d=String(value||'');if(/^\d{7,8}$/.test(d))ret
       authProfile.classList.add("hidden"); authFields.classList.remove("hidden");
     }
   }
-  if (auth) onAuthStateChanged(auth, (user) => { profileCache = null; renderAuthState(user); window.clubcitoName = user?.displayName?.trim().split(/\s+/)[0] || ''; renderCart(); if (user) { if (!registering) routeUser(user); } else { routedUid = null; needsCompletion = null; } if (user && co.open && co.step === 1 && !co.order) fillFromProfile(); });
+  if (auth) onAuthStateChanged(auth, (user) => { profileCache = null; renderAuthState(user); window.clubcitoName = user?.displayName?.trim().split(/\s+/)[0] || ''; renderCart(); if (user) { /* El perfil incompleto se resuelve al entrar a acceso.html. */ } else { routedUid = null; needsCompletion = null; } if (user && co.open && co.step === 1 && !co.order) fillFromProfile(); });
 
   /* ============================================================
    *  DELEGACIÓN DE EVENTOS GLOBAL
@@ -3106,7 +3108,7 @@ const validIdentity=value=>{const d=String(value||'');if(/^\d{7,8}$/.test(d))ret
     }
   });
 
-  $("auth-reg-dni").addEventListener("input", (e) => { const c = e.target.value.replace(/\D/g, "").slice(0, 4); if (c !== e.target.value) e.target.value = c; });
+  $("auth-reg-dni").addEventListener("input", (e) => { const c = e.target.value.replace(/\D/g, "").slice(0, 11); if (c !== e.target.value) e.target.value = c; });
 
   /* Puente opcional: Clubcito no depende de este módulo para inicializar. */
   document.addEventListener("clubcito:product", (event) => {
