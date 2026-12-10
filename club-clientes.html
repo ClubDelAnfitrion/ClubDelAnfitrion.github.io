@@ -205,6 +205,10 @@ input:not([type=checkbox]):not([type=radio]),textarea,select{background:#fffdf9!
       Iniciá sesión con la misma cuenta de la tienda para ver tus puntos, canjes y compras registradas.
     </p>
 
+    <div class="card p-6 space-y-3">
+      <a href="acceso.html?modo=registro" class="btn-press block text-center rounded-full bg-gold px-5 py-3 text-wine-black">Registrarse</a>
+      <a href="acceso.html?modo=login" class="btn-press block text-center rounded-full border border-gold/40 px-5 py-3">Ya tengo cuenta</a>
+    </div><div hidden inert>
     <div class="card p-6 sm:p-8 space-y-5">
       <button type="button" id="google-btn"
               class="w-full inline-flex items-center justify-center gap-3 rounded-full bg-white border border-gray-300 px-5 py-3.5 text-[15px] font-medium text-gray-800 shadow-sm hover:bg-gray-100">
@@ -276,7 +280,7 @@ input:not([type=checkbox]):not([type=radio]),textarea,select{background:#fffdf9!
       </form>
       <button type="button" id="show-login" class="w-full text-sm text-stone hover:text-gold-soft">Ya tengo cuenta</button>
     </div>
-  </div></section>
+  </div></div></section>
 
   <!-- MEMBER -->
 <section id="member-view" class="hidden">
@@ -379,7 +383,7 @@ input:not([type=checkbox]):not([type=radio]),textarea,select{background:#fffdf9!
           </div>
           <div class="sm:col-span-2">
             <label for="pf-dni" class="block text-sm text-stone mb-1">DNI / CUIT (obligatorio)</label>
-            <input id="pf-dni" inputmode="numeric" required class="w-full rounded-xl bg-wine-black/60 border border-gold/20 px-4 py-2.5 text-sm" placeholder="Solo números">
+            <input id="pf-dni" inputmode="numeric" maxlength="11" pattern="([0-9]{7,8}|[0-9]{11})" required class="w-full rounded-xl bg-wine-black/60 border border-gold/20 px-4 py-2.5 text-sm" placeholder="Solo números">
           </div>
           <div class="sm:col-span-2">
             <label for="pf-email" class="block text-sm text-stone mb-1">Correo</label>
@@ -396,6 +400,7 @@ input:not([type=checkbox]):not([type=radio]),textarea,select{background:#fffdf9!
           </div>
         </form>
         <div class="hairline my-6"></div>
+        <p style="margin:20px 0"><a href="acceso.html?modo=baja" style="color:#8a263d;text-decoration:underline">Dar de baja mi cuenta</a></p>
         <button type="button" id="logout-btn"
                 class="w-full rounded-full border border-gold/40 px-5 py-3 text-gold-soft text-sm hover:bg-gold hover:text-wine-black transition-colors">
           Cerrar sesión
@@ -451,6 +456,7 @@ input:not([type=checkbox]):not([type=radio]),textarea,select{background:#fffdf9!
 </div>
 
 <script type="module">
+  import { firebaseConfig, initSession, accessURL } from "./firebase-session.js";
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
   import {
     getAuth, GoogleAuthProvider, signInWithPopup, signInWithEmailAndPassword,
@@ -465,18 +471,11 @@ input:not([type=checkbox]):not([type=radio]),textarea,select{background:#fffdf9!
   import { getFunctions, httpsCallable } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-functions.js";
 
 const validIdentity=value=>{const d=String(value||'');if(/^\d{7,8}$/.test(d))return true;if(!/^\d{11}$/.test(d))return false;const weights=[5,4,3,2,7,6,5,4,3,2];let check=11-weights.reduce((n,w,i)=>n+Number(d[i])*w,0)%11;check=check===11?0:check===10?9:check;return check===Number(d[10]);};
-  const firebaseConfig = {
-    apiKey: "AIzaSyALsNxhMyC-GSQULpcj3CpwbDr81alvC0M",
-    authDomain: "clubdelanfitrion-8a6f1.firebaseapp.com",
-    projectId: "clubdelanfitrion-8a6f1",
-    storageBucket: "clubdelanfitrion-8a6f1.firebasestorage.app",
-    messagingSenderId: "187086724994",
-    appId: "1:187086724994:web:59e14efb3c355bd794b99b",
-    measurementId: "G-2DN0H1022S"
-  };
+  // Configuración y persistencia comunes a todas las páginas.
 
   const app = initializeApp(firebaseConfig);
   const auth = getAuth(app);
+  await initSession(auth);
   const db = getFirestore(app);
   const functions = getFunctions(app, "us-central1");
   const redeemRewardFn = httpsCallable(functions, "cdaRedeemReward");
@@ -816,6 +815,7 @@ const validIdentity=value=>{const d=String(value||'');if(/^\d{7,8}$/.test(d))ret
 
   onAuthStateChanged(auth, (user) => {
     stopUserData(); profileDirty=false;Object.keys(loaded).forEach(k=>loaded[k]=false);profile=null;orders=[];movimientos=[];vouchers=[];renderOrders();renderActividad();renderVouchers();renderCanjes();
+    if (user && !user.emailVerified) { location.replace(accessURL("verificar")); return; }
     if (user) {
       loadUserData(user);
       showMember(user);
@@ -834,122 +834,13 @@ const validIdentity=value=>{const d=String(value||'');if(/^\d{7,8}$/.test(d))ret
       document.querySelector('[data-tab="perfil"]').click();
       document.getElementById("member-view").scrollIntoView({ behavior: "smooth" });
     } else {
-      document.getElementById("login-email").focus();
+      location.href=accessURL("login");
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
   });
 
-  document.getElementById("show-register").addEventListener("click", () => {
-    document.getElementById("register-panel").classList.remove("hidden");
-    setAuthMsg("");
-  });
-  document.getElementById("show-login").addEventListener("click", () => {
-    document.getElementById("register-panel").classList.add("hidden");
-  });
-
-  document.getElementById("google-btn").addEventListener("click", async () => {
-    setAuthMsg("Conectando con Google…");
-    try {
-      const result = await signInWithPopup(auth, googleProvider);
-      const u = result.user;
-      const isNew = !!(getAdditionalUserInfo(result) || {}).isNewUser;
-      const ref = doc(db, "usuarios", u.uid);
-      const snap = await getDoc(ref);
-      if (!snap.exists() || !snap.data().dni || !snap.data().telefono) {
-        document.querySelector('[data-tab="perfil"]').click();
-        toast('Completá tus datos para activar tu perfil.');
-      }
-      toast("Sesión iniciada");
-    } catch (e) {
-      console.error(e);
-      setAuthMsg("No pudimos iniciar sesión. Revisá la conexión o probá con tu correo.", true);
-    }
-  });
-
-  document.getElementById("dni-modal-save").addEventListener("click", async () => {
-    const dni = document.getElementById("dni-modal-input").value.trim().replace(/\D/g, "");
-    if (!validIdentity(dni)) {
-      toast("Ingresá DNI de 7 u 8 dígitos o CUIT de 11", "error");
-      return;
-    }
-    const user = auth.currentUser;
-    if (!user) return;
-    try {
-      document.getElementById("pf-dni").value=dni; document.querySelector('[data-tab="perfil"]').click();
-      document.getElementById("dni-modal").classList.add("hidden");
-      toast("Completá y guardá tus datos para actualizar el DNI.");
-    } catch (err) {
-      toast(err.message || "Error al guardar DNI", "error");
-    }
-  });
-
-  document.getElementById("login-form").addEventListener("submit", async (e) => {
-    e.preventDefault();
-    if(loginBusy)return;loginBusy=true;const button=e.currentTarget.querySelector("[type=submit]");button.disabled=true;
-    const email = document.getElementById("login-email").value.trim();
-    const pass = document.getElementById("login-pass").value;
-    setAuthMsg("Ingresando…");
-    try {
-      await signInWithEmailAndPassword(auth, email, pass);
-      toast("Sesión iniciada");
-      document.getElementById("login-pass").value = "";
-    } catch (err) {
-      setAuthMsg(err.code==="auth/network-request-failed"?"Revisá tu conexión e intentá nuevamente.":"Correo o contraseña incorrectos.", true);
-    } finally {loginBusy=false;button.disabled=false;}
-  });
-
-  document.getElementById("register-form").addEventListener("submit", async (e) => {
-    e.preventDefault();
-    if(registrationBusy)return;
-    const nombre = document.getElementById("reg-nombre").value.trim();
-    const apellido = document.getElementById("reg-apellido").value.trim();
-    const dni = document.getElementById("reg-dni").value.trim().replace(/\D/g, "");
-    const telefono = (document.getElementById("reg-tel")?.value || "").trim();
-    const email = document.getElementById("reg-email").value.trim();
-    const pass = document.getElementById("reg-pass").value;
-    if (!nombre || !apellido) { setAuthMsg("Completá nombre y apellido.", true); return; }
-    if (!validIdentity(dni)) { setAuthMsg("Ingresá DNI de 7 u 8 dígitos o CUIT de 11.", true); return; }
-    if (!telefono || telefono.replace(/\D/g,'').length < 8) { setAuthMsg("Ingresá un teléfono válido.", true); return; }
-    if (pass.length < 6) { setAuthMsg("La contraseña debe tener al menos 6 caracteres.", true); return; }
-    registrationBusy=true;const submit=e.currentTarget.querySelector('[type=submit]');submit.disabled=true;
-    setAuthMsg("Creando cuenta…");
-    try {
-      const cred = await createUserWithEmailAndPassword(auth, email, pass);
-      try { await updateProfile(cred.user, { displayName: `${nombre} ${apellido}` }); } catch (_) {}
-      await persistMemberProfile(cred.user, {
-        nombre, apellido, dni, telefono, email, creadoEn: serverTimestamp()
-      });
-      await sendWelcomeEmail({ email, nombre });
-      toast("Registro exitoso");
-      setAuthMsg("Tu cuenta ya está registrada. Cuando realices una compra, indicá tu DNI al personal para sumar puntos.");
-      document.getElementById("register-panel")?.classList.add("hidden");
-    } catch (err) {
-      const map = {
-        "auth/email-already-in-use": "Ese correo ya tiene una cuenta.",
-        "auth/weak-password": "Contraseña demasiado débil.",
-        "auth/invalid-email": "Correo inválido."
-      };
-      if(auth.currentUser){
-        profileDirty=true;
-        for(const [key,value] of Object.entries({nombre,apellido,dni,tel:telefono}))document.getElementById('pf-'+key).value=value;
-        document.querySelector('[data-tab="perfil"]').click();
-        document.getElementById('profile-msg').textContent=err.message?.startsWith('El DNI')?err.message:'Tu acceso está creado. Revisá y guardá tus datos para completar la cuenta.';
-        toast('Completá tu perfil para terminar el registro.','error');
-      } else setAuthMsg(map[err.code] || "No pudimos crear la cuenta. Revisá tu conexión.", true);
-    } finally {registrationBusy=false;submit.disabled=false;document.getElementById('reg-pass').value='';
-    }
-  });
-
-  document.getElementById("reset-pass").addEventListener("click", async () => {
-    const email = document.getElementById("login-email").value.trim();
-    if (!email) { setAuthMsg("Ingresá tu correo arriba para recuperar la clave.", true); return; }
-    try {
-      await sendPasswordResetEmail(auth, email);
-      setAuthMsg("Si existe una cuenta, vas a recibir instrucciones por correo.");
-    } catch {
-      setAuthMsg("Si existe una cuenta, vas a recibir instrucciones por correo.");
-    }
-  });
+  document.getElementById("show-register").onclick = () => location.href=accessURL('registro');
+  document.getElementById("show-login").onclick = () => location.href=accessURL('login');
 
   document.getElementById("logout-btn").addEventListener("click", async () => {
     await signOut(auth);
@@ -985,7 +876,7 @@ const validIdentity=value=>{const d=String(value||'');if(/^\d{7,8}$/.test(d))ret
     const msg = document.getElementById("profile-msg");
     if (!nombre || !apellido) { msg.textContent = "Completá nombre y apellido."; return; }
     if (!validIdentity(dni)) { msg.textContent = "Ingresá un DNI de 7 u 8 dígitos, o CUIT de 11."; return; }
-    if (nombre.length>100||apellido.length>100||telefono.replace(/\D/g,'').length<6||telefono.length>30){msg.textContent='Revisá el nombre y el teléfono (6 a 30 caracteres).';return;}
+    if (nombre.length>100||apellido.length>100||telefono.replace(/\D/g,'').length<8||telefono.length>30){msg.textContent='Revisá el nombre y el teléfono (al menos 8 dígitos).';return;}
     const direccion=document.getElementById('pf-direccion').value.trim(), localidad=document.getElementById('pf-localidad').value.trim(), nacimiento=document.getElementById('pf-nacimiento').value;
     if(nacimiento && (nacimiento>new Date().toISOString().slice(0,10)||nacimiento<'1900-01-01')){msg.textContent='Revisá tu fecha de nacimiento.';return;}
     const submit=e.currentTarget.querySelector('[type="submit"]');if(submit.disabled)return;submit.disabled=true;
@@ -1007,6 +898,7 @@ const validIdentity=value=>{const d=String(value||'');if(/^\d{7,8}$/.test(d))ret
       
       // Perfil e índice de búsqueda se actualizan juntos, sin modificar puntos ni roles.
       await persistMemberProfile(user,payload);
+      try { await updateProfile(user,{displayName:`${nombre} ${apellido}`}); } catch (_) {}
       profileDirty=false;msg.textContent = "Datos guardados.";
       toast("Perfil actualizado");
       if (fileInput) fileInput.value = "";
