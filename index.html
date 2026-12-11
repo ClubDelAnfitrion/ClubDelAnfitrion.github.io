@@ -980,8 +980,10 @@ document.addEventListener('click', function(event) {
   const button = event.target.closest('#auth-open-btn, [data-act="open-auth"], [data-act="open-auth-register"]');
   if (!button) return;
   event.preventDefault(); event.stopImmediatePropagation();
-  const mode = button.dataset.act === 'open-auth-register' ? '?modo=registro' : button.dataset.act === 'open-auth' ? '?modo=login' : '';
-  location.assign('acceso.html' + mode);
+  const params = new URLSearchParams({ origen: 'catalogo' });
+  if (button.dataset.act === 'open-auth-register') params.set('modo', 'registro');
+  else if (button.dataset.act === 'open-auth') params.set('modo', 'login');
+  location.assign('acceso.html?' + params);
 }, true);
 </script>
 <script type="module">
@@ -2841,7 +2843,9 @@ const validIdentity=value=>{const d=String(value||'');if(/^\d{7,8}$/.test(d))ret
   }
   // CDA Acceso v2.0.0: el acceso usa una página completa.
   function openAuthModal(view) {
-    location.assign('acceso.html' + (view === 'register' ? '?modo=registro' : view === 'login' ? '?modo=login' : ''));
+    const params = new URLSearchParams({ origen: 'catalogo' });
+    if (view === 'register' || view === 'login') params.set('modo', view === 'register' ? 'registro' : 'login');
+    location.assign('acceso.html?' + params);
   }
   const closeAuthModal = () => closeModal(authModal);
   function authErrorMessage(error) {
@@ -2901,7 +2905,7 @@ const validIdentity=value=>{const d=String(value||'');if(/^\d{7,8}$/.test(d))ret
     $("auth-register-btn").textContent = googleMode ? "Activar mi cuenta" : REG_LABEL;
   }
   function openGoogleCompletion(user, nm, prof) {
-    location.assign('acceso.html?modo=completar');
+    location.assign('acceso.html?modo=completar&origen=catalogo');
   }
 
   /* Tras iniciar sesión (Google o correo): ¿perfil completo con DNI y teléfono? */
