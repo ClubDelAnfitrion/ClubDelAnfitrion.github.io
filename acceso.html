@@ -44,7 +44,7 @@ window.addEventListener('error',event=>{if(event.target?.tagName==='SCRIPT'){doc
 </script><script type="module">import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js';
 import {getAuth,createUserWithEmailAndPassword,signInWithEmailAndPassword,GoogleAuthProvider,signInWithPopup,updateProfile,signOut,reload,checkActionCode,applyActionCode,sendPasswordResetEmail,reauthenticateWithCredential,EmailAuthProvider,reauthenticateWithPopup,onAuthStateChanged} from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js';
 import {getFirestore,doc,getDoc} from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js';
-import {getFunctions,httpsCallable} from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-functions.js';
+import {getFunctions,httpsCallable,httpsCallableFromURL} from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-functions.js';
 import { setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
 const firebaseConfig = {
     apiKey: "AIzaSyALsNxhMyC-GSQULpcj3CpwbDr81alvC0M",
@@ -61,7 +61,7 @@ async function initSession(auth) {
 }
 
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app),functions=getFunctions(app,'us-central1');
-const $=id=>document.getElementById(id),call=(name,data)=>httpsCallable(functions,name)(data),provider=new GoogleAuthProvider();
+const $=id=>document.getElementById(id),call=(name,data)=>(name==='cdaDeleteAccount'?httpsCallable(functions,name):httpsCallableFromURL(functions,"https://club-del-anfitrion-api-8a6f1.netlify.app/.netlify/functions/cuentas?op="+name))(data),provider=new GoogleAuthProvider();
 provider.setCustomParameters({prompt:'select_account'});
 const params=new URLSearchParams(location.search);
 const source=['club','catalogo'].includes(params.get('origen'))?params.get('origen'):'';
@@ -81,7 +81,7 @@ if(verificationLink)history.replaceState({},'',accessURL());
 let mode=params.get('modo')||'welcome',busy=false;
 if(!['welcome','login','registro','completar','verificar','baja'].includes(mode))mode='welcome';
 const messages={'auth/invalid-credential':'Correo o contraseña incorrectos.','auth/email-already-in-use':'Ese correo ya tiene cuenta. Elegí “Ya tengo cuenta” o recuperá tu contraseña.','auth/weak-password':'Usá una contraseña de al menos 6 caracteres.','auth/invalid-email':'Revisá el correo.','auth/network-request-failed':'Revisá tu conexión y volvé a intentar.','auth/popup-blocked':'El navegador bloqueó Google. Permití la ventana de Google o ingresá con correo.','auth/popup-closed-by-user':'Cerraste el acceso de Google. Podés volver a intentar.','auth/cancelled-popup-request':'Ya hay un acceso de Google en curso.','auth/unauthorized-domain':'Este dominio todavía no está habilitado en Firebase Authentication.','auth/operation-not-allowed':'Este método de acceso todavía no está habilitado.','auth/account-exists-with-different-credential':'Ingresá usando el método con el que creaste la cuenta.','auth/too-many-requests':'Hubo demasiados intentos. Esperá unos minutos.','auth/user-disabled':'La cuenta está deshabilitada o en proceso de baja.','auth/expired-action-code':'El enlace venció. Iniciá sesión y pedí otro correo.','auth/invalid-action-code':'El enlace ya fue usado o no es válido. Probá iniciar sesión o pedí otro correo.','auth/requires-recent-login':'Volvé a iniciar sesión para confirmar la baja.','functions/not-found':'Falta desplegar las funciones de cuenta en Firebase.','functions/unavailable':'No pudimos confirmar el envío. Revisá tu bandeja y volvé a intentar cuando el botón esté disponible.','functions/already-exists':'El DNI o teléfono ya está asociado a otra cuenta.','functions/resource-exhausted':'Esperá a que termine el contador antes de reenviar el correo.'};
-function error(e){return messages[e.code]||(e.code?.startsWith('functions/')&&e.message!=='INTERNAL'?e.message:'No pudimos completar la operación. Revisá tu conexión e intentá nuevamente.');}
+function error(e){return messages[e.code]||(e.code?.startsWith('functions/')&&e.message?.toLowerCase()!=='internal'?e.message:'No pudimos completar la operación. Revisá tu conexión e intentá nuevamente.');}
 function status(text,progress){
   $('message').removeAttribute('data-tone');
   if(progress!==undefined){
