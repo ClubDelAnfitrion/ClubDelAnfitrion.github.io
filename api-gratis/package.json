@@ -1,0 +1,12 @@
+{
+  "name": "club-del-anfitrion-verificacion",
+  "version": "1.0.0",
+  "private": true,
+  "main": "functions/cuentas.js",
+  "engines": {
+    "node": "22"
+  },
+  "dependencies": {
+    "firebase-admin": "13.6.0"
+  }
+}
