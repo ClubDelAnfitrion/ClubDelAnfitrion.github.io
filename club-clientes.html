@@ -206,8 +206,8 @@ input:not([type=checkbox]):not([type=radio]),textarea,select{background:#fffdf9!
     </p>
 
     <div class="card p-6 space-y-3">
-      <a href="acceso.html?modo=registro" class="btn-press block text-center rounded-full bg-gold px-5 py-3 text-wine-black">Registrarse</a>
-      <a href="acceso.html?modo=login" class="btn-press block text-center rounded-full border border-gold/40 px-5 py-3">Ya tengo cuenta</a>
+      <a href="acceso.html?modo=registro&amp;origen=club" class="btn-press block text-center rounded-full bg-gold px-5 py-3 text-wine-black">Registrarse</a>
+      <a href="acceso.html?modo=login&amp;origen=club" class="btn-press block text-center rounded-full border border-gold/40 px-5 py-3">Ya tengo cuenta</a>
     </div><div hidden inert>
     <div class="card p-6 sm:p-8 space-y-5">
       <button type="button" id="google-btn"
@@ -468,7 +468,7 @@ input:not([type=checkbox]):not([type=radio]),textarea,select{background:#fffdf9!
     query, where, orderBy, onSnapshot, serverTimestamp,
     addDoc, limit
   } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
-  import { getFunctions, httpsCallable } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-functions.js";
+  import { getFunctions, httpsCallable, httpsCallableFromURL } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-functions.js";
 
 const validIdentity=value=>{const d=String(value||'');if(/^\d{7,8}$/.test(d))return true;if(!/^\d{11}$/.test(d))return false;const weights=[5,4,3,2,7,6,5,4,3,2];let check=11-weights.reduce((n,w,i)=>n+Number(d[i])*w,0)%11;check=check===11?0:check===10?9:check;return check===Number(d[10]);};
   // Configuración y persistencia comunes a todas las páginas.
@@ -815,7 +815,7 @@ const validIdentity=value=>{const d=String(value||'');if(/^\d{7,8}$/.test(d))ret
 
   onAuthStateChanged(auth, (user) => {
     stopUserData(); profileDirty=false;Object.keys(loaded).forEach(k=>loaded[k]=false);profile=null;orders=[];movimientos=[];vouchers=[];renderOrders();renderActividad();renderVouchers();renderCanjes();
-    if (user && !user.emailVerified) { location.replace(accessURL("verificar")); return; }
+    if (user && !user.emailVerified) { location.replace(accessURL("verificar", "club")); return; }
     if (user) {
       loadUserData(user);
       showMember(user);
@@ -825,6 +825,7 @@ const validIdentity=value=>{const d=String(value||'');if(/^\d{7,8}$/.test(d))ret
       if (unsubProfile) { unsubProfile(); unsubProfile = null; }
       if (unsubMov) { unsubMov(); unsubMov = null; }
       showGuest();
+      location.replace(accessURL("welcome", "club"));
     }
   });
 
@@ -834,13 +835,13 @@ const validIdentity=value=>{const d=String(value||'');if(/^\d{7,8}$/.test(d))ret
       document.querySelector('[data-tab="perfil"]').click();
       document.getElementById("member-view").scrollIntoView({ behavior: "smooth" });
     } else {
-      location.href=accessURL("login");
+      location.href=accessURL("login", "club");
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
   });
 
-  document.getElementById("show-register").onclick = () => location.href=accessURL('registro');
-  document.getElementById("show-login").onclick = () => location.href=accessURL('login');
+  document.getElementById("show-register").onclick = () => location.href=accessURL('registro', 'club');
+  document.getElementById("show-login").onclick = () => location.href=accessURL('login', 'club');
 
   document.getElementById("logout-btn").addEventListener("click", async () => {
     await signOut(auth);
@@ -862,7 +863,7 @@ const validIdentity=value=>{const d=String(value||'');if(/^\d{7,8}$/.test(d))ret
   document.getElementById('member-copy').onclick=async()=>{try{if(!auth.currentUser)return;await navigator.clipboard.writeText(auth.currentUser.uid);toast('Identificador copiado');}catch(_){toast('No pudimos copiar el identificador.','error');}};
   async function persistMemberProfile(user,payload){
     const clean={};for(const key of ['nombre','apellido','dni','telefono','direccion','localidad','nacimiento','fotoUrl'])if(payload[key]!==undefined)clean[key]=payload[key];
-    try{await httpsCallable(functions,'cdaSaveMemberProfile')(clean);}catch(e){throw new Error(e.code==='functions/already-exists'?'El DNI o teléfono ya está asociado a otra cuenta.':'No pudimos guardar tu perfil. Revisá tus datos e intentá nuevamente.');}
+    try{await httpsCallableFromURL(functions,"https://club-del-anfitrion-api-8a6f1.netlify.app/.netlify/functions/cuentas?op="+'cdaSaveMemberProfile')(clean);}catch(e){throw new Error(e.code==='functions/already-exists'?'El DNI o teléfono ya está asociado a otra cuenta.':'No pudimos guardar tu perfil. Revisá tus datos e intentá nuevamente.');}
   }
   /* Profile save */
   document.getElementById("profile-form").addEventListener("submit", async (e) => {
