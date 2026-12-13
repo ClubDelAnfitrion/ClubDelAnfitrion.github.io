@@ -1,0 +1,123 @@
+// Club del Anfitrión · Código de 6 dígitos por correo (EmailJS + Firebase Admin)
+// Variables en Netlify: FIREBASE_SERVICE_ACCOUNT o FIREBASE_SERVICE_ACCOUNT_JSON (JSON),
+// EMAILJS_PRIVATE_KEY o CDA_EMAILJS_PRIVATE_KEY, y CODIGO_SECRET (texto largo al azar).
+const crypto = require('crypto');
+const admin = require('firebase-admin');
+
+const E = process.env;
+const FIREBASE_ACCOUNT = E.FIREBASE_SERVICE_ACCOUNT || E.FIREBASE_SERVICE_ACCOUNT_JSON;
+const SERVICE_ID = E.EMAILJS_SERVICE_ID || 'service_9erujyh';
+const TEMPLATE_ID = E.EMAILJS_CODE_TEMPLATE_ID || 'template_0aqkp4k';
+const PUBLIC_KEY = E.EMAILJS_PUBLIC_KEY || 'MgfqJouhVvsy4VAab';
+const EMAILJS_PRIVATE_KEY = E.EMAILJS_PRIVATE_KEY || E.CDA_EMAILJS_PRIVATE_KEY;
+const ADMIN_EMAIL = (E.ADMIN_EMAIL || 'clubdelanfitrion@gmail.com').toLowerCase();
+// Las cuentas creadas antes de esta fecha (y con perfil completo) no tienen que ingresar código.
+const CORTE = Date.parse(E.CDA_FECHA_CORTE || '2026-12-14T00:00:00-03:00');
+const ORIGENES = (E.ORIGENES || 'https://clubdelanfitrion.com.ar,https://www.clubdelanfitrion.com.ar').split(',');
+
+const VIGENCIA = 10 * 60 * 1000, ESPERA = 60 * 1000, HORA = 3600 * 1000;
+const MAX_ENVIOS_HORA = 5, MAX_INTENTOS = 5;
+
+function db() {
+  if (!admin.apps.length) {
+    const cuenta = FIREBASE_ACCOUNT ? JSON.parse(FIREBASE_ACCOUNT)
+      : { projectId: E.FIREBASE_PROJECT_ID, clientEmail: E.FIREBASE_CLIENT_EMAIL, privateKey: (E.FIREBASE_PRIVATE_KEY || '').replace(/\\n/g, '\n') };
+    admin.initializeApp({ credential: admin.credential.cert(cuenta) });
+  }
+  return admin.firestore();
+}
+const hash = (uid, fin, code) => crypto.createHmac('sha256', E.CODIGO_SECRET).update(`${uid}:${fin}:${code}`).digest('hex');
+class Fallo extends Error { constructor(msg, status = 400, extra = {}) { super(msg); this.status = status; this.extra = extra; } }
+
+async function enviar(email, nombre, code, fin) {
+  const motivo = fin === 'cambio' ? 'confirmar el cambio de tus datos' : 'verificar tu cuenta';
+  const r = await fetch('https://api.emailjs.com/api/v1.0/email/send', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      service_id: SERVICE_ID, template_id: TEMPLATE_ID, user_id: PUBLIC_KEY, accessToken: EMAILJS_PRIVATE_KEY,
+      template_params: {
+        to_email: email, user_email: email, to_name: nombre, codigo: code, motivo,
+        email_titulo: `Tu código de Club del Anfitrión: ${code}`,
+        email_mensaje: `Usá el código ${code} para ${motivo}. Vence en 10 minutos y sirve una sola vez. Si no lo pediste, ignorá este correo.`
+      }
+    })
+  });
+  if (!r.ok) { console.error('[emailjs]', r.status, await r.text()); throw new Fallo('No pudimos enviar el correo. Intentá nuevamente en unos minutos.', 502); }
+}
+
+exports.handler = async (event) => {
+  const origin = event.headers.origin || '';
+  const headers = {
+    'Content-Type': 'application/json', 'Cache-Control': 'no-store', Vary: 'Origin',
+    'Access-Control-Allow-Origin': ORIGENES.includes(origin) ? origin : ORIGENES[0],
+    'Access-Control-Allow-Headers': 'Authorization, Content-Type', 'Access-Control-Allow-Methods': 'POST, OPTIONS'
+  };
+  const reply = (statusCode, body) => ({ statusCode, headers, body: JSON.stringify(body) });
+  if (event.httpMethod === 'OPTIONS') return { statusCode: 204, headers };
+  if (event.httpMethod !== 'POST') return reply(405, { error: 'Método no permitido.' });
+  try {
+    if (!(FIREBASE_ACCOUNT || E.FIREBASE_PRIVATE_KEY) || !E.CODIGO_SECRET || !EMAILJS_PRIVATE_KEY) throw new Fallo('El servicio de códigos todavía no está configurado.', 500);
+    const store = db();
+    const token = (event.headers.authorization || '').replace(/^Bearer /, '');
+    let uid;
+    try { uid = (await admin.auth().verifyIdToken(token, true)).uid; }
+    catch { throw new Fallo('Tu sesión venció. Iniciá sesión de nuevo.', 401); }
+
+    const { accion, finalidad, codigo } = JSON.parse(event.body || '{}');
+    const fin = finalidad === 'cambio' ? 'cambio' : 'cuenta';
+    const user = await admin.auth().getUser(uid);
+    const ref = store.collection('codigos_verificacion').doc(uid);
+    const now = Date.now();
+
+    if (accion === 'estado') {
+      let verificado = user.emailVerified;
+      if (!verificado && user.email?.toLowerCase() !== ADMIN_EMAIL && Date.parse(user.metadata.creationTime) < CORTE) {
+        const p = (await store.collection('usuarios').doc(uid).get()).data();
+        if (p?.dni && p?.telefono) { await admin.auth().updateUser(uid, { emailVerified: true }); verificado = true; }
+      }
+      const d = (await ref.get()).data() || {};
+      return reply(200, { verificado, pendiente: !!d.hash && d.finalidad === fin && d.vence > now, retryAfterMs: Math.max(0, (d.enviadoEn || 0) + ESPERA - now) });
+    }
+
+    if (accion === 'enviar') {
+      if (fin === 'cuenta' && user.emailVerified) return reply(200, { verificado: true });
+      // La transacción reserva el envío para que dos clics simultáneos no manden dos correos.
+      const code = await store.runTransaction(async (tx) => {
+        const d = (await tx.get(ref)).data() || {};
+        const wait = (d.enviadoEn || 0) + ESPERA - now;
+        if (wait > 0) throw new Fallo('Esperá un momento antes de pedir otro código.', 429, { retryAfterMs: wait });
+        const envios = (d.envios || []).filter((t) => t > now - HORA);
+        if (envios.length >= MAX_ENVIOS_HORA) throw new Fallo('Pediste demasiados códigos. Probá de nuevo en una hora.', 429, { retryAfterMs: envios[0] + HORA - now });
+        let c;
+        do c = String(crypto.randomInt(0, 1000000)).padStart(6, '0'); while (hash(uid, fin, c) === d.hash);
+        tx.set(ref, { hash: hash(uid, fin, c), finalidad: fin, vence: now + VIGENCIA, intentos: 0, enviadoEn: now, envios: [...envios, now], cambioHasta: d.cambioHasta || 0 });
+        return c;
+      });
+      try { await enviar(user.email, user.displayName || user.email.split('@')[0], code, fin); }
+      catch (e) { await ref.update({ enviadoEn: 0, hash: '' }); throw e; }
+      return reply(200, { enviado: true, retryAfterMs: ESPERA });
+    }
+
+    if (accion === 'verificar') {
+      if (!/^\d{6}$/.test(codigo || '')) throw new Fallo('El código tiene 6 dígitos.');
+      const error = await store.runTransaction(async (tx) => {
+        const d = (await tx.get(ref)).data();
+        if (!d?.hash || d.finalidad !== fin || d.vence < now) return 'El código venció. Pedí uno nuevo.';
+        if (d.intentos >= MAX_INTENTOS) return 'Demasiados intentos. Pedí un código nuevo.';
+        if (!crypto.timingSafeEqual(Buffer.from(d.hash), Buffer.from(hash(uid, fin, codigo)))) {
+          tx.update(ref, { intentos: d.intentos + 1 });
+          return 'El código no es correcto. Revisá el último correo que te llegó.';
+        }
+        tx.update(ref, { hash: '', vence: 0, cambioHasta: fin === 'cambio' ? now + VIGENCIA : 0 });
+        return null;
+      });
+      if (error) throw new Fallo(error);
+      if (fin === 'cuenta') await admin.auth().updateUser(uid, { emailVerified: true });
+      return reply(200, { verificado: true });
+    }
+    throw new Fallo('Acción no válida.');
+  } catch (e) {
+    if (!(e instanceof Fallo)) console.error('[codigo]', e);
+    return reply(e.status || 500, { error: e instanceof Fallo ? e.message : 'No pudimos completar la operación.', ...(e.extra || {}) });
+  }
+};
