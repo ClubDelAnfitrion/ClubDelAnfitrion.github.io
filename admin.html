@@ -141,28 +141,7 @@
     </div>
     <h1 class="font-display text-2xl sm:text-3xl text-center mb-1">Panel de administración</h1>
     <p class="text-muted text-sm text-center mb-8">Solo cuentas autorizadas de Club del Anfitrión</p>
-    <form id="login-form" class="space-y-4" novalidate>
-      <div>
-        <label for="login-email" class="block text-sm text-muted mb-1.5">Correo electrónico</label>
-        <input id="login-email" type="email" autocomplete="username" required
-               class="w-full rounded-xl bg-surface border border-black/10 px-4 py-3 text-sm focus:border-gold"
-               placeholder="clubdelanfitrion@gmail.com">
-      </div>
-      <div>
-        <label for="login-pass" class="block text-sm text-muted mb-1.5">Contraseña</label>
-        <input id="login-pass" type="password" autocomplete="current-password" required
-               class="w-full rounded-xl bg-surface border border-black/10 px-4 py-3 text-sm focus:border-gold"
-               placeholder="••••••••">
-      </div>
-      <p id="login-error" class="hidden text-wine text-sm"></p>
-      <button type="submit" id="login-btn"
-              class="btn-press w-full rounded-full bg-wine px-6 py-3.5 text-white font-medium hover:bg-wine-dark transition-colors disabled:opacity-60">
-        Ingresar
-      </button>
-    </form>
-    <p class="text-muted text-xs text-center mt-6 leading-relaxed">
-      La contraseña no está en el código. Usá la cuenta de Firebase Authentication.
-    </p>
+    <p class="text-center"><a href="acceso.html?modo=login&amp;origen=admin" class="text-wine hover:underline">Iniciar sesión</a></p>
     <p class="text-center mt-4">
       <a href="index.html" class="text-wine text-sm hover:underline">← Volver a la tienda</a>
     </p>
@@ -757,7 +736,7 @@
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
   import {
-    getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged
+    getAuth, signOut, onAuthStateChanged
   } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
   import {
     getFirestore, collection, doc, getDoc, getDocs, setDoc, addDoc, updateDoc,
@@ -884,6 +863,7 @@
       document.getElementById("login-screen").classList.remove("hidden");
       document.getElementById("app-screen").classList.add("hidden");
       document.getElementById("denied-screen").classList.add("hidden");
+      location.replace("acceso.html?modo=login&origen=admin");
       return;
     }
     const isAdmin = user.email === ADMIN_EMAIL || (user.token && user.token.admin === true);
@@ -904,24 +884,6 @@
       document.getElementById("login-screen").classList.add("hidden");
       document.getElementById("app-screen").classList.add("hidden");
       document.getElementById("denied-screen").classList.remove("hidden");
-    }
-  });
-
-  document.getElementById("login-form").addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const email = document.getElementById("login-email").value.trim();
-    const pass = document.getElementById("login-pass").value;
-    const errEl = document.getElementById("login-error");
-    const btn = document.getElementById("login-btn");
-    errEl.classList.add("hidden");
-    btn.disabled = true;
-    try {
-      await signInWithEmailAndPassword(auth, email, pass);
-    } catch (err) {
-      errEl.textContent = "Correo o contraseña incorrectos.";
-      errEl.classList.remove("hidden");
-    } finally {
-      btn.disabled = false;
     }
   });
 
