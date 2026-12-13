@@ -30,9 +30,11 @@ const hash = (uid, fin, code) => crypto.createHmac('sha256', E.CODIGO_SECRET).up
 class Fallo extends Error { constructor(msg, status = 400, extra = {}) { super(msg); this.status = status; this.extra = extra; } }
 
 async function enviar(email, nombre, code, fin) {
-  const motivo = fin === 'cambio' ? 'confirmar el cambio de tus datos' : 'verificar tu cuenta';
+  const motivos = { cuenta: 'verificar tu cuenta', cambio: 'confirmar el cambio de tus datos', sesion: 'iniciar sesión' };
+  const motivo = motivos[fin];
   const r = await fetch('https://api.emailjs.com/api/v1.0/email/send', {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
+    signal: AbortSignal.timeout(12000),
     body: JSON.stringify({
       service_id: SERVICE_ID, template_id: TEMPLATE_ID, user_id: PUBLIC_KEY, accessToken: EMAILJS_PRIVATE_KEY,
       template_params: {
@@ -59,13 +61,26 @@ exports.handler = async (event) => {
     if (!(FIREBASE_ACCOUNT || E.FIREBASE_PRIVATE_KEY) || !E.CODIGO_SECRET || !EMAILJS_PRIVATE_KEY) throw new Fallo('El servicio de códigos todavía no está configurado.', 500);
     const store = db();
     const token = (event.headers.authorization || '').replace(/^Bearer /, '');
-    let uid;
-    try { uid = (await admin.auth().verifyIdToken(token, true)).uid; }
+    let identidad;
+    try { identidad = await admin.auth().verifyIdToken(token, true); }
     catch { throw new Fallo('Tu sesión venció. Iniciá sesión de nuevo.', 401); }
 
-    const { accion, finalidad, codigo } = JSON.parse(event.body || '{}');
-    const fin = finalidad === 'cambio' ? 'cambio' : 'cuenta';
+    const { uid, auth_time: authTime } = identidad;
+    const { accion, finalidad, codigo, solicitud } = JSON.parse(event.body || '{}');
+    const fin = ['cambio', 'sesion'].includes(finalidad) ? finalidad : 'cuenta';
+    const conClave = identidad.firebase?.sign_in_provider === 'password';
     const user = await admin.auth().getUser(uid);
+    if (!user.email) throw new Fallo('La cuenta no tiene un correo habilitado.');
+    if (fin === 'sesion' && (!conClave || !user.emailVerified)) {
+      throw new Fallo('Volvé a ingresar con tu correo y contraseña.', 403);
+    }
+    const autorizaSesion = conClave && (fin === 'sesion' || (fin === 'cuenta' && solicitud !== undefined));
+    if (autorizaSesion && (typeof solicitud !== 'string' || !/^[a-f0-9-]{36}$/.test(solicitud))) {
+      throw new Fallo('Volvé a pedir el código desde esta pestaña.');
+    }
+    const vinculacion = autorizaSesion
+      ? hash(uid, fin, JSON.stringify([authTime, user.email, solicitud]))
+      : '';
     const ref = store.collection('codigos_verificacion').doc(uid);
     const now = Date.now();
 
@@ -76,7 +91,8 @@ exports.handler = async (event) => {
         if (p?.dni && p?.telefono) { await admin.auth().updateUser(uid, { emailVerified: true }); verificado = true; }
       }
       const d = (await ref.get()).data() || {};
-      return reply(200, { verificado, pendiente: !!d.hash && d.finalidad === fin && d.vence > now, retryAfterMs: Math.max(0, (d.enviadoEn || 0) + ESPERA - now) });
+      const pendiente = !!d.hash && d.finalidad === fin && (d.vinculacion || '') === vinculacion && d.vence > now;
+      return reply(200, { verificado, pendiente, retryAfterMs: Math.max(0, (d.enviadoEn || 0) + ESPERA - now) });
     }
 
     if (accion === 'enviar') {
@@ -90,11 +106,19 @@ exports.handler = async (event) => {
         if (envios.length >= MAX_ENVIOS_HORA) throw new Fallo('Pediste demasiados códigos. Probá de nuevo en una hora.', 429, { retryAfterMs: envios[0] + HORA - now });
         let c;
         do c = String(crypto.randomInt(0, 1000000)).padStart(6, '0'); while (hash(uid, fin, c) === d.hash);
-        tx.set(ref, { hash: hash(uid, fin, c), finalidad: fin, vence: now + VIGENCIA, intentos: 0, enviadoEn: now, envios: [...envios, now], cambioHasta: d.cambioHasta || 0 });
+        tx.set(ref, { hash: hash(uid, fin, c), finalidad: fin, vinculacion, vence: now + VIGENCIA, intentos: 0, enviadoEn: now, envios: [...envios, now], cambioHasta: d.cambioHasta || 0 });
         return c;
       });
       try { await enviar(user.email, user.displayName || user.email.split('@')[0], code, fin); }
-      catch (e) { await ref.update({ enviadoEn: 0, hash: '' }); throw e; }
+      catch (e) {
+        await store.runTransaction(async (tx) => {
+          const d = (await tx.get(ref)).data();
+          if (d?.enviadoEn === now && d.hash === hash(uid, fin, code)) {
+            tx.update(ref, { enviadoEn: 0, hash: '' });
+          }
+        });
+        throw e;
+      }
       return reply(200, { enviado: true, retryAfterMs: ESPERA });
     }
 
@@ -102,7 +126,7 @@ exports.handler = async (event) => {
       if (!/^\d{6}$/.test(codigo || '')) throw new Fallo('El código tiene 6 dígitos.');
       const error = await store.runTransaction(async (tx) => {
         const d = (await tx.get(ref)).data();
-        if (!d?.hash || d.finalidad !== fin || d.vence < now) return 'El código venció. Pedí uno nuevo.';
+        if (!d?.hash || d.finalidad !== fin || (d.vinculacion || '') !== vinculacion || d.vence <= now) return 'El código venció o corresponde a otro inicio de sesión. Pedí uno nuevo.';
         if (d.intentos >= MAX_INTENTOS) return 'Demasiados intentos. Pedí un código nuevo.';
         if (!crypto.timingSafeEqual(Buffer.from(d.hash), Buffer.from(hash(uid, fin, codigo)))) {
           tx.update(ref, { intentos: d.intentos + 1 });
@@ -113,6 +137,10 @@ exports.handler = async (event) => {
       });
       if (error) throw new Fallo(error);
       if (fin === 'cuenta') await admin.auth().updateUser(uid, { emailVerified: true });
+      if (autorizaSesion) {
+        const tokenSesion = await admin.auth().createCustomToken(uid, { cda_email_otp: true });
+        return reply(200, { verificado: true, tokenSesion });
+      }
       return reply(200, { verificado: true });
     }
     throw new Fallo('Acción no válida.');

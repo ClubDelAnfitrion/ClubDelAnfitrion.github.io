@@ -1003,6 +1003,7 @@ document.addEventListener('click', function(event) {
     doc, getDoc, getDocs, setDoc, updateDoc, runTransaction
   } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
   import { getFunctions, httpsCallable, httpsCallableFromURL } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-functions.js";
+  import { hasVerifiedSession } from "./firebase-session.js";
 
 
   // Fechas sin zona: hora argentina. Fechas de calendario: fin del día inclusivo.
@@ -3064,7 +3065,24 @@ const validIdentity=value=>{const d=String(value||'');if(/^\d{7,8}$/.test(d))ret
       authProfile.classList.add("hidden"); authFields.classList.remove("hidden");
     }
   }
-  if (auth) onAuthStateChanged(auth, (user) => { profileCache = null; renderAuthState(user); window.clubcitoName = user?.displayName?.trim().split(/\s+/)[0] || ''; renderCart(); if (user) { /* El perfil incompleto se resuelve al entrar a acceso.html. */ } else { routedUid = null; needsCompletion = null; } if (user && co.open && co.step === 1 && !co.order) fillFromProfile(); });
+  if (auth) onAuthStateChanged(auth, async (user) => {
+    profileCache = null;
+    if (user) {
+      const token = await user.getIdTokenResult().catch(() => null);
+      if (auth.currentUser !== user) return;
+      if (!user.emailVerified || !token || !hasVerifiedSession(token)) {
+        location.replace("acceso.html?modo=verificar&origen=catalogo");
+        return;
+      }
+    } else {
+      routedUid = null;
+      needsCompletion = null;
+    }
+    renderAuthState(user);
+    window.clubcitoName = user?.displayName?.trim().split(/\s+/)[0] || "";
+    renderCart();
+    if (user && co.open && co.step === 1 && !co.order) fillFromProfile();
+  });
 
   /* ============================================================
    *  DELEGACIÓN DE EVENTOS GLOBAL

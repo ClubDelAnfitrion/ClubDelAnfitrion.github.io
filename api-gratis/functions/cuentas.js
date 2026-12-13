@@ -65,7 +65,7 @@ exports.handler = async (event) => {
       throw new Error('missing-emailjs-secret');
     }
     const result = await require('../operaciones.js')[operation]({
-      auth: { uid: identity.uid },
+      auth: { uid: identity.uid, token: identity },
       data: payload.data,
     });
     return reply(200, { data: result });

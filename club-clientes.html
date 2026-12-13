@@ -467,7 +467,7 @@ input:not([type=checkbox]):not([type=radio]),textarea,select{background:#fffdf9!
 </div>
 
 <script type="module">
-  import { firebaseConfig, initSession, accessURL } from "./firebase-session.js";
+  import { firebaseConfig, initSession, accessURL, hasVerifiedSession } from "./firebase-session.js";
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
   import {
     getAuth, GoogleAuthProvider, signInWithPopup, signInWithEmailAndPassword,
@@ -824,10 +824,16 @@ const validIdentity=value=>{const d=String(value||'');if(/^\d{7,8}$/.test(d))ret
     }
   }, () => {});
 
-  onAuthStateChanged(auth, (user) => {
+  onAuthStateChanged(auth, async (user) => {
     stopUserData(); profileDirty=false;Object.keys(loaded).forEach(k=>loaded[k]=false);profile=null;orders=[];movimientos=[];vouchers=[];renderOrders();renderActividad();renderVouchers();renderCanjes();
-    if (user && !user.emailVerified) { location.replace(accessURL("verificar", "club")); return; }
     if (user) {
+      const generation = userGeneration;
+      const token = await user.getIdTokenResult().catch(() => null);
+      if (generation !== userGeneration) return;
+      if (!user.emailVerified || !token || !hasVerifiedSession(token)) {
+        location.replace(accessURL("verificar", "club"));
+        return;
+      }
       loadUserData(user);
       showMember(user);
     } else {

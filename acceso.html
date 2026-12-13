@@ -46,7 +46,8 @@ const logo=document.getElementById('site-logo');logo.addEventListener('error',()
 if(new URLSearchParams(location.search).has('modo')||new URLSearchParams(location.search).has('mode')){document.getElementById('welcome').hidden=true;document.getElementById('boot').hidden=false;}
 window.addEventListener('error',event=>{if(event.target?.tagName==='SCRIPT'){document.getElementById('boot').hidden=true;document.getElementById('message').textContent='No se pudo cargar el acceso. Revisá tu conexión y recargá esta página.';}},true);
 </script><script type="module">import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js';
-import {getAuth,createUserWithEmailAndPassword,signInWithEmailAndPassword,GoogleAuthProvider,signInWithPopup,updateProfile,signOut,reload,checkActionCode,applyActionCode,sendPasswordResetEmail,reauthenticateWithCredential,EmailAuthProvider,reauthenticateWithPopup,onAuthStateChanged} from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js';
+import {getAuth,createUserWithEmailAndPassword,signInWithEmailAndPassword,signInWithCustomToken,GoogleAuthProvider,signInWithPopup,updateProfile,signOut,reload,checkActionCode,applyActionCode,sendPasswordResetEmail,reauthenticateWithCredential,EmailAuthProvider,reauthenticateWithPopup,onAuthStateChanged} from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js';
+import {hasVerifiedSession} from './firebase-session.js';
 import {getFirestore,doc,getDoc} from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js';
 import {getFunctions,httpsCallable,httpsCallableFromURL} from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-functions.js';
 import { setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
@@ -112,6 +113,14 @@ async function run(fn){
   finally{busy=false;document.querySelectorAll('button,input').forEach(b=>b.disabled=false);$('progress').hidden=true;$('account-form').removeAttribute('aria-busy');updateVerificationButton();}
 }
 let codeSent=false,cooldownUntil=0;
+let challenge={finalidad:'cuenta'};
+function verificationChallenge(user, token, finalidad) {
+ if(token.signInProvider!=='password')return {finalidad};
+ const key='email-otp:'+user.uid+':'+token.authTime;
+ let solicitud=sessionStorage.getItem(key);
+ if(!solicitud){solicitud=crypto.randomUUID();sessionStorage.setItem(key,solicitud);}
+ return {finalidad,solicitud};
+}
 function updateVerificationButton(){
  if($('verification').hidden)return;
  const seconds=Math.max(0,Math.ceil((cooldownUntil-Date.now())/1000)),email=auth.currentUser?.email||'';
@@ -127,8 +136,8 @@ async function refreshSession(){await reload(auth.currentUser);await auth.curren
 async function sendCode(){
  status('Enviando tu código…',60);
  try{
-  const r=await codigoApi({accion:'enviar'});
-  if(r.verificado){await refreshSession();return route();}
+  const r=await codigoApi({accion:'enviar',...challenge});
+  if(r.verificado){await refreshSession();return route(true);}
   codeSent=true;cooldownUntil=Date.now()+(r.retryAfterMs||60000);
  }catch(e){if(e.retryAfterMs)cooldownUntil=Date.now()+e.retryAfterMs;throw e;}
  status('Código enviado. Vence en 10 minutos.');
@@ -148,7 +157,8 @@ function show(view){
   return;
  }
  if(view==='verify'){
-  $('title').textContent='Verificá tu correo';$('intro').textContent='Es por única vez, para proteger tu cuenta.';
+  $('title').textContent=challenge.finalidad==='sesion'?'Confirmá el inicio de sesión':'Verificá tu correo';
+  $('intro').textContent=challenge.finalidad==='sesion'?'Ingresá el código que te enviamos para continuar.':'Confirmá que este correo es tuyo para activar tu cuenta.';
   $('verification').hidden=false;updateVerificationButton();return;
  }
  if(view==='session'){$('title').textContent='Qué bueno verte de nuevo';$('intro').textContent='Tu cuenta está lista para seguir disfrutando.';$('session').hidden=false;$('session-name').textContent=auth.currentUser.email;return;}
@@ -172,14 +182,25 @@ function showVerificationResult(title,text){
  $('verification-result-text').textContent=text;
  $('verification-accept').focus();
 }
-async function route(){
+async function route(sendAutomatically=false){
  const user=auth.currentUser;if(!user){show(mode==='registro'?'registro':mode==='welcome'?'welcome':'login');return;}
  await reload(user);await user.getIdToken(true);
+ let token=await user.getIdTokenResult();
  let pending=null;
  if(!user.emailVerified&&mode!=='baja'){
-  try{pending=await codigoApi({accion:'estado'});if(pending.verificado)await refreshSession();}
+  challenge=verificationChallenge(user,token,'cuenta');
+  try{pending=await codigoApi({accion:'estado',...challenge});if(pending.verificado){await refreshSession();token=await user.getIdTokenResult();}}
   catch(e){status(e.userMessage);}
  }
+ if(token.signInProvider==='password'&&!hasVerifiedSession(token)){
+  challenge=verificationChallenge(user,token,user.emailVerified?'sesion':'cuenta');
+  if(challenge.finalidad==='sesion')pending=await codigoApi({accion:'estado',...challenge});
+  await showVerification();
+  if(pending){codeSent=pending.pendiente;cooldownUntil=Date.now()+pending.retryAfterMs;updateVerificationButton();}
+  if(sendAutomatically&&!codeSent&&cooldownUntil<=Date.now())await sendCode();
+  return;
+ }
+ if(!hasVerifiedSession(token)){await signOut(auth);show('login');return;}
  if(source==='admin'&&auth.currentUser.emailVerified){location.replace(destination);return;}
  if(mode==='baja'){show('baja');return;}
  const snap=source==='admin'?null:await getDoc(doc(db,'usuarios',user.uid));
@@ -200,10 +221,10 @@ $('account-form').addEventListener('submit',e=>{e.preventDefault();if(!e.current
   status('Guardando tus datos…',45);
   const payload=Object.fromEntries(['nombre','apellido','dni','telefono'].map(id=>[id,$(id).value.trim()]));
   await call('cdaSaveMemberProfile',payload);await updateProfile(user,{displayName:payload.nombre+' '+payload.apellido});
-  if(!user.emailVerified){await showVerification();await sendCode();}
+  if(!user.emailVerified){challenge=verificationChallenge(user,await user.getIdTokenResult(),'cuenta');await showVerification();await sendCode();}
   else if(source){location.assign(destination);}
   else{status('Datos guardados.');show('session');}
- }else{status('Iniciando sesión…',30);await signInWithEmailAndPassword(auth,$('email').value.trim(),$('password').value);$('password').value='';await route();if(!$('session').hidden)location.assign(destination);else status('Continuá con el siguiente paso.');}
+ }else{status('Iniciando sesión…',30);await signInWithEmailAndPassword(auth,$('email').value.trim(),$('password').value);$('password').value='';await route(true);if(!$('session').hidden)location.assign(destination);}
 });});
 $('google').onclick=()=>run(async()=>{status('Conectando con Google…',25);await signInWithPopup(auth,provider);await route();if(!$('session').hidden)location.assign(destination);else status('Continuá con el siguiente paso.');});
 $('verification-accept').onclick=()=>run(async()=>{
@@ -214,8 +235,18 @@ $('resend').onclick=()=>run(sendCode);
 $('code').addEventListener('input',e=>{e.target.value=e.target.value.replace(/\D/g,'').slice(0,6);if(e.target.value.length===6&&!busy)$('code-form').requestSubmit();});
 $('code-form').addEventListener('submit',e=>{e.preventDefault();if(!e.currentTarget.reportValidity())return;const codigo=$('code').value;run(async()=>{
  status('Comprobando el código…',70);
- try{await codigoApi({accion:'verificar',codigo});}catch(err){$('code').value='';throw err;}
- await refreshSession();status('¡Listo! Tu cuenta quedó verificada.');location.assign(destination);
+ try{
+  const verification=await codigoApi({accion:'verificar',codigo,...challenge});
+  if(challenge.solicitud&&!verification.tokenSesion)throw {userMessage:'No pudimos completar el inicio de sesión. Volvé a pedir un código.'};
+  if(verification.tokenSesion){
+   const pending=auth.currentUser;
+   const token=await pending.getIdTokenResult();
+   await signInWithCustomToken(auth,verification.tokenSesion);
+   sessionStorage.removeItem('email-otp:'+pending.uid+':'+token.authTime);
+  }
+ }catch(err){$('code').value='';throw err;}
+ await route();
+ if(!$('session').hidden)location.assign(destination);
 });});
 $('reset').onclick=()=>{if(!$('email').reportValidity())return;run(async()=>{await sendPasswordResetEmail(auth,$('email').value.trim());status('Si existe una cuenta habilitada con ese correo, recibirás instrucciones para recuperar el acceso.');});};
 $('logout').onclick=()=>run(async()=>{await signOut(auth);location.assign(accessURL());});

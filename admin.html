@@ -745,6 +745,7 @@
   } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
 
   import {getFunctions, httpsCallable} from "https://www.gstatic.com/firebasejs/10.12.5/firebase-functions.js";
+  import {hasVerifiedSession} from "./firebase-session.js";
   const firebaseConfig = {
     apiKey: "AIzaSyALsNxhMyC-GSQULpcj3CpwbDr81alvC0M",
     authDomain: "clubdelanfitrion-8a6f1.firebaseapp.com",
@@ -868,12 +869,13 @@
     }
     const isAdmin = user.email === ADMIN_EMAIL || (user.token && user.token.admin === true);
     // Also check custom claims if available
-    let claimsAdmin = false;
-    try {
-      const token = await user.getIdTokenResult();
-      claimsAdmin = token.claims.admin === true;
-    } catch (_) {}
+    const token = await user.getIdTokenResult().catch(() => null);
     if (generation !== authGeneration || auth.currentUser?.uid !== user.uid) return;
+    if (!token || !hasVerifiedSession(token)) {
+      location.replace("acceso.html?modo=verificar&origen=admin");
+      return;
+    }
+    const claimsAdmin = token.claims.admin === true;
     if (claimsAdmin || (user.email === ADMIN_EMAIL && user.emailVerified === true)) {
       document.getElementById("login-screen").classList.add("hidden");
       document.getElementById("denied-screen").classList.add("hidden");

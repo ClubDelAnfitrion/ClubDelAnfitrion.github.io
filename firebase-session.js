@@ -15,6 +15,10 @@ export async function initSession(auth) {
   await auth.authStateReady();
 }
 
+export function hasVerifiedSession(token) {
+  return token.signInProvider === 'google.com' || token.claims.cda_email_otp === true;
+}
+
 export function accessURL(mode = 'login', origin) {
   const params = new URLSearchParams();
   if (mode !== 'welcome') params.set('modo', mode);

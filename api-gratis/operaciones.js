@@ -197,6 +197,11 @@ exports.cdaSaveMemberProfile = async (request) => {
 
   await db.runTransaction(async (transaction) => {
     const profile = await transaction.get(profileRef);
+    const token = request.auth.token;
+    const inicioVerificado = token?.firebase?.sign_in_provider === 'google.com' || token?.cda_email_otp === true;
+    if (!inicioVerificado && (profile.exists || user.emailVerified)) {
+      throw new HttpsError('failed-precondition', 'Confirmá el inicio de sesión con el código enviado a tu correo.');
+    }
     const oldKeys = profileKeys(profile.data() || {}).filter((key) => !nextKeys.includes(key));
     const nextRefs = nextKeys.map((key) => lookup.doc(key));
     const oldRefs = oldKeys.map((key) => lookup.doc(key));
