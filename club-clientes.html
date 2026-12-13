@@ -444,6 +444,17 @@ input:not([type=checkbox]):not([type=radio]),textarea,select{background:#fffdf9!
   </div>
 </div>
 
+<!-- Confirmación de cambios sensibles -->
+<dialog id="code-dialog" aria-labelledby="code-title" style="max-width:380px;width:calc(100% - 32px);border:1px solid #c9a24b55;border-radius:18px;padding:26px;background:#26161a;color:#efe6d8;text-align:center">
+  <h3 id="code-title" class="font-display text-xl mb-2">Confirmá el cambio</h3>
+  <p class="text-stone text-sm mb-4">Ingresá el código de 6 dígitos que te enviamos al correo. Revisá también la carpeta de spam.</p>
+  <input id="code-input" inputmode="numeric" autocomplete="one-time-code" maxlength="6" aria-label="Código de 6 dígitos" placeholder="000000" style="width:100%;text-align:center;font-size:26px;letter-spacing:.4em;padding:12px;border-radius:12px;border:1px solid #c9a24b55;background:#140b0c;color:#efe6d8">
+  <p id="code-msg" class="text-sm text-gold-soft mt-2 min-h-[1.25rem]" role="status"></p>
+  <button type="button" id="code-ok" class="w-full rounded-full bg-gold px-5 py-3 text-wine-black text-sm mt-2">Confirmar</button>
+  <button type="button" id="code-resend" class="block mx-auto text-sm text-gold-soft underline mt-3">Reenviar código</button>
+  <button type="button" id="code-cancel" class="block mx-auto text-sm text-stone mt-3">Cancelar</button>
+</dialog>
+
 <!-- Modal voucher -->
 <div id="voucher-modal" class="hidden fixed inset-0 z-[100] flex items-center justify-center p-4 modal-backdrop">
   <div class="w-full max-w-sm rounded-2xl bg-wine-panel border border-gold/25 p-6 shadow-2xl text-center">
@@ -865,6 +876,31 @@ const validIdentity=value=>{const d=String(value||'');if(/^\d{7,8}$/.test(d))ret
     const clean={};for(const key of ['nombre','apellido','dni','telefono','direccion','localidad','nacimiento','fotoUrl'])if(payload[key]!==undefined)clean[key]=payload[key];
     try{await httpsCallableFromURL(functions,"https://club-del-anfitrion-api-8a6f1.netlify.app/.netlify/functions/cuentas?op="+'cdaSaveMemberProfile')(clean);}catch(e){throw new Error(e.code==='functions/already-exists'?'El DNI o teléfono ya está asociado a otra cuenta.':'No pudimos guardar tu perfil. Revisá tus datos e intentá nuevamente.');}
   }
+  const CODIGO_URL='https://club-del-anfitrion-api-8a6f1.netlify.app/.netlify/functions/codigo';
+  async function codigoApi(body){
+   let r;
+   try{r=await fetch(CODIGO_URL,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+await auth.currentUser.getIdToken()},body:JSON.stringify(body)});}
+   catch(_){throw {userMessage:'Revisá tu conexión y volvé a intentar.'};}
+   const data=await r.json().catch(()=>({}));
+   if(!r.ok)throw {userMessage:data.error||'El servicio de códigos no está disponible. Intentá más tarde.',retryAfterMs:data.retryAfterMs};
+   return data;
+  }
+  // Pide el código antes de cambiar nombre, apellido, DNI o teléfono.
+  async function confirmarConCodigo(){
+    const dlg=document.getElementById('code-dialog'),input=document.getElementById('code-input'),msg=document.getElementById('code-msg'),ok=document.getElementById('code-ok'),again=document.getElementById('code-resend');
+    const send=async()=>{again.disabled=true;msg.textContent='Enviando código…';try{await codigoApi({accion:'enviar',finalidad:'cambio'});msg.textContent='Código enviado.';}catch(e){msg.textContent=e.userMessage;}finally{again.disabled=false;}};
+    input.value='';ok.disabled=false;dlg.showModal();input.focus();send();
+    return new Promise(resolve=>{
+      let done=false;
+      const finish=v=>{if(done)return;done=true;if(dlg.open)dlg.close();resolve(v);};
+      const check=async()=>{if(ok.disabled)return;if(!/^\d{6}$/.test(input.value)){msg.textContent='El código tiene 6 dígitos.';return;}ok.disabled=true;msg.textContent='Comprobando…';try{await codigoApi({accion:'verificar',finalidad:'cambio',codigo:input.value});finish(true);}catch(e){msg.textContent=e.userMessage;input.value='';}finally{ok.disabled=false;}};
+      input.oninput=()=>{input.value=input.value.replace(/\D/g,'').slice(0,6);if(input.value.length===6)check();};
+      input.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();check();}};
+      ok.onclick=check;again.onclick=send;
+      document.getElementById('code-cancel').onclick=()=>finish(false);
+      dlg.onclose=()=>finish(false);
+    });
+  }
   /* Profile save */
   document.getElementById("profile-form").addEventListener("submit", async (e) => {
     e.preventDefault();
@@ -883,6 +919,10 @@ const validIdentity=value=>{const d=String(value||'');if(/^\d{7,8}$/.test(d))ret
     const submit=e.currentTarget.querySelector('[type="submit"]');if(submit.disabled)return;submit.disabled=true;
     msg.textContent = "Guardando…";
     try {
+      const nuevos={nombre,apellido,dni,telefono};
+      if(Object.keys(nuevos).some(k=>profile?.[k]&&String(profile[k]).trim()!==nuevos[k])){
+        if(!(await confirmarConCodigo())){msg.textContent="Cambio cancelado. No se guardó nada.";return;}
+      }
       let fotoUrl = profile?.fotoUrl || null;
       const fileInput = document.getElementById("pf-foto-file");
       if (fileInput && fileInput.files && fileInput.files[0]) {
