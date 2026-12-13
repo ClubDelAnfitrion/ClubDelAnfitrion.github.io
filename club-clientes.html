@@ -447,11 +447,11 @@ input:not([type=checkbox]):not([type=radio]),textarea,select{background:#fffdf9!
 <!-- Confirmación de cambios sensibles -->
 <dialog id="code-dialog" aria-labelledby="code-title" style="max-width:380px;width:calc(100% - 32px);border:1px solid #c9a24b55;border-radius:18px;padding:26px;background:#26161a;color:#efe6d8;text-align:center">
   <h3 id="code-title" class="font-display text-xl mb-2">Confirmá el cambio</h3>
-  <p class="text-stone text-sm mb-4">Ingresá el código de 6 dígitos que te enviamos al correo. Revisá también la carpeta de spam.</p>
+  <p id="code-help" class="text-stone text-sm mb-4">Para guardar los cambios necesitás un código de 6 dígitos.</p>
   <input id="code-input" inputmode="numeric" autocomplete="one-time-code" maxlength="6" aria-label="Código de 6 dígitos" placeholder="000000" style="width:100%;text-align:center;font-size:26px;letter-spacing:.4em;padding:12px;border-radius:12px;border:1px solid #c9a24b55;background:#140b0c;color:#efe6d8">
   <p id="code-msg" class="text-sm text-gold-soft mt-2 min-h-[1.25rem]" role="status"></p>
   <button type="button" id="code-ok" class="w-full rounded-full bg-gold px-5 py-3 text-wine-black text-sm mt-2">Confirmar</button>
-  <button type="button" id="code-resend" class="block mx-auto text-sm text-gold-soft underline mt-3">Reenviar código</button>
+  <button type="button" id="code-resend" class="block mx-auto text-sm text-gold-soft underline mt-3">Enviar código</button>
   <button type="button" id="code-cancel" class="block mx-auto text-sm text-stone mt-3">Cancelar</button>
 </dialog>
 
@@ -888,17 +888,48 @@ const validIdentity=value=>{const d=String(value||'');if(/^\d{7,8}$/.test(d))ret
   // Pide el código antes de cambiar nombre, apellido, DNI o teléfono.
   async function confirmarConCodigo(){
     const dlg=document.getElementById('code-dialog'),input=document.getElementById('code-input'),msg=document.getElementById('code-msg'),ok=document.getElementById('code-ok'),again=document.getElementById('code-resend');
-    const send=async()=>{again.disabled=true;msg.textContent='Enviando código…';try{await codigoApi({accion:'enviar',finalidad:'cambio'});msg.textContent='Código enviado.';}catch(e){msg.textContent=e.userMessage;}finally{again.disabled=false;}};
-    input.value='';ok.disabled=false;dlg.showModal();input.focus();send();
+    const help=document.getElementById('code-help');
+    input.value='';ok.disabled=true;dlg.showModal();
     return new Promise(resolve=>{
       let done=false;
       const finish=v=>{if(done)return;done=true;if(dlg.open)dlg.close();resolve(v);};
-      const check=async()=>{if(ok.disabled)return;if(!/^\d{6}$/.test(input.value)){msg.textContent='El código tiene 6 dígitos.';return;}ok.disabled=true;msg.textContent='Comprobando…';try{await codigoApi({accion:'verificar',finalidad:'cambio',codigo:input.value});finish(true);}catch(e){msg.textContent=e.userMessage;input.value='';}finally{ok.disabled=false;}};
+      const showCodeState=pendiente=>{
+        input.disabled=!pendiente;ok.disabled=!pendiente;
+        again.textContent=pendiente?'Reenviar código':'Enviar código';
+        help.textContent=pendiente
+          ?'Ingresá el código de 6 dígitos. Revisá también la carpeta de spam.'
+          :'Para guardar los cambios necesitás un código de 6 dígitos.';
+      };
+      const send=async()=>{
+        again.disabled=true;showCodeState(false);msg.textContent='Enviando código…';
+        try{
+          await codigoApi({accion:'enviar',finalidad:'cambio'});
+          if(done)return;
+          showCodeState(true);msg.textContent='Código enviado.';input.focus();
+        }catch(e){
+          const estado=e.retryAfterMs&&await codigoApi({accion:'estado',finalidad:'cambio'}).catch(()=>null);
+          if(done)return;
+          showCodeState(estado?.pendiente===true);msg.textContent=e.userMessage;
+        }finally{if(!done)again.disabled=false;}
+      };
+      const check=async()=>{
+        if(ok.disabled)return;
+        if(!/^\d{6}$/.test(input.value)){msg.textContent='El código tiene 6 dígitos.';return;}
+        ok.disabled=true;again.disabled=true;msg.textContent='Comprobando…';
+        try{
+          await codigoApi({accion:'verificar',finalidad:'cambio',codigo:input.value});
+          finish(true);
+        }catch(e){
+          if(done)return;
+          msg.textContent=e.userMessage;input.value='';ok.disabled=false;again.disabled=false;
+        }
+      };
       input.oninput=()=>{input.value=input.value.replace(/\D/g,'').slice(0,6);if(input.value.length===6)check();};
       input.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();check();}};
       ok.onclick=check;again.onclick=send;
       document.getElementById('code-cancel').onclick=()=>finish(false);
       dlg.onclose=()=>finish(false);
+      send();
     });
   }
   /* Profile save */
@@ -921,7 +952,9 @@ const validIdentity=value=>{const d=String(value||'');if(/^\d{7,8}$/.test(d))ret
     try {
       const nuevos={nombre,apellido,dni,telefono};
       if(Object.keys(nuevos).some(k=>profile?.[k]&&String(profile[k]).trim()!==nuevos[k])){
+        msg.textContent="Esperando el código de confirmación…";
         if(!(await confirmarConCodigo())){msg.textContent="Cambio cancelado. No se guardó nada.";return;}
+        msg.textContent="Guardando…";
       }
       let fotoUrl = profile?.fotoUrl || null;
       const fileInput = document.getElementById("pf-foto-file");
