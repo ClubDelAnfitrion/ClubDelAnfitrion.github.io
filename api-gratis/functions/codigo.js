@@ -30,7 +30,11 @@ const hash = (uid, fin, code) => crypto.createHmac('sha256', E.CODIGO_SECRET).up
 class Fallo extends Error { constructor(msg, status = 400, extra = {}) { super(msg); this.status = status; this.extra = extra; } }
 
 async function enviar(email, nombre, code, fin) {
-  const motivos = { cuenta: 'verificar tu cuenta', cambio: 'confirmar el cambio de tus datos', sesion: 'iniciar sesión' };
+  const motivos = {
+    cuenta: 'verificar tu cuenta',
+    cambio: 'confirmar el cambio de tus datos',
+    sesion: `verificar el inicio de sesión de tu cuenta (${email})`,
+  };
   const motivo = motivos[fin];
   const r = await fetch('https://api.emailjs.com/api/v1.0/email/send', {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -132,7 +136,10 @@ exports.handler = async (event) => {
           tx.update(ref, { intentos: d.intentos + 1 });
           return 'El código no es correcto. Revisá el último correo que te llegó.';
         }
-        tx.update(ref, { hash: '', vence: 0, cambioHasta: fin === 'cambio' ? now + VIGENCIA : 0 });
+        tx.update(ref, {
+          hash: '', vence: 0, cambioHasta: fin === 'cambio' ? now + VIGENCIA : 0,
+          ...(autorizaSesion && { enviadoEn: 0 }),
+        });
         return null;
       });
       if (error) throw new Fallo(error);
