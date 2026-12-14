@@ -430,9 +430,9 @@
 <!-- ============ HERO ============ -->
 <section id="inicio" class="relative min-h-screen flex items-end overflow-hidden">
   <div class="absolute inset-0">
-    <video data-cda-video="https://res.cloudinary.com/wb9mhrpv/video/upload/v1788444563/cix5wbrrsduaxtnjgxn2.mp4"
+    <video id="hero-video" src="https://res.cloudinary.com/wb9mhrpv/video/upload/v1788444563/cix5wbrrsduaxtnjgxn2.mp4"
       poster="https://res.cloudinary.com/wb9mhrpv/video/upload/so_0,w_1400,q_auto/v1788444563/cix5wbrrsduaxtnjgxn2.jpg"
-      loop muted playsinline preload="none" aria-hidden="true" class="w-full h-full object-cover pointer-events-none"></video>
+      autoplay loop muted playsinline preload="metadata" aria-hidden="true" class="w-full h-full object-cover pointer-events-none"></video>
     <div class="absolute inset-0 bg-gradient-to-t from-wine-black via-wine-black/80 to-wine-black/40"></div>
     <div class="absolute inset-0 bg-gradient-to-r from-wine-black/70 via-transparent to-wine-black/30"></div>
   </div>
@@ -450,7 +450,24 @@
       <a href="#reservas" class="btn-press inline-flex justify-center items-center rounded-full border border-cream/30 px-8 py-3.5 text-cream hover:border-gold hover:text-gold-soft">Solicitar una mesa</a>
     </div>
   </div>
+  <button id="hero-video-toggle" type="button" hidden
+    class="absolute bottom-6 right-6 rounded-full border border-cream/30 bg-wine-black/90 px-4 py-3 text-xs text-cream">Reproducir video</button>
 </section>
+<script>
+  (() => {
+    const video = document.getElementById("hero-video");
+    const button = document.getElementById("hero-video-toggle");
+    const update = () => { button.textContent = video.paused ? "Reproducir video" : "Pausar video"; };
+    video.addEventListener("play", update);
+    video.addEventListener("pause", update);
+    button.addEventListener("click", () => {
+      if (video.paused) video.play().catch(update);
+      else video.pause();
+    });
+    update();
+    button.hidden = false;
+  })();
+</script>
 
 <!-- ============ CATÁLOGO ============ -->
 <section id="productos" class="relative py-28 lg:py-36 bg-wine-dark/60 border-y border-gold/10">
