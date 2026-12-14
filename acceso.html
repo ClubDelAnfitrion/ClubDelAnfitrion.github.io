@@ -20,7 +20,6 @@
 <div class="field"><label for="email">Correo electrónico<input id="email" type="email" autocomplete="email" required maxlength="254" aria-describedby="hint-email" placeholder="tu@correo.com"></label><small id="hint-email">Tu acceso al Club. También lo usamos para verificar tu cuenta y recuperar tu contraseña.</small></div>
 <div class="field" id="password-field"><label for="password">Contraseña<span class="password-wrap"><input id="password" type="password" autocomplete="current-password" required minlength="6" aria-describedby="password-help" placeholder="Tu contraseña"><button id="toggle-password" class="password-toggle" type="button" aria-label="Mostrar contraseña" aria-pressed="false">Ver</button></span></label><small id="password-help">La contraseña de tu cuenta. Nunca te la pediremos por correo.</small></div>
 <div class="actions"><button class="pill" id="submit" type="submit">Iniciar sesión</button><button id="reset" class="text-button" type="button">Olvidé mi contraseña</button></div></form>
-<div id="google-area" hidden><div class="or" aria-hidden="true">O</div><button class="pill google" id="google" type="button"><svg class="google-logo" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>Continuar con Google</button></div>
 <section class="account-message" id="verification" hidden>
   <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="5" y="10" width="38" height="28" rx="5"/><path d="m6 13 18 14 18-14"/></svg>
   <p id="verification-help"></p>
@@ -54,7 +53,7 @@ const logo=document.getElementById('site-logo');logo.addEventListener('error',()
 if(new URLSearchParams(location.search).has('modo')||new URLSearchParams(location.search).has('mode')){document.getElementById('welcome').hidden=true;document.getElementById('boot').hidden=false;}
 window.addEventListener('error',event=>{if(event.target?.tagName==='SCRIPT'){document.getElementById('boot').hidden=true;document.getElementById('message').textContent='No se pudo cargar el acceso. Revisá tu conexión y recargá esta página.';}},true);
 </script><script type="module">import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js';
-import {getAuth,createUserWithEmailAndPassword,signInWithEmailAndPassword,signInWithCustomToken,GoogleAuthProvider,signInWithPopup,updateProfile,signOut,reload,checkActionCode,applyActionCode,sendPasswordResetEmail,onAuthStateChanged} from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js';
+import {getAuth,createUserWithEmailAndPassword,signInWithEmailAndPassword,signInWithCustomToken,updateProfile,signOut,reload,checkActionCode,applyActionCode,sendPasswordResetEmail,onAuthStateChanged} from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js';
 import {hasVerifiedSession} from './firebase-session.js';
 import {getFirestore,doc,getDoc} from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js';
 import {getFunctions,httpsCallableFromURL} from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-functions.js';
@@ -74,11 +73,11 @@ async function initSession(auth) {
 }
 
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app),functions=getFunctions(app,'us-central1');
-const $=id=>document.getElementById(id),call=(name,data)=>httpsCallableFromURL(functions,"https://club-del-anfitrion-api-8a6f1.netlify.app/.netlify/functions/cuentas?op="+name)(data),provider=new GoogleAuthProvider();
-provider.setCustomParameters({prompt:'select_account'});
+const $=id=>document.getElementById(id),call=(name,data)=>httpsCallableFromURL(functions,"https://club-del-anfitrion-api-8a6f1.netlify.app/.netlify/functions/cuentas?op="+name)(data);
 const params=new URLSearchParams(location.search);
 const source=['club','catalogo','admin'].includes(params.get('origen'))?params.get('origen'):'';
-const destination=source==='catalogo'?'index.html':source==='admin'?'admin.html':'club-clientes.html';
+const ordersTab=source==='club'&&params.get('tab')==='compras';
+const destination=source==='catalogo'?'index.html':source==='admin'?'admin.html':'club-clientes.html'+(ordersTab?'?tab=compras':'');
 const CODIGO_URL='https://club-del-anfitrion-api-8a6f1.netlify.app/.netlify/functions/codigo';
 async function codigoApi(body){
  let r;
@@ -95,6 +94,7 @@ const welcomeIntro='Iniciá sesión o registrate en Club del Anfitrión. Usá la
 const accessURL=(view='login')=>{
  const next=new URLSearchParams({modo:view});
  if(source)next.set('origen',source);
+ if(ordersTab)next.set('tab','compras');
  return 'acceso.html?'+next;
 };
 const verificationLink=params.get('mode')==='verifyEmail';
@@ -154,7 +154,7 @@ async function showVerification(){codeSent=false;cooldownUntil=0;$('code').value
 setInterval(updateVerificationButton,1000);
 
 function show(view){
- for(const id of ['welcome','account-form','google-area','verification','verification-result','session','deletion'])$(id).hidden=true;
+ for(const id of ['welcome','account-form','verification','verification-result','session','deletion'])$(id).hidden=true;
  $('shell').dataset.view=view;$('boot').hidden=true;$('modes').hidden=!!auth.currentUser||view==='welcome'||source==='admin';$('logout').hidden=!auth.currentUser;
  $('intro').hidden=false;
  if(view==='welcome'){$('title').textContent='Bienvenido al Club';$('intro').textContent=[context,welcomeIntro].filter(Boolean).join(' ');$('welcome').hidden=false;return;}
@@ -180,7 +180,7 @@ function show(view){
  $('password-field').hidden=!!auth.currentUser;$('password').required=!auth.currentUser;$('password').autocomplete=register?'new-password':'current-password';
  $('password-help').textContent=register?'Elegí al menos 6 caracteres. Usá una contraseña que no compartas con nadie.':'La contraseña de tu cuenta. Nunca te la pediremos por correo.';
  $('submit').textContent=view==='completar'?'Guardar y continuar':register?'Continuar':'Iniciar sesión';
- $('reset').hidden=register||!!auth.currentUser;$('google-area').hidden=!!auth.currentUser;
+ $('reset').hidden=register||!!auth.currentUser;
  document.querySelectorAll('#modes a').forEach(a=>{if(a.search.includes(register?'registro':'login'))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
  $('account-form').classList.remove('view-enter');void $('account-form').offsetWidth;$('account-form').classList.add('view-enter');
 }
@@ -234,7 +234,6 @@ $('account-form').addEventListener('submit',e=>{e.preventDefault();if(!e.current
   else{status('Datos guardados.');show('session');}
  }else{status('Iniciando sesión…',30);await signInWithEmailAndPassword(auth,$('email').value.trim(),$('password').value);$('password').value='';await route(true);if(!$('session').hidden)location.assign(destination);}
 });});
-$('google').onclick=()=>run(async()=>{status('Conectando con Google…',25);await signInWithPopup(auth,provider);await route();if(!$('session').hidden)location.assign(destination);else status('Continuá con el siguiente paso.');});
 $('verification-accept').onclick=()=>run(async()=>{
  if(auth.currentUser)await signOut(auth);
  location.replace(accessURL());

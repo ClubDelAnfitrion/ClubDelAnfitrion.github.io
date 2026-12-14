@@ -194,6 +194,26 @@ const transitions = {
   pagar: { from:active.slice(1) },
 };
 
+async function cancellationChanges(tx, order, motivo) {
+  const restore = order.cdaPedidoVersion === 1 && order.stockReservado;
+  const snapshots = restore ? await tx.getAll(...order.items.map(i => db.collection('productos').doc(i.id))) : [];
+  const coupon = order.cuponReservado ? await tx.get(db.collection('cupones').doc(order.cuponCodigo)) : null;
+  for (const snap of snapshots) {
+    if (snap.exists && Number.isFinite(stock(snap.data()))) {
+      const item = order.items.find(i=>i.id === snap.id);
+      tx.update(snap.ref,{stock:FieldValue.increment(item.qty)});
+    }
+  }
+  if (coupon?.exists && Number(coupon.get('usos')) > 0) tx.update(coupon.ref,{usos:FieldValue.increment(-1)});
+  return {motivoCancelacion:text(motivo),cancelacionSolicitada:false,stockReservado:false,cuponReservado:false};
+}
+
+function updatePublicStatus(tx, order, estado) {
+  if (estado && order.codigoRetiro) {
+    tx.set(db.collection('seguimiento').doc(order.codigoRetiro),{estado,actualizadoEn:time()},{merge:true});
+  }
+}
+
 async function manage(request) {
   const operator = session(request, true);
   const { id, action, metodoPago, motivo } = request.data || {};
@@ -226,22 +246,10 @@ async function manage(request) {
       Object.assign(changes,{pagoEstado:'pagado',metodoPago,pagoConfirmadoEn:time(),pagoConfirmadoPor:operator,puntosAcreditados:points});
     }
     if (action === 'cancelar') {
-      const restore = order.cdaPedidoVersion === 1 && order.stockReservado;
-      const snapshots = restore ? await tx.getAll(...order.items.map(i => db.collection('productos').doc(i.id))) : [];
-      const coupon = order.cuponReservado ? await tx.get(db.collection('cupones').doc(order.cuponCodigo)) : null;
-      for (const snap of snapshots) {
-        if (snap.exists && Number.isFinite(stock(snap.data()))) {
-          const item = order.items.find(i=>i.id === snap.id);
-          tx.update(snap.ref,{stock:FieldValue.increment(item.qty)});
-        }
-      }
-      if (coupon?.exists && Number(coupon.get('usos')) > 0) tx.update(coupon.ref,{usos:FieldValue.increment(-1)});
-      Object.assign(changes,{motivoCancelacion:text(motivo),cancelacionSolicitada:false,stockReservado:false,cuponReservado:false});
+      Object.assign(changes,await cancellationChanges(tx, order, motivo));
     }
     tx.update(ref,changes);
-    if (changes.estado && order.codigoRetiro) {
-      tx.set(db.collection('seguimiento').doc(order.codigoRetiro),{estado:changes.estado,actualizadoEn:time()},{merge:true});
-    }
+    updatePublicStatus(tx, order, changes.estado);
     tx.set(db.collection('auditoria_admin').doc(),{pedidoId:id,operador:operator,accion:action,creadoEn:time()});
     return {ok:true};
   });
@@ -286,12 +294,20 @@ async function cancelRequest(request) {
   return db.runTransaction(async tx => {
     const order = (await tx.get(ref)).data();
     if (!order || order.uid !== uid) throw new HttpsError('not-found', 'Pedido no encontrado.');
-    if (order.cancelacionSolicitada) return {ok:true};
-    if (!['pendiente_confirmacion','confirmado','pendiente_pago','esperando_transferencia','pago_confirmado'].includes(order.estado)) {
+    if (order.estado === 'cancelado') return {ok:true,cancelado:true};
+    if (!['pendiente_confirmacion','confirmado','preparando','pendiente_pago','esperando_transferencia','pago_confirmado'].includes(order.estado)) {
       throw new HttpsError('failed-precondition', 'Este pedido ya no se puede cancelar desde el Club.');
     }
+    if (order.backendVersion === 'pickup-v1' && order.canal === 'web' && order.pagoEstado === 'pendiente') {
+      const changes = await cancellationChanges(tx, order, reason);
+      tx.update(ref,{...changes,estado:'cancelado',canceladoEn:time(),actualizadoEn:time()});
+      updatePublicStatus(tx, order, 'cancelado');
+      tx.set(db.collection('auditoria_admin').doc(),{pedidoId:ref.id,operador:uid,accion:'cancelar_cliente',creadoEn:time()});
+      return {ok:true,cancelado:true};
+    }
+    if (order.cancelacionSolicitada) return {ok:true,cancelado:false};
     tx.update(ref,{cancelacionSolicitada:true,motivoCancelacion:reason,revisionCancelacion:'pendiente',actualizadoEn:time()});
-    return {ok:true};
+    return {ok:true,cancelado:false};
   });
 }
 

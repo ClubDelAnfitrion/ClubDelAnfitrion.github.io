@@ -10,7 +10,11 @@
 <title>Club de Clientes | Club del Anfitrión</title>
 <meta name="description" content="Tu cuenta en Club del Anfitrión: puntos, canjes, compras y datos personales.">
 <meta name="theme-color" content="#140b0c">
-<meta name="robots" content="noindex, follow">
+<meta name="robots" content="index, follow">
+<meta property="og:title" content="Club de Clientes | Club del Anfitrión">
+<meta property="og:description" content="Sumá puntos con tus compras, descubrí recompensas y consultá tus pedidos en el Club de Clientes de Bell Ville.">
+<meta property="og:image" content="https://clubdelanfitrion.com.ar/logo-club-clientes.webp">
+<meta property="og:url" content="https://clubdelanfitrion.com.ar/club-clientes.html">
 <link rel="canonical" href="https://clubdelanfitrion.com.ar/club-clientes.html">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -137,7 +141,6 @@
   }
 </style>
 
-<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
 <style>
 #member-view{max-width:1180px;margin:auto}.reward-journey{padding:28px;border-radius:24px;border:1px solid #c9a24b44;background:linear-gradient(125deg,#32151e,#1e1114)}.reward-journey progress{display:block;width:100%;height:12px;margin:22px 0;accent-color:#c9a24b;border-radius:9px;overflow:hidden}.reward-filter{display:flex;gap:10px;align-items:center;padding:15px 0 24px}.card{border-radius:22px;box-shadow:0 8px 30px #0002;transition:transform .2s,border-color .2s}#canjes-grid .card:hover{transform:translateY(-4px);border-color:#c9a24b80}[role=tablist]{position:sticky;top:0;z-index:20;padding:14px 0;background:#140b0cf5;backdrop-filter:blur(12px)}[id^=tab-]:not(.hidden){animation:club-enter .25s ease-out}#tab-perfil>.card{max-width:800px}input:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid #c9a24b;outline-offset:3px}@keyframes club-enter{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style><style>/* Club de Clientes — edición editorial */
@@ -170,7 +173,15 @@ input:not([type=checkbox]):not([type=radio]),textarea,select{background:#fffdf9!
 @media(max-width:1050px){main{padding:24px!important}.club-dashboard{grid-template-columns:250px minmax(0,1fr);gap:24px}#tab-resumen{grid-template-columns:1fr}#tab-resumen>.reward-journey{grid-column:auto}.club-workspace>.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:720px){main{padding:20px 16px!important}.club-welcome{align-items:flex-start;padding:15px 0 25px}.club-welcome h1{font-size:38px}.club-shop{font-size:0;padding:12px}.club-shop:after{content:'Tienda ↗';font-size:12px}.club-dashboard{display:block}.new-credential{max-width:none}.credential-top{font-size:10px}.credential-label{margin-top:18px}.credential-stats{margin-top:18px}.credential-progress{margin-top:18px}.club-rail [role=tablist]{flex-direction:row;overflow-x:auto;flex-wrap:nowrap;gap:4px;padding:20px 0;scrollbar-width:thin}.club-rail .tab-btn{white-space:nowrap;padding:12px;font-size:12px}.club-help{display:none}.club-workspace>.grid{margin-bottom:22px}.club-workspace>.grid>.card{padding:12px}.reward-journey{padding:24px}.reward-journey h2{font-size:26px}#guest-view{display:block}.club-intro{min-height:0;padding:32px}.club-intro h2{font-size:44px}.club-seal{display:none}.club-access{padding:28px}.intro-steps{margin:20px 0}.club-intro>a{margin-top:12px}.trk{overflow-x:auto}}
 </style><link rel="stylesheet" href="pedido-detalle.css">
-<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="icon" type="image/png" href="/icono-club-clientes.png">
+<link rel="stylesheet" href="clubcito.css">
+<style>
+  #guest-view.hidden { display: none; }
+  .club-brand { width: min(110px, 35%); height: auto; border-radius: 16px; margin: 0 auto 18px; }
+  #clubcito-root[data-section="club"] { bottom: max(16px, env(safe-area-inset-bottom)); }
+  #cancel-title { color: #35222a; }
+  #orders-list .order-cancel { color: #8b2638; min-height: 40px; }
+</style>
 </head>
 <body class="font-sans text-cream antialiased min-h-screen">
 
@@ -179,7 +190,7 @@ input:not([type=checkbox]):not([type=radio]),textarea,select{background:#fffdf9!
 <header class="sticky top-0 z-40 border-b border-gold/10 bg-wine-black/90 backdrop-blur">
   <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 sm:h-18 flex items-center justify-between gap-3">
     <a href="index.html" class="flex items-center gap-3 min-w-0">
-      <img id="site-logo" src="https://i.postimg.cc/8zY0R1pd/images.jpg" alt="Club del Anfitrión"
+      <img id="site-logo" src="logo-club-clientes.webp" alt="Club de Clientes" width="48" height="48"
            class="h-11 w-11 sm:h-12 sm:w-12 rounded-full object-cover border-2 border-gold/40">
       <div class="min-w-0 hidden sm:block">
         <p class="font-display text-lg leading-tight">Club <span class="italic text-gold-soft">del Anfitrión</span></p>
@@ -202,87 +213,17 @@ input:not([type=checkbox]):not([type=radio]),textarea,select{background:#fffdf9!
   <section id="guest-view" class="max-w-lg mx-auto">
     <div class="club-intro"><span class="eyebrow">BUENOS MOMENTOS, MÁS BENEFICIOS</span><h2>El placer de<br>ser parte.</h2><p>Tu próxima copa, un encuentro especial, un regalo. Cada visita puede acercarte a algo más.</p><div class="intro-steps"><span><b>01</b> Sumá con tus compras</span><span><b>02</b> Elegí tu recompensa</span><span><b>03</b> Disfrutala en el local</span></div><a href="index.html#productos">Descubrí nuestra selección ↗</a><div class="club-seal" aria-hidden="true">C<span>Club del Anfitrión<br>Bell Ville · Córdoba</span></div></div><div class="club-access">
     <p class="eyebrow text-center">TU ESPACIO PERSONAL</p>
-    <h1 class="font-display text-4xl sm:text-5xl text-center mb-4 text-balance">Bienvenido al Club</h1>
+    <img class="club-brand" src="logo-club-clientes.webp" width="110" height="110" alt="">
+    <h1 class="font-display text-4xl sm:text-5xl text-center mb-4 text-balance">Club de Clientes</h1>
     <p class="text-stone text-center leading-relaxed mb-8">
       Iniciá sesión con la misma cuenta de la tienda para ver tus puntos, canjes y compras registradas.
     </p>
 
     <div class="card p-6 space-y-3">
-      <a href="acceso.html?modo=registro&amp;origen=club" class="btn-press block text-center rounded-full bg-gold px-5 py-3 text-wine-black">Registrarse</a>
-      <a href="acceso.html?modo=login&amp;origen=club" class="btn-press block text-center rounded-full border border-gold/40 px-5 py-3">Ya tengo cuenta</a>
-    </div><div hidden inert>
-    <div class="card p-6 sm:p-8 space-y-5">
-      <button type="button" id="google-btn"
-              class="w-full inline-flex items-center justify-center gap-3 rounded-full bg-white border border-gray-300 px-5 py-3.5 text-[15px] font-medium text-gray-800 shadow-sm hover:bg-gray-100">
-        <svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
-        Continuar con Google
-      </button>
-
-      <div class="flex items-center gap-3 text-xs text-stone">
-        <span class="hairline flex-1"></span>
-        <span>o con tu correo</span>
-        <span class="hairline flex-1"></span>
-      </div>
-
-      <form id="login-form" class="space-y-3" novalidate>
-        <div>
-          <label for="login-email" class="block text-sm text-stone mb-1">Correo</label>
-          <input id="login-email" type="email" autocomplete="email" required
-                 class="w-full rounded-xl bg-wine-black/60 border border-gold/20 px-4 py-3 text-cream text-sm focus:border-gold" placeholder="tu@correo.com">
-        </div>
-        <div>
-          <label for="login-pass" class="block text-sm text-stone mb-1">Contraseña</label>
-          <input id="login-pass" type="password" autocomplete="current-password" required
-                 class="w-full rounded-xl bg-wine-black/60 border border-gold/20 px-4 py-3 text-cream text-sm focus:border-gold">
-        </div>
-        <button type="submit" class="btn-press w-full rounded-full bg-gold px-5 py-3 text-wine-black font-medium">Iniciar sesión</button>
-      </form>
-
-      <p class="text-center text-xs text-stone">
-        ¿No tenés cuenta?
-        <button type="button" id="show-register" class="text-gold-soft underline">Crear mi cuenta</button>
-        ·
-        <button type="button" id="reset-pass" class="text-stone underline hover:text-gold-soft">Olvidé mi contraseña</button>
-      </p>
-      <p id="auth-msg" class="text-sm text-center text-gold-soft min-h-[1.25rem]" role="status"></p>
+      <a data-club-access="registro" href="acceso.html?modo=registro&amp;origen=club" class="btn-press block text-center rounded-full bg-gold px-5 py-3 text-wine-black">Registrarse</a>
+      <a data-club-access="login" href="acceso.html?modo=login&amp;origen=club" class="btn-press block text-center rounded-full border border-gold/40 px-5 py-3">Ya tengo cuenta</a>
     </div>
-
-    <!-- Register panel -->
-    <div id="register-panel" class="hidden card p-6 sm:p-8 mt-4 space-y-4">
-      <h2 class="font-display text-2xl">Crear cuenta</h2>
-      <form id="register-form" class="space-y-3" novalidate>
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label for="reg-nombre" class="block text-sm text-stone mb-1">Nombre</label>
-            <input id="reg-nombre" required autocomplete="given-name" class="w-full rounded-xl bg-wine-black/60 border border-gold/20 px-4 py-2.5 text-sm">
-          </div>
-          <div>
-            <label for="reg-apellido" class="block text-sm text-stone mb-1">Apellido</label>
-            <input id="reg-apellido" required autocomplete="family-name" class="w-full rounded-xl bg-wine-black/60 border border-gold/20 px-4 py-2.5 text-sm">
-          </div>
-        </div>
-        <div>
-          <label for="reg-dni" class="block text-sm text-stone mb-1">DNI / CUIT (obligatorio)</label>
-          <input id="reg-dni" inputmode="numeric" required pattern="([0-9]{7,8}|[0-9]{11})" maxlength="11"
-                 class="w-full rounded-xl bg-wine-black/60 border border-gold/20 px-4 py-2.5 text-sm" placeholder="DNI: 7 u 8 dígitos · CUIT: 11">
-        </div>
-        <div>
-          <label for="reg-tel" class="block text-sm text-stone mb-1">Teléfono</label>
-          <input id="reg-tel" type="tel" inputmode="tel" autocomplete="tel" required class="w-full rounded-xl bg-wine-black/60 border border-gold/20 px-4 py-2.5 text-sm" placeholder="Ej: 3537 51-3148">
-        </div>
-        <div>
-          <label for="reg-email" class="block text-sm text-stone mb-1">Correo electrónico</label>
-          <input id="reg-email" type="email" required autocomplete="email" class="w-full rounded-xl bg-wine-black/60 border border-gold/20 px-4 py-2.5 text-sm">
-        </div>
-        <div>
-          <label for="reg-pass" class="block text-sm text-stone mb-1">Contraseña (mín. 6 caracteres)</label>
-          <input id="reg-pass" type="password" required minlength="6" autocomplete="new-password" class="w-full rounded-xl bg-wine-black/60 border border-gold/20 px-4 py-2.5 text-sm">
-        </div>
-        <button type="submit" class="btn-press w-full rounded-full bg-gold px-5 py-3 text-wine-black font-medium">Crear cuenta</button>
-      </form>
-      <button type="button" id="show-login" class="w-full text-sm text-stone hover:text-gold-soft">Ya tengo cuenta</button>
-    </div>
-  </div></div></section>
+  </div></section>
 
   <!-- MEMBER -->
 <section id="member-view" class="hidden">
@@ -291,7 +232,7 @@ input:not([type=checkbox]):not([type=radio]),textarea,select{background:#fffdf9!
 <div class="club-dashboard"><aside class="club-rail"><div class="cred-card new-credential"><div class="credential-top"><span>CLUB DEL<br>ANFITRIÓN</span><span class="credential-symbol" aria-hidden="true">✧</span></div><p class="credential-label">TU MEMBRESÍA DIGITAL</p><h2 id="cred-nombre">—</h2><p class="credential-dni">DNI <span id="cred-dni">—</span></p><img id="cred-foto" src="" alt="Tu foto de perfil" class="hidden"><div class="credential-stats"><div><small>Puntos disponibles</small><strong id="cred-puntos">0</strong></div><div><small>Nivel actual</small><strong id="cred-nivel">Bronce</strong></div></div><p id="level-note"></p><div class="credential-progress"><span id="cred-nivel-label">Bronce</span><span id="cred-next-label">Próximo nivel</span></div><div class="progress-bar"><div id="cred-progress" class="progress-fill" style="width:0%"></div></div></div>    <!-- Tabs -->
     <div class="flex flex-wrap gap-2 mb-6" role="tablist">
       <button type="button" data-tab="resumen" class="tab-btn active rounded-full border border-gold/25 px-4 py-2 text-sm text-stone">Resumen</button>
-      <button type="button" data-tab="compras" class="tab-btn rounded-full border border-gold/25 px-4 py-2 text-sm text-stone">Mis compras</button>
+      <button type="button" data-tab="compras" class="tab-btn rounded-full border border-gold/25 px-4 py-2 text-sm text-stone">Mis pedidos</button>
       <button type="button" data-tab="canjes" class="tab-btn rounded-full border border-gold/25 px-4 py-2 text-sm text-stone">Canjes</button>
       <button type="button" data-tab="actividad" class="tab-btn rounded-full border border-gold/25 px-4 py-2 text-sm text-stone">Tu actividad</button>
       <button type="button" data-tab="perfil" class="tab-btn rounded-full border border-gold/25 px-4 py-2 text-sm text-stone">Mis datos</button>
@@ -338,8 +279,8 @@ input:not([type=checkbox]):not([type=radio]),textarea,select{background:#fffdf9!
     </div>
 
     <!-- Tab: Compras -->
-    <div id="tab-compras" class="hidden space-y-3"><div class="section-heading"><div><span class="eyebrow">CADA ENCUENTRO CUENTA</span><h2>Mis compras</h2></div></div><label class="order-search">Buscar pedido<input id="club-order-search" type="search" placeholder="Código o producto…"></label>
-      <p class="text-stone text-sm mb-2">Pedidos asociados a tu cuenta, cargados de a 50. Podés solicitar la cancelación antes de la preparación. Te confirmaremos la resolución.</p>
+    <div id="tab-compras" class="hidden space-y-3" style="scroll-margin-top: 96px"><div class="section-heading"><div><span class="eyebrow">CADA ENCUENTRO CUENTA</span><h2>Mis pedidos</h2></div></div><label class="order-search">Buscar pedido<input id="club-order-search" type="search" placeholder="Código o producto…"></label>
+      <p class="text-stone text-sm mb-2">Pedidos asociados a tu cuenta, cargados de a 50. Podés cancelar desde acá hasta que el pedido esté listo. Si ya pagaste, el local tiene que revisar tu solicitud.</p>
       <div id="orders-list" class="space-y-3"></div>
     </div>
 
@@ -423,18 +364,18 @@ input:not([type=checkbox]):not([type=radio]),textarea,select{background:#fffdf9!
 <!-- Modal cancelar pedido (cliente) -->
 <div id="cancel-modal" class="hidden fixed inset-0 z-[100] flex items-center justify-center p-4 modal-backdrop">
   <div class="w-full max-w-md rounded-2xl bg-wine-panel border border-gold/25 p-6 shadow-2xl">
-    <h3 class="font-display text-xl text-cream mb-2">Solicitar cancelación</h3>
+    <h3 id="cancel-title" class="font-display text-xl mb-2">Cancelar pedido</h3>
     <p class="text-stone text-sm mb-4">Escribí el motivo de la cancelación (obligatorio).</p>
     <textarea id="cancel-motivo" rows="3" class="w-full rounded-xl bg-wine-black/60 border border-gold/20 px-4 py-3 text-sm text-cream mb-4" placeholder="Ej: Me equivoqué de producto, cambié de dirección…"></textarea>
     <input type="hidden" id="cancel-order-id">
     <div class="flex gap-3 justify-end">
       <button type="button" id="cancel-close" class="rounded-full border border-gold/30 px-5 py-2 text-sm text-stone">Volver</button>
-      <button type="button" id="cancel-confirm" disabled class="rounded-full bg-garnet px-5 py-2 text-sm text-cream font-medium disabled:opacity-40">Enviar solicitud</button>
+      <button type="button" id="cancel-confirm" disabled class="rounded-full bg-garnet px-5 py-2 text-sm text-cream font-medium disabled:opacity-40">Confirmar</button>
     </div>
   </div>
 </div>
 
-<!-- Modal DNI obligatorio (Google primer ingreso) -->
+<!-- Modal DNI obligatorio -->
 <div id="dni-modal" class="hidden fixed inset-0 z-[100] flex items-center justify-center p-4 modal-backdrop">
   <div class="w-full max-w-md rounded-2xl bg-wine-panel border border-gold/25 p-6 shadow-2xl">
     <h3 class="font-display text-xl text-cream mb-2">Completá tu DNI</h3>
@@ -473,9 +414,7 @@ input:not([type=checkbox]):not([type=radio]),textarea,select{background:#fffdf9!
   import {showOrderDetail} from "./pedido-detalle.js";
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
   import {
-    getAuth, GoogleAuthProvider, signInWithPopup, signInWithEmailAndPassword,
-    createUserWithEmailAndPassword, sendPasswordResetEmail, updateProfile,
-    signOut, onAuthStateChanged, getAdditionalUserInfo
+    getAuth, signOut, onAuthStateChanged
   } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
   import {
     getFirestore, collection, doc, getDoc, getDocs, setDoc, updateDoc, runTransaction,
@@ -493,19 +432,9 @@ const validIdentity=value=>{const d=String(value||'');if(/^\d{7,8}$/.test(d))ret
   const db = getFirestore(app);
   const functions = getFunctions(app, "us-central1");
   const redeemRewardFn = httpsCallable(functions, "cdaRedeemReward");
-  const googleProvider = new GoogleAuthProvider();
-  googleProvider.setCustomParameters({ prompt: "select_account" });
-
-  const EMAILJS_PUBLIC_KEY = "MgfqJouhVvsy4VAab";
-  const EMAILJS_SERVICE_ID = "service_9erujyh";
-  const EMAILJS_WELCOME_TEMPLATE_ID = "template_0aqkp4k";
   const CLOUDINARY_CLOUD_NAME = "wb9mhrpv";
   const CLOUDINARY_UPLOAD_PRESET = "ClubDelAnfitrion";
   const CLOUDINARY_IMAGE_URL = `https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/image/upload`;
-
-  if (window.emailjs) {
-    try { window.emailjs.init({ publicKey: EMAILJS_PUBLIC_KEY }); } catch (e) { console.warn("[emailjs]", e); }
-  }
 
   async function uploadProfileImage(file) {
     if (!file || !file.type.startsWith("image/")) throw new Error("Archivo de imagen inválido");
@@ -520,24 +449,52 @@ const validIdentity=value=>{const d=String(value||'');if(/^\d{7,8}$/.test(d))ret
     return d.secure_url;
   }
 
-  async function sendWelcomeEmail({ email, nombre }) {
-    if (!window.emailjs || !email) return false;
-    try {
-      await window.emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_WELCOME_TEMPLATE_ID, {
-        to_email: email,
-        user_email: email,
-        to_name: nombre || email.split("@")[0],
-        email_titulo: "Bienvenido a Club del Anfitrión",
-        email_mensaje: "Tu cuenta ya está registrada. Cuando realices una compra en nuestro establecimiento, indicá tu número de DNI al personal para sumar puntos a tu cuenta. Podrás consultar tus puntos y acceder a beneficios y recompensas exclusivas."
-      });
-      return true;
-    } catch (e) {
-      console.warn("[welcome email]", e);
-      return false;
-    }
+  let chatCatalog;
+  function catalogForChat() {
+    chatCatalog ??= getDocs(collection(db, "productos")).then(result => result.docs.map(row => {
+      const p = row.data();
+      const price = [p.precioTransferencia, p.precio].map(Number).find(value => value > 0 && Number.isFinite(value));
+      const stock = p.stock == null || p.stock === "" ? null : Number(p.stock);
+      const disponible = p.disponible !== false && p.disponible !== "false" && !(stock !== null && stock <= 0);
+      return {id:row.id,titulo:p.titulo,precio:price ?? null,stock,disponible,categoria:p.categoria,bodega:p.bodega,
+        varietal:p.varietal,descripcion:p.descripcion,imagen:(Array.isArray(p.imagenes) ? p.imagenes.find(image => typeof image === "string" && image.trim()) : "") || p.imagenUrl};
+    }).filter(p => typeof p.titulo === "string" && p.titulo.trim())).catch(error => {
+      chatCatalog = null;
+      throw error;
+    });
+    return chatCatalog;
   }
+  document.addEventListener("clubcito:catalog", ({detail}) => { detail.products = catalogForChat(); });
+  document.addEventListener("clubcito:product", event => {
+    if (!event.detail.id) return;
+    event.preventDefault();
+    location.assign("index.html?producto=" + encodeURIComponent(event.detail.id));
+  });
+  document.addEventListener("clubcito:add", ({detail}) => {
+    detail.pending = catalogForChat().then(products => {
+      const product = products.find(p => p.id === detail.id);
+      if (!product?.disponible) return false;
+      const stored = JSON.parse(localStorage.getItem("clubCart") || "[]");
+      const items = Array.isArray(stored) ? stored.filter(i => typeof i?.id === "string" && Number.isSafeInteger(i.qty) && i.qty > 0) : [];
+      const quantity = items.filter(item => item.id === product.id).reduce((total, item) => total + item.qty, 0);
+      const max = Number.isFinite(product.stock) ? Math.min(99, Math.floor(product.stock)) : 99;
+      if (quantity >= max) return false;
+      const updated = items.filter(i => i.id !== product.id);
+      updated.push({id:product.id,qty:quantity+1});
+      localStorage.setItem("clubCart", JSON.stringify(updated));
+      return true;
+    });
+  });
+  const openCartFromClub = () => location.assign("index.html#mi-carrito");
+  document.addEventListener("clubcito:checkout", openCartFromClub);
+  document.addEventListener("clubcito:cart", openCartFromClub);
+  document.addEventListener("clubcito:local", ({detail}) => {
+    if (/\b(?:ver|abrir|revisar|finalizar) (?:mi|el) carrito\b/i.test(detail.message)) {
+      detail.result = {reply:"Podés revisar los productos y confirmar el pedido desde el carrito.",checkout:true};
+    }
+  });
 
-  let profileDirty=false, registrationBusy=false, redeemBusy=false, loginBusy=false;
+  let profileDirty=false, redeemBusy=false;
   const loaded={profile:false,orders:false,mov:false,vouchers:false};const pageLimits={orders:50,mov:50,vouchers:50};
   const failed={};
   function setLoadError(key){failed[key]=true;document.getElementById('account-notice').textContent='No pudimos cargar parte de tu cuenta. Revisá tu conexión y usá Reintentar.';document.getElementById('account-retry').hidden=false;}
@@ -562,12 +519,6 @@ const validIdentity=value=>{const d=String(value||'');if(/^\d{7,8}$/.test(d))ret
   }
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;" }[c]));
   const money = (n) => (n == null || isNaN(Number(n))) ? "—" : new Intl.NumberFormat("es-AR", { style: "currency", currency: "ARS", maximumFractionDigits: 2 }).format(Number(n));
-
-  function setAuthMsg(t, isErr) {
-    const el = document.getElementById("auth-msg");
-    el.textContent = t || "";
-    el.className = `text-sm text-center min-h-[1.25rem] ${isErr ? "text-red-300" : "text-gold-soft"}`;
-  }
 
   function showGuest() {
     document.getElementById("guest-view").classList.remove("hidden");
@@ -606,10 +557,11 @@ const validIdentity=value=>{const d=String(value||'');if(/^\d{7,8}$/.test(d))ret
     document.getElementById("guest-view").classList.add("hidden");
     document.getElementById("member-view").classList.remove("hidden");
     const name = profile?.nombre || (user.displayName || "").split(" ")[0] || "Anfitrión";
+    window.clubcitoName = name === "Anfitrión" ? "" : name.trim().split(/\s+/)[0];
     document.getElementById("welcome-name").textContent = name;
     document.getElementById("welcome-email").textContent = user.email || "";
     document.getElementById("header-auth-btn").textContent = "Mi cuenta";
-    if(!profileDirty && !registrationBusy)fillProfileForm(user);
+    if(!profileDirty)fillProfileForm(user);
     updateCredencial();
     renderSummary();
     renderOrders();
@@ -686,7 +638,11 @@ const validIdentity=value=>{const d=String(value||'');if(/^\d{7,8}$/.test(d))ret
 
   function canCancelOrder(o) {
     const st = o.estado || "";
-    return !o.cancelacionSolicitada && ["pendiente_confirmacion", "confirmado", "pendiente_pago", "esperando_transferencia", "pago_confirmado"].includes(st);
+    return !o.cancelacionSolicitada && ["pendiente_confirmacion", "confirmado", "preparando", "pendiente_pago", "esperando_transferencia", "pago_confirmado"].includes(st);
+  }
+
+  function immediateCancellation(o) {
+    return o.backendVersion === "pickup-v1" && o.canal === "web" && o.pagoEstado === "pendiente";
   }
 
   function renderOrders() {
@@ -717,7 +673,8 @@ const validIdentity=value=>{const d=String(value||'');if(/^\d{7,8}$/.test(d))ret
           <button type="button" data-copy="${esc(o.codigoSeguimiento)}" class="ml-2 underline text-stone hover:text-gold-soft">Copiar</button></p>` : ""}
         <ul class="text-sm text-stone space-y-0.5 list-disc pl-4 mt-2">${items || "<li>Sin detalle</li>"}</ul>
         <button type="button" data-detalle-pedido="${esc(o.id)}" class="mt-3 rounded-full border border-gold/40 px-4 py-1.5 text-xs text-gold-soft">Ver detalle de la compra</button>
-        ${canCancelOrder(o) ? `<button type="button" data-cancel-order="${esc(o.id)}" class="mt-3 rounded-full border border-garnet-light/50 px-4 py-1.5 text-xs text-red-300 hover:bg-garnet/20">Solicitar cancelación</button>` : ""}
+        ${canCancelOrder(o) ? `<button type="button" data-cancel-order="${esc(o.id)}" class="mt-3 rounded-full border border-garnet-light/50 px-4 py-1.5 text-xs order-cancel hover:bg-garnet/20">${immediateCancellation(o) ? "Cancelar pedido" : "Solicitar cancelación"}</button>` : ""}
+        ${["listo","listo_retiro","preparado","preparada"].includes(st) ? '<a class="mt-3 ml-3 text-sm underline" href="https://wa.me/5493537513148" target="_blank" rel="noopener">Contactar al local por este pedido</a>' : ""}
       </article>`;
     }).join("");
   }
@@ -821,13 +778,6 @@ const validIdentity=value=>{const d=String(value||'');if(/^\d{7,8}$/.test(d))ret
     }, () => {});
   });
 
-  // Logo
-  onSnapshot(doc(db, "settings", "general"), (snap) => {
-    if (snap.exists() && snap.data().logoUrl) {
-      document.getElementById("site-logo").src = snap.data().logoUrl;
-    }
-  }, () => {});
-
   onAuthStateChanged(auth, async (user) => {
     stopUserData(); profileDirty=false;Object.keys(loaded).forEach(k=>loaded[k]=false);profile=null;orders=[];movimientos=[];vouchers=[];renderOrders();renderActividad();renderVouchers();renderCanjes();
     if (user) {
@@ -835,19 +785,38 @@ const validIdentity=value=>{const d=String(value||'');if(/^\d{7,8}$/.test(d))ret
       const token = await user.getIdTokenResult().catch(() => null);
       if (generation !== userGeneration) return;
       if (!user.emailVerified || !token || !hasVerifiedSession(token)) {
-        location.replace(accessURL("verificar", "club"));
+        location.replace(clubAccess("verificar"));
         return;
       }
       loadUserData(user);
       showMember(user);
+      if (ordersTab) openOrders();
     } else {
       profile = null;
       orders = [];
       if (unsubProfile) { unsubProfile(); unsubProfile = null; }
       if (unsubMov) { unsubMov(); unsubMov = null; }
       showGuest();
-      location.replace(accessURL("welcome", "club"));
+      window.clubcitoName = "";
     }
+  });
+
+  const ordersTab = new URLSearchParams(location.search).get("tab") === "compras";
+  function clubAccess(mode) {
+    const url = accessURL(mode, "club");
+    return ordersTab ? url + "&tab=compras" : url;
+  }
+  document.querySelectorAll("[data-club-access]").forEach(link => {
+    link.href = clubAccess(link.dataset.clubAccess);
+  });
+  function openOrders() {
+    document.querySelector('[data-tab="compras"]').click();
+    document.getElementById("tab-compras").scrollIntoView({block:"start"});
+  }
+  document.addEventListener("clubcito:orders", () => {
+    if (document.getElementById("member-view").classList.contains("hidden")) {
+      location.assign("acceso.html?modo=login&origen=club&tab=compras");
+    } else openOrders();
   });
 
   /* Auth UI */
@@ -856,13 +825,11 @@ const validIdentity=value=>{const d=String(value||'');if(/^\d{7,8}$/.test(d))ret
       document.querySelector('[data-tab="perfil"]').click();
       document.getElementById("member-view").scrollIntoView({ behavior: "smooth" });
     } else {
-      location.href=accessURL("login", "club");
+      location.href=clubAccess("login");
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
   });
 
-  document.getElementById("show-register").onclick = () => location.href=accessURL('registro', 'club');
-  document.getElementById("show-login").onclick = () => location.href=accessURL('login', 'club');
 
   document.getElementById("logout-btn").addEventListener("click", async () => {
     await signOut(auth);
@@ -1009,6 +976,9 @@ const validIdentity=value=>{const d=String(value||'');if(/^\d{7,8}$/.test(d))ret
     }
     const cancelBtn = e.target.closest("[data-cancel-order]");
     if (cancelBtn) {
+      const order = orders.find(item => item.id === cancelBtn.dataset.cancelOrder);
+      if (!order || !canCancelOrder(order)) return;
+      document.getElementById("cancel-title").textContent = immediateCancellation(order) ? "Cancelar pedido" : "Solicitar cancelación";
       document.getElementById("cancel-order-id").value = cancelBtn.dataset.cancelOrder;
       document.getElementById("cancel-motivo").value = "";
       document.getElementById("cancel-confirm").disabled = true;
@@ -1027,15 +997,17 @@ const validIdentity=value=>{const d=String(value||'');if(/^\d{7,8}$/.test(d))ret
     const motivo = document.getElementById("cancel-motivo").value.trim();
     if (motivo.length < 5) return;
     const user = auth.currentUser;
-    if (!user) return;
+    const button = document.getElementById("cancel-confirm");
+    if (!user || button.disabled) return;
+    button.disabled = true;
     try {
-      await httpsCallableFromURL(functions,"https://club-del-anfitrion-api-8a6f1.netlify.app/.netlify/functions/cuentas?op=requestPickupCancellation")({id,motivo});
+      const {data} = await httpsCallableFromURL(functions,"https://club-del-anfitrion-api-8a6f1.netlify.app/.netlify/functions/cuentas?op=requestPickupCancellation")({id,motivo});
       document.getElementById("cancel-modal").classList.add("hidden");
-      toast("Solicitud enviada. El local revisará la cancelación y cualquier devolución pendiente.");
+      toast(data.cancelado ? "Pedido cancelado." : "Solicitud enviada. El local revisará la cancelación y cualquier devolución pendiente.");
       loadUserData(user);
     } catch (err) {
-      toast(err.message || "No se pudo cancelar. Puede que el pedido ya haya sido despachado.", "error");
-    }
+      toast(err.message || "No pudimos cancelar. Revisá el estado del pedido.", "error");
+    } finally { button.disabled = false; }
   });
 
   /* Canjear premio vía Cloud Function redeemReward (seguro, atómico) */
@@ -1088,11 +1060,6 @@ const validIdentity=value=>{const d=String(value||'');if(/^\d{7,8}$/.test(d))ret
     document.getElementById("voucher-modal").classList.remove("hidden");
   });
 
-  // DNI solo números en registro
-  document.getElementById("reg-dni")?.addEventListener("input", (e) => {
-    const c = e.target.value.replace(/\D/g, "").slice(0, 11);
-    if (c !== e.target.value) e.target.value = c;
-  });
   document.getElementById("pf-dni")?.addEventListener("input", (e) => {
     const c = e.target.value.replace(/\D/g, "").slice(0, 11);
     if (c !== e.target.value) e.target.value = c;
@@ -1123,5 +1090,5 @@ const validIdentity=value=>{const d=String(value||'');if(/^\d{7,8}$/.test(d))ret
  const net=document.createElement('div');net.className='cda-network';net.setAttribute('role','status');document.body.append(net);const update=()=>{net.hidden=navigator.onLine;net.textContent='Sin conexión. Tus cambios no se enviarán hasta recuperar internet.';};window.addEventListener('online',update);window.addEventListener('offline',update);update();
  const skip=document.createElement('a');skip.href='#main-content';skip.className='cda-skip';skip.textContent='Ir al contenido';const main=document.querySelector('main');if(main){main.id='main-content';main.tabIndex=-1;document.body.prepend(skip);}
 })();
-</script><script>(()=>{const svg='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80"><rect width="80" height="80" rx="40" fill="#442035"/><text x="40" y="56" text-anchor="middle" font-family="Georgia" font-size="52" fill="#e6cf9c">C</text></svg>');document.querySelectorAll('#site-logo,[data-site-logo],#side-logo,#login-logo,#verify-logo').forEach(el=>{el.addEventListener('error',()=>{if(el.src!==svg)el.src=svg;});if(el.complete&&!el.naturalWidth)el.src=svg;});})();</script></body>
+</script><script>(()=>{const svg='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80"><rect width="80" height="80" rx="40" fill="#442035"/><text x="40" y="56" text-anchor="middle" font-family="Georgia" font-size="52" fill="#e6cf9c">C</text></svg>');document.querySelectorAll('#site-logo,[data-site-logo],#side-logo,#login-logo,#verify-logo').forEach(el=>{el.addEventListener('error',()=>{if(el.src!==svg)el.src=svg;});if(el.complete&&!el.naturalWidth)el.src=svg;});})();</script><div id="clubcito-mount" data-section="club"></div><script src="clubcito.js" defer></script></body>
 </html>
