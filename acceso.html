@@ -20,6 +20,19 @@
 <div class="field"><label for="email">Correo electrónico<input id="email" type="email" autocomplete="email" required maxlength="254" aria-describedby="hint-email" placeholder="tu@correo.com"></label><small id="hint-email">Tu acceso al Club. También lo usamos para verificar tu cuenta y recuperar tu contraseña.</small></div>
 <div class="field" id="password-field"><label for="password">Contraseña<span class="password-wrap"><input id="password" type="password" autocomplete="current-password" required minlength="6" aria-describedby="password-help" placeholder="Tu contraseña"><button id="toggle-password" class="password-toggle" type="button" aria-label="Mostrar contraseña" aria-pressed="false">Ver</button></span></label><small id="password-help">La contraseña de tu cuenta. Nunca te la pediremos por correo.</small></div>
 <div class="actions"><button class="pill" id="submit" type="submit">Iniciar sesión</button><button id="reset" class="text-button" type="button">Olvidé mi contraseña</button></div></form>
+<section class="account-message" id="recovery" hidden>
+  <form id="recovery-request" hidden>
+    <div class="field"><label for="recovery-email">Correo electrónico<input id="recovery-email" type="email" autocomplete="email" maxlength="254" required></label></div>
+    <button class="pill" type="submit">Enviar enlace de recuperación</button>
+  </form>
+  <form id="recovery-confirm" hidden>
+    <p class="member-email" id="recovery-account"></p>
+    <div class="field"><label for="new-password">Contraseña nueva<input id="new-password" type="password" autocomplete="new-password" minlength="6" required></label></div>
+    <div class="field"><label for="new-password-confirm">Repetí la contraseña nueva<input id="new-password-confirm" type="password" autocomplete="new-password" minlength="6" required></label></div>
+    <button class="pill" type="submit">Guardar contraseña</button>
+  </form>
+  <p><a href="acceso.html?modo=login">Volver a iniciar sesión</a></p>
+</section>
 <section class="account-message" id="verification" hidden>
   <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="5" y="10" width="38" height="28" rx="5"/><path d="m6 13 18 14 18-14"/></svg>
   <p id="verification-help"></p>
@@ -53,7 +66,7 @@ const logo=document.getElementById('site-logo');logo.addEventListener('error',()
 if(new URLSearchParams(location.search).has('modo')||new URLSearchParams(location.search).has('mode')){document.getElementById('welcome').hidden=true;document.getElementById('boot').hidden=false;}
 window.addEventListener('error',event=>{if(event.target?.tagName==='SCRIPT'){document.getElementById('boot').hidden=true;document.getElementById('message').textContent='No se pudo cargar el acceso. Revisá tu conexión y recargá esta página.';}},true);
 </script><script type="module">import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js';
-import {getAuth,createUserWithEmailAndPassword,signInWithEmailAndPassword,signInWithCustomToken,updateProfile,signOut,reload,checkActionCode,applyActionCode,sendPasswordResetEmail,onAuthStateChanged} from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js';
+import {getAuth,createUserWithEmailAndPassword,signInWithEmailAndPassword,signInWithCustomToken,updateProfile,signOut,reload,checkActionCode,applyActionCode,sendPasswordResetEmail,verifyPasswordResetCode,confirmPasswordReset,onAuthStateChanged} from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js';
 import {hasVerifiedSession} from './firebase-session.js';
 import {getFirestore,doc,getDoc} from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js';
 import {getFunctions,httpsCallableFromURL} from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-functions.js';
@@ -98,10 +111,14 @@ const accessURL=(view='login')=>{
  return 'acceso.html?'+next;
 };
 const verificationLink=params.get('mode')==='verifyEmail';
+const fragment=new URLSearchParams(location.hash.slice(1));
+const resetLink=fragment.get('mode')==='resetPassword'||params.get('mode')==='resetPassword';
+let resetCode=resetLink?(fragment.get('oobCode')||params.get('oobCode')):null;
+
 const verificationCode=verificationLink?params.get('oobCode'):null;
-if(verificationLink)history.replaceState({},'',accessURL());
+if(verificationLink||resetLink)history.replaceState({},'',accessURL(resetLink?'recuperar':'login'));
 let mode=params.get('modo')||'welcome',busy=false;
-if(!['welcome','login','registro','completar','verificar','baja'].includes(mode))mode='welcome';
+if(!['welcome','login','registro','completar','verificar','baja','recuperar'].includes(mode))mode='welcome';
 if(source==='admin'&&['welcome','registro','completar'].includes(mode))mode='login';
 const messages={'auth/invalid-credential':'Correo o contraseña incorrectos.','auth/email-already-in-use':'Ese correo ya tiene cuenta. Elegí “Ya tengo cuenta” o recuperá tu contraseña.','auth/weak-password':'Usá una contraseña de al menos 6 caracteres.','auth/invalid-email':'Revisá el correo.','auth/network-request-failed':'Revisá tu conexión y volvé a intentar.','auth/popup-blocked':'El navegador bloqueó Google. Permití la ventana de Google o ingresá con correo.','auth/popup-closed-by-user':'Cerraste el acceso de Google. Podés volver a intentar.','auth/cancelled-popup-request':'Ya hay un acceso de Google en curso.','auth/unauthorized-domain':'Este dominio todavía no está habilitado en Firebase Authentication.','auth/operation-not-allowed':'Este método de acceso todavía no está habilitado.','auth/account-exists-with-different-credential':'Ingresá usando el método con el que creaste la cuenta.','auth/too-many-requests':'Hubo demasiados intentos. Esperá unos minutos.','auth/user-disabled':'La cuenta está deshabilitada o en proceso de baja.','auth/expired-action-code':'El enlace venció. Iniciá sesión y pedí otro correo.','auth/invalid-action-code':'El enlace ya fue usado o no es válido. Probá iniciar sesión o pedí otro correo.','auth/requires-recent-login':'Volvé a iniciar sesión para confirmar la baja.','functions/not-found':'Falta desplegar las funciones de cuenta en Firebase.','functions/unavailable':'No pudimos confirmar el envío. Revisá tu bandeja y volvé a intentar cuando el botón esté disponible.','functions/already-exists':'El DNI o teléfono ya está asociado a otra cuenta.','functions/resource-exhausted':'Esperá a que termine el contador antes de reenviar el correo.'};
 function error(e){return messages[e.code]||(e.code?.startsWith('functions/')&&e.message?.toLowerCase()!=='internal'?e.message:'No pudimos completar la operación. Revisá tu conexión e intentá nuevamente.');}
@@ -154,7 +171,7 @@ async function showVerification(){codeSent=false;cooldownUntil=0;$('code').value
 setInterval(updateVerificationButton,1000);
 
 function show(view){
- for(const id of ['welcome','account-form','verification','verification-result','session','deletion'])$(id).hidden=true;
+ for(const id of ['welcome','account-form','verification','verification-result','session','deletion','recovery'])$(id).hidden=true;
  $('shell').dataset.view=view;$('boot').hidden=true;$('modes').hidden=!!auth.currentUser||view==='welcome'||source==='admin';$('logout').hidden=!auth.currentUser;
  $('intro').hidden=false;
  if(view==='welcome'){$('title').textContent='Bienvenido al Club';$('intro').textContent=[context,welcomeIntro].filter(Boolean).join(' ');$('welcome').hidden=false;return;}
@@ -162,6 +179,15 @@ function show(view){
   $('modes').hidden=true;$('logout').hidden=true;$('intro').hidden=true;
   if(view==='verifying'){$('title').textContent='Verificando tu correo…';$('boot').hidden=false;}
   else $('verification-result').hidden=false;
+  return;
+ }
+ if(view==='recuperar'||view==='reset-loading'||view==='reset-confirm'){
+  $('modes').hidden=true;$('logout').hidden=true;
+  $('title').textContent='Restablecé tu contraseña';
+  $('intro').textContent=view==='reset-confirm'?'Elegí una contraseña nueva para proteger tu cuenta.':view==='reset-loading'?'Verificando el enlace de recuperación…':'Ingresá tu correo y te enviaremos un enlace para elegir una contraseña nueva.';
+  $('recovery').hidden=false;
+  $('recovery-request').hidden=view!=='recuperar';
+  $('recovery-confirm').hidden=view!=='reset-confirm';
   return;
  }
  if(view==='verify'){
@@ -191,6 +217,7 @@ function showVerificationResult(title,text){
  $('verification-accept').focus();
 }
 async function route(sendAutomatically=false){
+ if(mode==='recuperar'){show(mode);return;}
  const user=auth.currentUser;if(!user){show(mode==='registro'?'registro':mode==='welcome'?'welcome':'login');return;}
  await reload(user);await user.getIdToken(true);
  let token=await user.getIdTokenResult();
@@ -256,6 +283,39 @@ $('code-form').addEventListener('submit',e=>{e.preventDefault();if(!e.currentTar
  if(!$('session').hidden)location.assign(destination);
 });});
 $('reset').onclick=()=>{if(!$('email').reportValidity())return;run(async()=>{await sendPasswordResetEmail(auth,$('email').value.trim());status('Si existe una cuenta habilitada con ese correo, recibirás instrucciones para recuperar el acceso.');});};
+$('recovery-request').addEventListener('submit', event=>{
+ event.preventDefault();
+ const email=$('recovery-email').value.trim();
+ run(async()=>{
+  await sendPasswordResetEmail(auth,email);
+  status('Si existe una cuenta habilitada con ese correo, recibirás instrucciones para recuperar el acceso.');
+ });
+});
+$('recovery-confirm').addEventListener('submit', event=>{
+ event.preventDefault();
+ if(!resetCode)return;
+ const password=$('new-password').value;
+ if(password!==$('new-password-confirm').value){
+  status('Las contraseñas deben coincidir.');
+  $('message').dataset.tone='error';
+  return;
+ }
+ run(async()=>{
+  status('Guardando tu contraseña…',55);
+  try{await confirmPasswordReset(auth,resetCode,password);}
+  catch(e){
+   if(e.code==='auth/expired-action-code'||e.code==='auth/invalid-action-code'){
+    resetCode=null;show('recuperar');
+    throw {userMessage:'El enlace venció o ya se usó. Pedí otro desde acá.'};
+   }
+   throw e;
+  }
+  resetCode=null;
+  $('recovery-confirm').reset();
+  if(auth.currentUser)await signOut(auth);
+  showVerificationResult('Contraseña actualizada','Ya podés iniciar sesión con tu contraseña nueva.');
+ });
+});
 $('logout').onclick=()=>run(async()=>{await signOut(auth);location.assign(accessURL());});
 $('toggle-password').onclick=()=>{const visible=$('password').type==='password';$('password').type=visible?'text':'password';$('toggle-password').textContent=visible?'Ocultar':'Ver';$('toggle-password').setAttribute('aria-label',visible?'Ocultar contraseña':'Mostrar contraseña');$('toggle-password').setAttribute('aria-pressed',String(visible));};
 const modeLinks=document.querySelectorAll('a[href^="?modo="]');
@@ -266,12 +326,26 @@ modeLinks.forEach(a=>a.addEventListener('click',event=>{
  else{show(mode);$(mode==='registro'?'nombre':'email').focus();}
 }));
 window.addEventListener('popstate',()=>{if(busy)return;mode=new URLSearchParams(location.search).get('modo')||'welcome';run(route);});
-show(verificationLink?'verifying':['welcome','login','registro'].includes(mode)?mode:'login');
+show(resetLink?'reset-loading':verificationLink?'verifying':['welcome','login','registro','recuperar'].includes(mode)?mode:'login');
 async function start(){
  try{
  await initSession(auth);
  // Logo público configurado: el mismo documento que usa el inicio.
  getDoc(doc(db,'settings','general')).then(s=>{const url=s.data()?.logoUrl;if(typeof url==='string'&&url.startsWith('https://'))$('site-logo').src=url;}).catch(()=>{});
+ if(resetLink){
+  try{
+   if(!resetCode)throw {code:'auth/invalid-action-code'};
+   $('recovery-account').textContent=await verifyPasswordResetCode(auth,resetCode);
+   show('reset-confirm');
+   $('new-password').focus();
+  }catch(e){
+   resetCode=null;
+   show('recuperar');
+   status(e.code==='auth/network-request-failed'?error(e):'El enlace venció o ya se usó. Pedí otro desde acá.');
+   $('message').dataset.tone='error';
+  }
+  return;
+ }
  if(verificationLink){
   try{
    if(!verificationCode)throw {code:'auth/invalid-action-code'};

@@ -29,6 +29,22 @@ function db() {
 const hash = (uid, fin, code) => crypto.createHmac('sha256', E.CODIGO_SECRET).update(`${uid}:${fin}:${code}`).digest('hex');
 class Fallo extends Error { constructor(msg, status = 400, extra = {}) { super(msg); this.status = status; this.extra = extra; } }
 
+async function enlaceRecuperacion(email) {
+  const fallback = new URL('https://clubdelanfitrion.com.ar/acceso.html?modo=recuperar');
+  try {
+    const firebaseLink = new URL(await admin.auth().generatePasswordResetLink(email));
+    const code = firebaseLink.searchParams.get('oobCode');
+    if (firebaseLink.searchParams.get('mode') !== 'resetPassword' || !code) return fallback.href;
+    // El código de recuperación viaja en el fragmento para evitar registros en el hosting.
+    const link = new URL('/acceso.html', fallback);
+    link.hash = new URLSearchParams({ mode: 'resetPassword', oobCode: code });
+    return link.href;
+  } catch (error) {
+    console.warn('[codigo] No se pudo generar el enlace directo de recuperación:', error.code);
+    return fallback.href;
+  }
+}
+
 async function enviar(email, nombre, code, fin) {
   const motivos = {
     cuenta: 'verificar tu cuenta',
@@ -36,19 +52,23 @@ async function enviar(email, nombre, code, fin) {
     sesion: `verificar el inicio de sesión de tu cuenta (${email})`,
   };
   const motivo = motivos[fin];
+  const resetUrl = fin === 'sesion' ? await enlaceRecuperacion(email) : '';
+  const securityNotice = resetUrl
+    ? 'Si no solicitaste este código, es posible que otra persona conozca tu contraseña. Restablecela desde el Club: ' + resetUrl
+    : 'Si no lo pediste, ignorá este correo.';
   const r = await fetch('https://api.emailjs.com/api/v1.0/email/send', {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
     signal: AbortSignal.timeout(12000),
     body: JSON.stringify({
       service_id: SERVICE_ID, template_id: TEMPLATE_ID, user_id: PUBLIC_KEY, accessToken: EMAILJS_PRIVATE_KEY,
       template_params: {
-        to_email: email, user_email: email, to_name: nombre, codigo: code, motivo,
+        to_email: email, user_email: email, to_name: nombre, codigo: code, motivo, reset_url: resetUrl,
         email_titulo: `Tu código de Club del Anfitrión: ${code}`,
-        email_mensaje: `Usá el código ${code} para ${motivo}. Vence en 10 minutos y sirve una sola vez. Si no lo pediste, ignorá este correo.`
+        email_mensaje: `Usá el código ${code} para ${motivo}. Vence en 10 minutos y sirve una sola vez. ${securityNotice}`
       }
     })
   });
-  if (!r.ok) { console.error('[emailjs]', r.status, await r.text()); throw new Fallo('No pudimos enviar el correo. Intentá nuevamente en unos minutos.', 502); }
+  if (!r.ok) { console.error('[emailjs] Error de envío:', r.status); throw new Fallo('No pudimos enviar el correo. Intentá nuevamente en unos minutos.', 502); }
 }
 
 exports.handler = async (event) => {
