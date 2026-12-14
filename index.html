@@ -380,6 +380,10 @@
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style><style>.cda-network{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);z-index:20000;background:#552236;color:#fff;padding:12px 20px;border-radius:12px;max-width:90vw;font:13px/1.5 sans-serif}.cda-network[hidden]{display:none}.cda-skip{position:fixed;left:12px;top:-100px;z-index:20001;background:#fff;color:#442035;padding:12px}.cda-skip:focus{top:12px}</style><style id="release-style">
 .cda-confirm{background:#26161a;color:#efe6d8;border:1px solid #c9a24b;border-radius:24px;padding:28px;width:min(90vw,440px);box-shadow:0 24px 80px #0008}.cda-confirm::backdrop{background:#000b;backdrop-filter:blur(6px)}.cda-confirm h2{font:28px Georgia;margin-bottom:16px}.cda-confirm p{line-height:1.7}.cda-confirm form>div{display:flex;justify-content:flex-end;gap:12px;margin-top:24px}.cda-confirm button,.cda-undo button{padding:10px 18px;border:1px solid #c9a24b;border-radius:30px}.cda-confirm button[value=ok]{background:#c9a24b;color:#140b0c}.cda-undo{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);z-index:10001;background:#efe6d8;color:#26161a;border-radius:18px;padding:14px 18px;box-shadow:0 8px 40px #0006;display:flex;gap:16px;align-items:center;width:max-content;max-width:94vw}.cda-undo button{font-weight:600;flex-shrink:0}.pickup-card{padding:24px;border:1px solid #c9a24b55;border-radius:20px;background:#c9a24b08}.pickup-card h3{font:32px Georgia;color:#e5c579;margin:12px 0}.pickup-card p{line-height:1.7;margin:12px 0;color:#d4c8bf}.pickup-card a{color:#e5c579;text-decoration:underline}.pickup-icon{display:grid;place-items:center;width:56px;height:56px;border-radius:50%;background:#c9a24b22;font-size:32px;color:#e5c579}button:disabled{cursor:wait}#cart-cp{display:none}label[for=cart-cp]{display:none}
+#cart-wa-btn:not([hidden]),#cart-share-wa:not([hidden]){display:flex;width:100%;min-height:46px;box-sizing:border-box;align-items:center;justify-content:center}
+#shared-cart-dialog ul{margin:12px 0;padding-left:1.3rem;list-style:disc;max-height:36vh;overflow:auto;overflow-wrap:anywhere}
+#shared-cart-dialog li{padding:.35rem 0}
+#shared-cart-dialog button:disabled{opacity:.55;cursor:not-allowed}
 @media(max-width:480px){.cda-undo{gap:8px;font-size:12px;padding:12px}.cda-undo button{padding:8px}}
 </style>
 </head>
@@ -844,11 +848,23 @@
         <a id="cart-wa-btn" target="_blank" rel="noopener noreferrer" hidden class="btn-press text-center rounded-full bg-gold px-6 py-4 text-wine-black font-semibold text-lg">Pedir por WhatsApp</a>
         <p id="cart-note" class="text-stone text-xs min-h-[1rem] text-center"></p>
         <div id="cart-savings-box"></div>
-        <a id="cart-share-wa" target="_blank" rel="noopener noreferrer" hidden class="text-center text-sm text-gold-soft underline">Compartir carrito por WhatsApp</a>
+        <a id="cart-share-wa" target="_blank" rel="noopener noreferrer" hidden class="rounded-full border border-gold/40 px-4 py-2.5 text-center text-sm text-gold-soft hover:bg-gold/10">Compartir carrito por WhatsApp</a>
       </aside>
     </div>
   </div>
 </div>
+
+<dialog id="shared-cart-dialog" class="cda-confirm" aria-labelledby="shared-cart-title">
+  <form method="dialog">
+    <h2 id="shared-cart-title">¿Querés agregar estos productos a tu carrito?</h2>
+    <ul id="shared-cart-products"></ul>
+    <p id="shared-cart-note"></p>
+    <div class="flex-wrap">
+      <button type="submit" value="cancel" autofocus>No, gracias</button>
+      <button type="submit" value="ok" id="shared-cart-add">Sí, agregar</button>
+    </div>
+  </form>
+</dialog>
 
 <!-- ============ SEGUÍ TU ENVÍO ============ -->
 <div id="track-modal" class="hidden fixed inset-0 z-[115] items-start sm:items-center justify-center bg-black/85 backdrop-blur-sm p-0 sm:p-6 overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="track-title">
@@ -1685,7 +1701,7 @@ const validIdentity=value=>{const d=String(value||'');if(/^\d{7,8}$/.test(d))ret
   retryFns.productos = watchCollection("productos", {
     onLoading: () => setSectionLoading("products", "products-grid"),
     onError: (e) => setSectionError("products", "products-grid", e && e.message === "timeout" ? "El catálogo está tardando en cargar. Revisá tu conexión e intentá de nuevo." : "No pudimos cargar el catálogo."),
-    onData: (items) => { items=items.filter(p=>p.archivado!==true&&p.oculto!==true&&p.oculta!==true);S.products = items; renderCategoryChips(); renderProducts(); renderCart(); tryDeepLink("producto", items); }
+    onData: (items) => { items=items.filter(p=>p.archivado!==true&&p.oculto!==true&&p.oculta!==true);S.products = items; renderCategoryChips(); renderProducts(); renderCart(); tryDeepLink("producto", items); showSharedCart(); }
   });
   retryFns.promociones = watchCollection("promociones", {
     onLoading: () => setSectionLoading("promos", "promos-grid"),
@@ -2088,6 +2104,88 @@ const validIdentity=value=>{const d=String(value||'');if(/^\d{7,8}$/.test(d))ret
   function cartLines() { return cart.map((item) => ({ item, p: S.products.find((p) => p.id === item.id) })).filter((l) => l.p); }
   function maxQty(p) { return isNum(p.stock) && p.stock > 0 ? Math.floor(Number(p.stock)) : (isNum(p.stock) ? 0 : 99); }
 
+  let sharedCartShown = false;
+  function readSharedCart(payload) {
+    if (!payload || payload.length > 32000) return [];
+    try {
+      const items = JSON.parse(payload);
+      if (!Array.isArray(items)) return [];
+      const quantities = new Map();
+      for (const item of items) {
+        if (!Array.isArray(item)) continue;
+        const [id, qty] = item;
+        if (typeof id !== "string" || !id || !Number.isSafeInteger(qty) || qty <= 0) continue;
+        quantities.set(id, Math.min(99, (quantities.get(id) || 0) + qty));
+      }
+      return Array.from(quantities, ([id, qty]) => ({ id, qty }));
+    } catch (_) { return []; }
+  }
+  function sharedCartQuantity(p, qty) {
+    if (!p || !isAvailable(p)) return 0;
+    const current = cart.find(item => item.id === p.id)?.qty || 0;
+    return Math.min(qty, Math.max(0, Math.min(99, maxQty(p)) - current));
+  }
+  function showSharedCart() {
+    const sharedCartHash = location.hash;
+    if (sharedCartShown || !S.loaded.productos ||
+        !sharedCartHash.startsWith("#carrito=") || document.documentElement.classList.contains("age-locked")) return;
+    sharedCartShown = true;
+    const items = readSharedCart(new URLSearchParams(sharedCartHash.slice(1)).get("carrito"));
+    const clearLink = () => {
+      if (location.hash === sharedCartHash) {
+        const url = new URL(location.href);
+        url.hash = "";
+        history.replaceState(history.state, "", url);
+      }
+      sharedCartShown = false;
+    };
+    if (!items.length) { clearLink(); showToast("El enlace del carrito no es válido.", "error"); return; }
+
+    const dialog = $("shared-cart-dialog"), list = $("shared-cart-products");
+    const products = new Map(S.products.filter(p => p.titulo).map(p => [p.id, p]));
+    list.replaceChildren();
+    let total = 0, limited = false;
+    for (const {id, qty} of items) {
+      const product = products.get(id), available = sharedCartQuantity(product, qty);
+      const row = document.createElement("li");
+      row.textContent = `${qty} × ${product?.titulo || "Producto retirado del catálogo"}`;
+      if (available < qty) {
+        limited = true;
+        const note = document.createElement("small");
+        note.className = "block text-stone";
+        note.textContent = available ? `Podés agregar ${available} según el stock y tu carrito.` : "No hay unidades que se puedan agregar.";
+        row.appendChild(note);
+      }
+      list.appendChild(row);
+      total += available;
+    }
+    $("shared-cart-add").disabled = total === 0;
+    $("shared-cart-note").textContent = total === 0 ? "Ninguno de los productos se puede agregar ahora."
+      : limited ? "Se agregarán las unidades disponibles a tu carrito actual." : "Se sumarán a los productos que ya tenés en tu carrito.";
+    dialog.returnValue = "cancel";
+    dialog.addEventListener("close", () => {
+      clearLink();
+      if (dialog.returnValue !== "ok") return;
+      const currentProducts = new Map(S.products.filter(p => p.titulo).map(p => [p.id, p]));
+      let added = 0;
+      for (const {id, qty} of items) {
+        const amount = sharedCartQuantity(currentProducts.get(id), qty);
+        if (!amount) continue;
+        const current = cart.find(item => item.id === id);
+        if (current) current.qty += amount;
+        else cart.push({ id, qty: amount });
+        added += amount;
+      }
+      if (!added) { showToast("No hay unidades para agregar al carrito.", "error"); return; }
+      saveCart();
+      renderCart();
+      openCart(true);
+    }, { once: true });
+    dialog.showModal();
+  }
+  $("age-yes-btn").addEventListener("click", showSharedCart);
+  window.addEventListener("hashchange", showSharedCart);
+
   function addToCart(id, qty) {
     const p = S.products.find((x) => x.id === id);
     if (!p) return false;
@@ -2276,7 +2374,9 @@ const validIdentity=value=>{const d=String(value||'');if(/^\d{7,8}$/.test(d))ret
       }).join("\n");
       const coupon = co.coupon?.codigo ? `\nCupón para consultar: ${co.coupon.codigo}` : "";
       const pedido = `¡Hola! Quiero consultar por un pedido para retirar en el local:\n\n${lista}${coupon}\n\n¿Me confirman disponibilidad y total?`;
-      const mensaje = `Mirá mi carrito de Club del Anfitrión:\n\n${lista}\n\n${location.origin}/#productos`;
+      const enlace = new URL("/", location.origin);
+      enlace.hash = new URLSearchParams({ carrito: JSON.stringify(lines.map(({item}) => [item.id, item.qty])) });
+      const mensaje = `Mirá mi carrito de Club del Anfitrión:\n\n${lista}\n\nAbrí este enlace para agregar los productos a tu carrito:\n${enlace}`;
       wa.href = `https://wa.me/${WA}?text=${encodeURIComponent(pedido)}`;
       share.href = `https://wa.me/?text=${encodeURIComponent(mensaje)}`;
     }
