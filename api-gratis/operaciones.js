@@ -232,3 +232,6 @@ exports.cdaSaveMemberProfile = async (request) => {
 
   return { ok: true };
 };
+
+exports.HttpsError = HttpsError;
+exports.validIdentity = validIdentity;

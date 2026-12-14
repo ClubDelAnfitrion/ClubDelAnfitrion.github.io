@@ -348,7 +348,7 @@
 }
 </script>
 
-<link id="site-favicon" rel="icon" href="https://i.postimg.cc/wvcKQ7jq/Whats-App-Image-2026-10-12-at-22-04-06.jpg">
+<link id="site-favicon" rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link id="site-apple-icon" rel="apple-touch-icon" href="https://i.postimg.cc/wvcKQ7jq/Whats-App-Image-2026-10-12-at-22-04-06.jpg">
 <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js" defer></script>
 <style>
@@ -386,6 +386,7 @@
 #shared-cart-dialog button:disabled{opacity:.55;cursor:not-allowed}
 @media(max-width:480px){.cda-undo{gap:8px;font-size:12px;padding:12px}.cda-undo button{padding:8px}}
 </style>
+<link rel="stylesheet" href="pedido-detalle.css">
 </head>
 
 <body class="font-sans text-cream antialiased selection:bg-gold selection:text-wine-black">
@@ -845,6 +846,7 @@
         <h4 class="font-display text-2xl text-cream">Resumen del pedido</h4>
         <div id="cart-coupon-box"></div>
         <div id="cart-summary"></div>
+        <button type="button" id="web-order-btn" data-act="checkout" class="btn-press w-full rounded-full bg-gold px-6 py-4 text-wine-black font-semibold text-lg">Pedir por la web</button>
         <a id="cart-wa-btn" target="_blank" rel="noopener noreferrer" hidden class="btn-press text-center rounded-full bg-gold px-6 py-4 text-wine-black font-semibold text-lg">Pedir por WhatsApp</a>
         <p id="cart-note" class="text-stone text-xs min-h-[1rem] text-center"></p>
         <div id="cart-savings-box"></div>
@@ -870,15 +872,14 @@
 <div id="track-modal" class="hidden fixed inset-0 z-[115] items-start sm:items-center justify-center bg-black/85 backdrop-blur-sm p-0 sm:p-6 overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="track-title">
   <div class="w-full max-w-2xl sm:rounded-2xl border-0 sm:border border-gold/20 bg-wine-panel relative min-h-screen sm:min-h-0 sm:my-auto">
     <div class="flex items-center justify-between px-5 sm:px-8 py-4 border-b border-gold/10">
-      <h3 id="track-title" class="font-display text-2xl">Seguí tu pedido</h3>
+      <h3 id="track-title" class="font-display text-2xl">Mis pedidos</h3>
       <button type="button" id="track-close" class="text-stone hover:text-gold-soft p-1" aria-label="Cerrar">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
       </button>
     </div>
-    <form id="track-form" novalidate class="px-5 sm:px-8 pt-6 grid sm:grid-cols-[1fr_1fr_auto] gap-3 items-end">
-      <div><label class="lbl" for="track-code">Código de pedido</label><input id="track-code" class="field uppercase tracking-wider" type="text" autocomplete="off" placeholder="#CDA-XXXXXX"></div>
-      <div><label class="lbl" for="track-dni">DNI / CUIT</label><input id="track-dni" class="field" type="text" inputmode="numeric" autocomplete="off" maxlength="11" placeholder="Solo números"></div>
-      <button type="submit" id="track-btn" class="btn-press rounded-full bg-gold px-6 py-3 text-wine-black font-medium">Buscar</button>
+    <form id="track-form" novalidate class="px-5 sm:px-8 pt-6 grid sm:grid-cols-[1fr_auto] gap-3 items-end">
+      <div><label class="lbl" for="track-dni">DNI / CUIT</label><input id="track-dni" class="field" type="text" inputmode="numeric" autocomplete="off" maxlength="11" required></div>
+      <button type="submit" id="track-btn" class="btn-press rounded-full bg-gold px-6 py-3 text-wine-black font-medium">Buscar mis pedidos</button>
     </form>
     <p id="track-msg" class="px-5 sm:px-8 pt-3 text-sm text-red-300 min-h-[1.25rem]" role="alert"></p>
     <div id="track-result" class="px-5 sm:px-8 pb-8 pt-2"></div>
@@ -1038,6 +1039,7 @@ document.addEventListener('click', function(event) {
   } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
   import { getFunctions, httpsCallable, httpsCallableFromURL } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-functions.js";
   import { hasVerifiedSession } from "./firebase-session.js";
+  import {showOrderDetail, orderStatus} from "./pedido-detalle.js";
 
 
   // Fechas sin zona: hora argentina. Fechas de calendario: fin del día inclusivo.
@@ -1155,7 +1157,7 @@ const validIdentity=value=>{const d=String(value||'');if(/^\d{7,8}$/.test(d))ret
     googleProvider = new GoogleAuthProvider();
     googleProvider.setCustomParameters({ prompt: "select_account" });
     functions = getFunctions(app, "us-central1");
-    createOrderFn = httpsCallable(functions, "createPickupOrder");
+    createOrderFn = httpsCallableFromURL(functions, "https://club-del-anfitrion-api-8a6f1.netlify.app/.netlify/functions/cuentas?op=createPickupOrder");
   } catch (e) {
     console.error("[firebase init]", e);
     showToast("Error al inicializar Firebase. Recargá la página.", "error");
@@ -1308,10 +1310,9 @@ const validIdentity=value=>{const d=String(value||'');if(/^\d{7,8}$/.test(d))ret
   }
 
   function applyFavicon(url) {
-    document.querySelectorAll('link[rel~="icon"], link[rel="apple-touch-icon"]').forEach((l) => l.remove());
-    const icon = document.createElement("link"); icon.id = "site-favicon"; icon.rel = "icon"; icon.href = url;
+    document.querySelectorAll('link[rel="apple-touch-icon"]').forEach((l) => l.remove());
     const apple = document.createElement("link"); apple.id = "site-apple-icon"; apple.rel = "apple-touch-icon"; apple.href = url;
-    document.head.append(icon, apple);
+    document.head.append(apple);
   }
   function applySiteLogo(url) {
     if (!url || typeof url !== "string" || !/^https:\/\//.test(url)) return;
@@ -1868,7 +1869,7 @@ const validIdentity=value=>{const d=String(value||'');if(/^\d{7,8}$/.test(d))ret
           ${isNum(p.stock) && p.stock > 0 ? `<span class="text-stone text-xs">(${esc(top)} disponibles)</span>` : ""}</div>
         <div class="flex flex-col sm:flex-row gap-3 mt-5">
           <button type="button" data-pp="add" class="btn-press flex-1 rounded-full bg-gold px-6 py-4 text-wine-black font-bold uppercase text-sm hover:bg-gold-soft">Agregar al carrito</button>
-          <button type="button" data-pp="buy" class="btn-press flex-1 rounded-full border border-gold px-6 py-4 text-gold-soft font-bold uppercase text-sm hover:bg-gold/10">Pedir por WhatsApp</button></div>`
+          <button type="button" data-pp="buy" class="btn-press flex-1 rounded-full border border-gold px-6 py-4 text-gold-soft font-bold uppercase text-sm hover:bg-gold/10">Pedir por la web</button></div>`
       : `<div class="mt-6 rounded-xl border border-garnet-light/50 bg-wine-black/50 p-4 text-sm text-stone">${avail ? "Este producto se consulta por WhatsApp." : "Sin stock por el momento."}</div>
          <a href="${consult}" target="_blank" rel="noopener noreferrer" class="mt-4 inline-block rounded-full bg-gold px-6 py-3 text-wine-black font-bold text-sm">Consultar por WhatsApp</a>`;
     const specKeys = [["Bodega", p.bodega], ["Categoría", p.categoria], ["Presentación", p.presentacion || p.volumen || p.formato], ["Varietal", p.varietal || p.cepa], ["Añada", p.anio || p["añada"]], ["Origen", p.origen], ["Graduación", p.graduacion], ["Código / SKU", sku]].filter(([, v]) => v !== undefined && v !== null && String(v).trim() !== "");
@@ -2045,7 +2046,7 @@ const validIdentity=value=>{const d=String(value||'');if(/^\d{7,8}$/.test(d))ret
       case "qminus": pgQty(-1); break;
       case "qplus": pgQty(1); break;
       case "add": addToCart(p.id, PG.qty); break;
-      case "buy": if (addToCart(p.id, PG.qty)) { closeProductPage("silent"); openCart(); } break;
+      case "buy": if (addToCart(p.id, PG.qty)) { closeProductPage("silent"); openCheckout(); } break;
       case "wa": window.open("https://wa.me/?text=" + encodeURIComponent(`${p.titulo}\n${productShareUrl(p.id)}`), "_blank", "noopener"); break;
       case "copy":
         if (navigator.clipboard) navigator.clipboard.writeText(productShareUrl(p.id)).then(() => showToast("Enlace copiado al portapapeles.")).catch(() => showToast("No se pudo copiar el enlace.", "error"));
@@ -2267,6 +2268,15 @@ const validIdentity=value=>{const d=String(value||'');if(/^\d{7,8}$/.test(d))ret
 
   function cartShipInfo() { return {zone:'local',valueHTML:'<span class="free-tag">GRATIS</span>',note:'Retiro en Córdoba 1309, Bell Ville. Pagás en el local.',est:0}; }
 
+  function sharedCartWhatsApp(lines) {
+    const info = lines.map(({ item, p }) => {
+      const price = payPrice(p);
+      return `• ${item.qty} × ${p.titulo} — ${price === null ? "Consultar precio" : fmt(price * item.qty)}`;
+    }).join("\n");
+    const url = new URL("/", location.origin);
+    url.hash = new URLSearchParams({carrito:JSON.stringify(lines.map(({item})=>[item.id,item.qty]))});
+    return "https://wa.me/?text=" + encodeURIComponent(`Mirá mi carrito de Club del Anfitrión:\n\n${info}\n\nAbrí este enlace para agregar los productos a tu carrito:\n${url}`);
+  }
   function renderCart() {
     if(co.coupon?.venceMs && Date.now()>=co.coupon.venceMs){co.couponMsg='Este cupón venció el '+couponDate(co.coupon.venceMs).replace(', ',' a las ')+'. Ya no puede aplicarse.';co.coupon=null;}
     if (S.loaded.productos) {
@@ -2367,6 +2377,7 @@ const validIdentity=value=>{const d=String(value||'');if(/^\d{7,8}$/.test(d))ret
     $("cart-note").textContent = note;
     const wa = $("cart-wa-btn"), share = $("cart-share-wa");
     wa.hidden = share.hidden = lines.length === 0;
+    $("web-order-btn").disabled = !lines.length || t.unpriced || t.unavailable || lines.length !== cart.length;
     if (lines.length) {
       const lista = lines.map(({ item, p }) => {
         const price = payPrice(p);
@@ -2374,11 +2385,8 @@ const validIdentity=value=>{const d=String(value||'');if(/^\d{7,8}$/.test(d))ret
       }).join("\n");
       const coupon = co.coupon?.codigo ? `\nCupón para consultar: ${co.coupon.codigo}` : "";
       const pedido = `¡Hola! Quiero consultar por un pedido para retirar en el local:\n\n${lista}${coupon}\n\n¿Me confirman disponibilidad y total?`;
-      const enlace = new URL("/", location.origin);
-      enlace.hash = new URLSearchParams({ carrito: JSON.stringify(lines.map(({item}) => [item.id, item.qty])) });
-      const mensaje = `Mirá mi carrito de Club del Anfitrión:\n\n${lista}\n\nAbrí este enlace para agregar los productos a tu carrito:\n${enlace}`;
       wa.href = `https://wa.me/${WA}?text=${encodeURIComponent(pedido)}`;
-      share.href = `https://wa.me/?text=${encodeURIComponent(mensaje)}`;
+      share.href = sharedCartWhatsApp(lines);
     }
   }
 
@@ -2489,7 +2497,7 @@ const validIdentity=value=>{const d=String(value||'');if(/^\d{7,8}$/.test(d))ret
       return `<div class="flex items-center gap-2"><span class="step-dot ${cls}">${n < co.step || co.order ? "✓" : n}</span><span class="${n === co.step && !co.order ? "text-gold-soft" : ""} hidden sm:inline">${l}</span></div>${i < 2 ? '<span class="hairline w-6 sm:w-12"></span>' : ""}`;
     }).join("");
   }
-  const fld = (name, label, opts = {}) => `<div class="${opts.full ? "sm:col-span-2" : ""}"><label class="lbl" for="co-${name}">${label}</label><input id="co-${name}" data-f="${name}" class="field" type="${opts.type || "text"}" ${opts.inputmode ? `inputmode="${opts.inputmode}"` : ""} ${opts.autocomplete ? `autocomplete="${opts.autocomplete}"` : ""} value="${esc(co.f[name])}" ${opts.placeholder ? `placeholder="${esc(opts.placeholder)}"` : ""}></div>`;
+  const fld = (name, label, opts = {}) => `<div class="${opts.full ? "sm:col-span-2" : ""}"><label class="lbl" for="co-${name}">${label}</label><input id="co-${name}" data-f="${name}" class="field" ${opts.readOnly ? "readonly" : ""} type="${opts.type || "text"}" ${opts.inputmode ? `inputmode="${opts.inputmode}"` : ""} ${opts.autocomplete ? `autocomplete="${opts.autocomplete}"` : ""} value="${esc(co.f[name])}" ${opts.placeholder ? `placeholder="${esc(opts.placeholder)}"` : ""}></div>`;
 
   function renderCheckout() {
     $("co-stepper").innerHTML = co.order ? "" : stepperHTML();
@@ -2500,13 +2508,13 @@ const validIdentity=value=>{const d=String(value||'');if(/^\d{7,8}$/.test(d))ret
       body.innerHTML = `
         <p class="text-stone text-sm mb-5">${auth && auth.currentUser ? "Completamos tus datos con tu cuenta. Revisalos antes de continuar." : "Ingresá tus datos. Si ya tenés cuenta, <button type=\"button\" data-act=\"open-auth\" class=\"text-gold-soft underline\">iniciá sesión</button> y los completamos por vos."}</p>
         <div class="grid sm:grid-cols-2 gap-4">
-          ${fld("nombre", "Nombre", { autocomplete: "given-name" })}
-          ${fld("apellido", "Apellido", { autocomplete: "family-name" })}
-          ${fld("dni", "DNI / CUIT", { inputmode: "numeric", placeholder: "Solo números", full: true })}
-          ${fld("tel", "Teléfono / WhatsApp", { type: "tel", autocomplete: "tel", placeholder: "Ej: 3537 51-3148" })}
-          ${fld("email", "Correo electrónico", { type: "email", autocomplete: "email" })}
+          ${fld("nombre", "Nombre", { autocomplete: "given-name", readOnly: true })}
+          ${fld("apellido", "Apellido", { autocomplete: "family-name", readOnly: true })}
+          ${fld("dni", "DNI / CUIT", { inputmode: "numeric", placeholder: "Solo números", full: true, readOnly: true })}
+          ${fld("tel", "Teléfono / WhatsApp", { type: "tel", autocomplete: "tel", placeholder: "Ej: 3537 51-3148", readOnly: true })}
+          ${fld("email", "Correo electrónico", { type: "email", autocomplete: "email", readOnly: true })}
         </div>
-        <p class="text-stone text-xs mt-3">Usamos estos datos para identificar tu pedido y asociarlo a tu cuenta. No se realiza ningún cobro online.</p>${err}`;
+        <p class="text-stone text-xs mt-3">Usamos los datos de tu cuenta del Club. Si necesitás actualizarlos, entrá a <a class="text-gold-soft underline" href="club-clientes.html">Mis datos</a>. Pagás en el local al retirar.</p>${err}`;
       foot.innerHTML = `<button type="button" id="co-back" class="rounded-full border border-gold/40 px-5 py-3 text-gold-soft text-sm">Volver al carrito</button><button type="button" id="co-next" class="btn-press flex-1 rounded-full bg-gold px-5 py-3 text-wine-black font-medium">Continuar</button>`;
     } else if (co.step === 2) {
       co.f.entrega = 'retiro';
@@ -2561,15 +2569,20 @@ const validIdentity=value=>{const d=String(value||'');if(/^\d{7,8}$/.test(d))ret
       }
       window.clubcitoName = profileCache.data?.nombre?.trim().split(/\s+/)[0] || window.clubcitoName || '';
       const d = profileCache.data || {}, parts = String(u.displayName || "").trim().split(/\s+/);
-      const set = (k, v) => { if (v && !String(co.f[k] || "").trim()) co.f[k] = String(v); };
+      const set = (k, v) => { co.f[k] = String(v || ""); };
       set("nombre", d.nombre || parts[0]); set("apellido", d.apellido || parts.slice(1).join(" "));
       set("dni", d.dni); set("tel", d.telefono); set("email", u.email || d.email);
       if (co.open && co.step === 1 && !co.order) renderCheckout();
     } catch (e) { console.warn("[autocompletar]", e); }
   }
 
+  function continueAfterLogin(action) {
+    try { sessionStorage.setItem("cda_pending_web_action", action); } catch (_) {}
+    location.assign("acceso.html?modo=login&origen=catalogo");
+  }
   function openCheckout() {
     if (!cart.length) return;
+    if (!auth?.currentUser) { continueAfterLogin("checkout"); return; }
     if(co.busy)return; co.open = true; co.step = 1; co.order = null; co.error = ""; co.busy = false;
     closeCart();
     if (co.f.cp === "2550" && !String(co.f.localidad || "").trim()) co.f.localidad = "Bell Ville";
@@ -2693,10 +2706,6 @@ const validIdentity=value=>{const d=String(value||'');if(/^\d{7,8}$/.test(d))ret
   }
 
 
-  async function trackOrderCompatible(payload) {
-    try { return await httpsCallable(functions,'trackPickupOrder')(payload); }
-    catch(e) { if (e.code !== 'functions/not-found') throw e; return httpsCallable(functions,'cdaTrackLegacyOrder')(payload); }
-  }
   const pendingRequests = new Map();
   async function requestSignature(value) {const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(value)));return [...new Uint8Array(bytes)].map(x=>x.toString(16).padStart(2,'0')).join('');}
   function stableRequest(kind, value) {
@@ -2809,7 +2818,7 @@ const validIdentity=value=>{const d=String(value||'');if(/^\d{7,8}$/.test(d))ret
 
   function renderSuccess(body, foot) {
     const o = co.order;
-    body.innerHTML = `<div class="pickup-card"><span class="pickup-icon">✓</span><h3>¡Recibimos tu pedido!</h3><p>Guardá tu código <strong>#${esc(o.code)}</strong></p><p>Total: <strong>${fmt(o.total)}</strong> · Pago en el local</p><p>Está pendiente de confirmación. Esperá nuestro aviso antes de retirar en Córdoba 1309, Bell Ville.</p><p>Podés consultar el estado con el código y tu DNI en “Seguí tu pedido”.</p><a href="club-clientes.html">Ver mi Club de Clientes ↗</a></div>`;
+    body.innerHTML = `<div class="pickup-card"><span class="pickup-icon">✓</span><h3>¡Recibimos tu pedido!</h3><p>Guardá tu código <strong>#${esc(o.code)}</strong></p><p>Total: <strong>${fmt(o.total)}</strong> · Pago en el local</p><p>Está pendiente de confirmación. Esperá nuestro aviso antes de retirar en Córdoba 1309, Bell Ville.</p><p>Podés consultar este pedido con tu DNI en «Mis pedidos».</p><a href="club-clientes.html">Ver mi Club de Clientes ↗</a></div>`;
     foot.innerHTML = `<a class="rounded-full border border-gold/40 px-5 py-3 text-gold-soft" href="https://wa.me/${WA}?text=${encodeURIComponent('¡Hola! Soy '+o.cliente.nombre+'. Quiero consultar mi pedido #'+o.code+' para retirar y pagar en el local.')}" target="_blank" rel="noopener">Consultar por WhatsApp</a><button id="co-done" type="button" class="rounded-full bg-gold px-5 py-3 text-wine-black">Seguir comprando</button>`;
   }
 
@@ -2817,86 +2826,64 @@ const validIdentity=value=>{const d=String(value||'');if(/^\d{7,8}$/.test(d))ret
    *  SEGUÍ TU ENVÍO (#CDA-XXXXXX + DNI) con progreso en vivo
    * ============================================================ */
   const trackModal = $("track-modal");
-  let trackUnsub = null;
+  let historyRequest = 0;
   function openTrack() {
-    $("track-msg").textContent = ""; $("track-result").innerHTML = "";
-    let last = ""; try { last = localStorage.getItem("cda_last_order") || ""; } catch (_) {}
-    if (last && !$("track-code").value) $("track-code").value = last;
+    historyRequest++;
+    $("track-btn").disabled = false;
+    $("track-msg").textContent = auth?.currentUser ? "" : "Iniciá sesión para ver tu historial.";
+    $("track-result").replaceChildren();
     openModal(trackModal);
-    setTimeout(() => { try { ($("track-code").value ? $("track-dni") : $("track-code")).focus(); } catch (_) {} }, 50);
+    setTimeout(() => $("track-dni").focus(), 50);
   }
   function closeTrack() {
-    if (trackUnsub) { try { trackUnsub(); } catch (_) {} trackUnsub = null; }
+    historyRequest++;
     closeModal(trackModal);
   }
   $("track-close").addEventListener("click", closeTrack);
-  trackModal.addEventListener("click", (e) => { if (e.target === trackModal) closeTrack(); });
-  $("track-dni").addEventListener("input", (e) => { const c = e.target.value.replace(/\D/g, "").slice(0, 11); if (c !== e.target.value) e.target.value = c; });
-
-  function trackStage(d) {
-    const e = String(d.estado || "").toLowerCase();
-    if (["entregado", "retirado"].includes(e)) return 4;
-    if (["listo_retiro", "listo", "en_camino", "despachado", "enviado"].includes(e)) return 3;
-    if (["preparando", "en_preparacion"].includes(e)) return 2;
-    if (["pago_confirmado", "pagado", "confirmado", "acreditado"].includes(e)) return 1;
-    return 0;
-  }
-  function normTrack(d) {
-    if (d && (d.tipoEntrega !== undefined || d.dniHash !== undefined)) {
-      return { estado: d.estado, envio: { tipo: ({cadeteria:'domicilio_local',andreani:'nacional',via_cargo:'nacional'})[d.tipoEntrega] || d.tipoEntrega, transportista: d.transporte }, guia: d.codigoSeguimiento, montoTransferencia: d.montoTransferencia, total: d.montoTransferencia, items: [] };
-    }
-    return d;
-  }
-  function renderTrack(d, code) {
-    d = normTrack(d);
-    const tipo = d.envio && d.envio.tipo, est = String(d.estado || "").toLowerCase();
-    const steps = ["Pedido recibido", d.backendVersion === "pickup-v1" ? "Pedido aceptado" : "Pago acreditado", "Preparando", tipo === "nacional" ? "Despachado" : tipo === "domicilio_local" ? "En camino" : "Listo para retirar", tipo === "retiro" || !tipo ? "Retirado" : "Entregado"];
-    const cur = trackStage(d);
-    const cancelled = ["cancelado", "vencido"].includes(est);
-    const guia = d.guia || (d.envio && d.envio.guia) || d.trackingNumber || "";
-    const carrier = (d.envio && d.envio.transportista) || d.transportista || "";
-    const items = Array.isArray(d.items) ? d.items : [];
-    const statusTxt = cancelled ? (est === "vencido" ? "Pedido vencido" : "Pedido cancelado") : cur === 0 ? (est === "pendiente_cotizacion" ? "Estamos cotizando tu envío" : d.backendVersion === "pickup-v1" ? "Pendiente de confirmación del local" : "Esperando tu transferencia") : steps[cur];
-    $("track-result").innerHTML = `
-      <div class="rounded-xl border border-gold/20 bg-wine-black/30 p-4 sm:p-5">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
-          <p class="text-cream font-medium">Pedido <span class="tracking-wider">#${esc(code)}</span></p>
-          <span class="text-xs rounded-full border px-3 py-1 ${cancelled ? "border-garnet-light/60 text-red-300 bg-garnet/20" : "border-gold/40 text-gold-soft bg-gold/10"}">${esc(statusTxt)}</span>
-        </div>
-        ${cancelled ? "" : `<div class="trk" role="list" aria-label="Progreso del pedido">${steps.map((l, i) => `<div class="trk-step ${i < cur ? "done" : i === cur ? "cur" : ""} ${i === cur && cur === 4 ? "done" : ""}" role="listitem"><div class="trk-dot">${i < cur || (i === cur && cur === 4) ? "✓" : i + 1}</div>${esc(l)}</div>`).join("")}</div>`}
-        ${cur === 0 && !cancelled && est !== "pendiente_cotizacion" ? `<p class="mt-5 text-xs text-stone">${d.backendVersion === "pickup-v1" ? "El equipo está revisando tu pedido. Pagás en el local al retirar." : "Todavía no registramos tu transferencia."} Podés volver a consultar el estado con tu código y DNI.</p>` : ""}
-      </div>
-      ${guia ? `<div class="mt-4 rounded-xl border border-gold/25 bg-gold/5 p-4 flex items-center justify-between gap-3"><div class="min-w-0"><p class="text-stone text-xs">Guía de seguimiento${carrier ? " · " + esc(carrier) : ""}</p><p class="text-cream text-sm break-all">${esc(guia)}</p></div><button type="button" data-copy="${esc(guia)}" class="shrink-0 rounded-full border border-gold/40 px-3 py-1.5 text-gold-soft text-xs">Copiar guía</button></div>` : ""}
-      <div class="mt-4 rounded-xl border border-gold/15 p-4 text-sm">
-        <ul class="space-y-1.5 mb-3">${items.map((it) => `<li class="flex justify-between gap-3"><span class="text-stone">${esc(it.qty)} × ${esc(it.titulo)}</span></li>`).join("")}</ul>
-        <div class="hairline mb-3"></div>
-        <div class="flex justify-between"><span class="text-stone">Total</span><span class="text-gold-soft font-display text-xl">${d.montoTransferencia == null && d.total == null ? "A cotizar" : fmt2(d.montoTransferencia ?? d.total)}</span></div>
-        ${d.envio && d.envio.tipo ? `<p class="text-xs text-stone mt-2">${tipo === "retiro" ? "Retiro en Córdoba 1309, Bell Ville" : tipo === "domicilio_local" ? "Envío a domicilio en Bell Ville" : "Envío nacional" + (carrier ? " · " + esc(carrier) : "")}</p>` : ""}
-      </div>`;
-  }
-  $("track-form").addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const msg = $("track-msg"), btn = $("track-btn");
-    msg.textContent = "";
-    let c = String($("track-code").value || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
-    if (c.startsWith("CDA")) c = c.slice(3);
-    const dni = digits($("track-dni").value);
-    if (c.length < 4) { msg.textContent = "Ingresá el código de tu pedido (ej: #CDA-AB12CD)."; return; }
-    if (dni.length < 7) { msg.textContent = "Ingresá el DNI / CUIT con el que hiciste la compra."; return; }
-    if (!db) { msg.textContent = "No hay conexión con el servidor. Recargá la página."; return; }
-    const code = "CDA-" + c, ref = doc(db, "seguimiento", code);
-    btn.disabled = true; btn.textContent = "Buscando…";
-    if (trackUnsub) { try { trackUnsub(); } catch (_) {} trackUnsub = null; }
+  trackModal.addEventListener("click", e => { if (e.target === trackModal) closeTrack(); });
+  $("track-dni").addEventListener("input", e => { e.target.value = digits(e.target.value).slice(0,11); });
+  async function showHistory(dni, cursor) {
+    const id = ++historyRequest, results = $("track-result"), message = $("track-msg"), button = $("track-btn");
+    const user = auth.currentUser;
+    button.disabled = true;
+    message.textContent = "Buscando…";
+    if (!cursor) results.replaceChildren();
     try {
-      const result=await trackOrderCompatible({code,dni});
-      if(!result.data?.order)throw new Error('Pedido no encontrado');
-      renderTrack(result.data.order,code);
-      msg.textContent='Estado actualizado. Volvé a buscar para consultar novedades.';
-    } catch (err) {
-      console.warn("[seguimiento]", err);
-      $("track-result").innerHTML = "";
-      msg.textContent = err && err.message === "timeout" ? "La conexión está lenta. Intentá de nuevo." : "No encontramos un pedido con esos datos. Revisá el código y el DNI.";
-    } finally { btn.disabled = false; btn.textContent = "Buscar"; }
+      const endpoint = httpsCallableFromURL(functions,"https://club-del-anfitrion-api-8a6f1.netlify.app/.netlify/functions/cuentas?op=cdaOrderHistory");
+      const {data} = await endpoint({dni,cursor});
+      if (id !== historyRequest || auth.currentUser?.uid !== user.uid) return;
+      message.textContent = "";
+      if (!data.orders.length && !cursor) { message.textContent = "Todavía no hay compras registradas en tu cuenta."; return; }
+      for (const order of data.orders) {
+        const row = document.createElement("button");
+        row.type = "button";
+        row.className = "block w-full text-left mb-2 rounded-xl border border-gold/30 px-4 py-3 hover:bg-gold/10";
+        const title = document.createElement("strong");
+        title.textContent = "#" + (order.codigoRetiro || order.id) + " · " + (orderStatus[order.estado] || order.estado || "Pedido");
+        const summary = document.createElement("span");
+        summary.className = "block text-sm text-stone";
+        summary.textContent = (order.items || []).map(item => item.titulo).filter(Boolean).join(", ") || "Ver detalle de la operación";
+        row.append(title,summary);
+        row.addEventListener("click",()=>{closeTrack();showOrderDetail(order);});
+        results.append(row);
+      }
+      if (data.next) {
+        const next = document.createElement("button");
+        next.type = "button"; next.className = "mt-2 rounded-full border border-gold/40 px-4 py-2"; next.textContent = "Ver más compras";
+        next.onclick=()=>{next.remove();showHistory(dni,data.next);};
+        results.append(next);
+      }
+    } catch(error) {
+      if(id === historyRequest) message.textContent = error.code?.startsWith("functions/") && error.code !== "functions/internal"
+        ? error.message : "No pudimos consultar tus pedidos. Intentá de nuevo.";
+    } finally { if(id === historyRequest) button.disabled=false; }
+  }
+  $("track-form").addEventListener("submit", e=>{
+    e.preventDefault();
+    const dni=digits($("track-dni").value);
+    if(!/^([0-9]{7,8}|[0-9]{11})$/.test(dni)){ $("track-msg").textContent="Ingresá el DNI o CUIT de tu cuenta."; return; }
+    if(!auth?.currentUser){continueAfterLogin("history");return;}
+    showHistory(dni);
   });
 
   /* Botones del pie del checkout */
@@ -3272,6 +3259,13 @@ const validIdentity=value=>{const d=String(value||'');if(/^\d{7,8}$/.test(d))ret
     }
     renderAuthState(user);
     window.clubcitoName = user?.displayName?.trim().split(/\s+/)[0] || "";
+    if (user) {
+      let action;
+      try { action=sessionStorage.getItem("cda_pending_web_action"); sessionStorage.removeItem("cda_pending_web_action"); } catch (_) {}
+      if (action === "checkout") openCheckout();
+      if (action === "history") openTrack();
+    }
+
     renderCart();
     if (user && co.open && co.step === 1 && !co.order) fillFromProfile();
   });
@@ -3333,6 +3327,42 @@ const validIdentity=value=>{const d=String(value||'');if(/^\d{7,8}$/.test(d))ret
       if (heading) { heading.tabIndex = -1; heading.focus({ preventScroll: true }); }
     }
   });
+  function clubcitoCatalog() {
+    return S.products.filter(p => p.titulo).map(p => ({
+      id:p.id, titulo:p.titulo, categoria:p.categoria || "", bodega:p.bodega || "",
+      precio:payPrice(p), disponible:isAvailable(p), imagen:getImages(p)[0] || "",
+    }));
+  }
+  document.addEventListener("clubcito:add", event => {
+    event.detail.added = addToCart(event.detail.id);
+  });
+  document.addEventListener("clubcito:checkout", () => openCheckout());
+  document.addEventListener("clubcito:local", event => {
+    const query=norm(event.detail.message);
+    if (/compart|mandar mi carrito|enviar mi carrito/.test(query) && /carrito|pedido/.test(query)) {
+      const lines=cartLines();
+      if (!lines.length) { event.detail.result={reply:"Tu carrito está vacío. Podés elegir productos del catálogo y después te ayudo a compartirlo."};return; }
+      event.detail.result={reply:"Preparé el enlace con los productos y cantidades de tu carrito. La otra persona podrá elegir si los agrega.",share:sharedCartWhatsApp(lines)};
+      return;
+    }
+    if (/compar|diferencia entre/.test(query)) {
+      const catalog=clubcitoCatalog();
+      const matches=catalog.filter(p=>norm(p.titulo).length>=4 && query.includes(norm(p.titulo)));
+      event.detail.result={reply:catalog.length?"Compará precio y disponibilidad de dos productos del catálogo.":"El catálogo todavía está cargando. Intentá nuevamente.",compare:catalog,selected:matches.slice(0,2).map(p=>p.id)};
+      return;
+    }
+    if (/finalizar|confirmar|hacer (el|mi|un) pedido|ver (el|mi) carrito/.test(query) && cartLines().length) {
+      event.detail.result={reply:"Tenés "+cartLines().reduce((sum,row)=>sum+row.item.qty,0)+" unidades en tu carrito. Podés confirmar el pedido para retirar y pagar en el local.",checkout:true};
+      return;
+    }
+    if (/comprar|agregar|armar.*carrito/.test(query)) {
+      const catalog=clubcitoCatalog();
+      const stop=new Set(["quiero","comprar","agregar","armar","carrito","productos","podrias","ayudame","ayuda","para","puedo"]);
+      const words=query.match(/[a-z0-9]{3,}/g)?.filter(word=>!stop.has(word)) || [];
+      const matches=catalog.filter(p=>words.length && words.every(word=>norm(p.titulo+" "+p.categoria+" "+p.bodega).includes(word))).slice(0,4);
+      if(matches.length) event.detail.result={reply:"Encontré estas opciones. Elegí cuál sumar al carrito.",products:matches};
+    }
+  });
   document.documentElement.dataset.clubcitoBridge = "1";
 
   setInterval(()=>{if(cartOpen||co.open){if(co.coupon?.venceMs && co.coupon.venceMs<=Date.now()){const code=co.coupon.codigo;co.coupon=null;getDoc(doc(db,'cupones',code)).then(snap=>{co.couponMsg=evalCoupon(code,snap).msg;renderCart();refreshCheckoutIfOpen();}).catch(()=>{});}}},30000);
@@ -3383,8 +3413,8 @@ const validIdentity=value=>{const d=String(value||'');if(/^\d{7,8}$/.test(d))ret
     const ENDPOINT = 'https://clubcito-chat.bauuorodaa.workers.dev/';
     const TIMEOUT_MS = 32000, MAX_MESSAGE = 800, MAX_REPLY = 1800;
     const history = [];
-    let open = false, busy = false, active = null, sequence = 0, stick = true, lastConnection = 'ready';
-    const suggestions = ['¿Qué productos hay disponibles?', '¿Hay cupones disponibles?', 'Busco vino tinto', 'Consultar precios'];
+    let open = false, busy = false, active = null, sequence = 0, stick = true, lastConnection = 'ready', greeted = false;
+    const suggestions = ['Quiero comprar vino tinto', 'Comparar productos', 'Compartir mi carrito', '¿Hay cupones disponibles?'];
     const modalIds = ['age-gate', 'cart-modal', 'checkout-modal', 'track-modal', 'detail-modal', 'image-lightbox', 'auth-modal', 'register-success-modal', 'drawer'];
     const node = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = text; return n; };
     function blocked() {
@@ -3420,6 +3450,14 @@ const validIdentity=value=>{const d=String(value||'');if(/^\d{7,8}$/.test(d))ret
       el.fab.setAttribute('aria-hidden', String(open));
       el.fab.inert = open;
       if (open) {
+        if (!greeted) {
+          const hour=Number(new Intl.DateTimeFormat('es-AR',{hour:'numeric',hourCycle:'h23',timeZone:'America/Argentina/Cordoba'}).format(new Date()));
+          const greeting=hour<12?'Buenos días':hour<20?'Buenas tardes':'Buenas noches';
+          const name=window.clubcitoName;
+          const welcome=node('div','cda-turn');
+          bubble(`${greeting}${name ? ', '+name : ''}. Soy Clubcito. Puedo ayudarte a elegir, comparar productos y armar o compartir tu carrito. ¿Qué estás buscando?`,'bot',welcome);
+          el.msgs.appendChild(welcome);greeted=true;
+        }
         syncViewport();
         el.input.focus({ preventScroll: true });
         scrollLatest();
@@ -3485,7 +3523,19 @@ const validIdentity=value=>{const d=String(value||'');if(/^\d{7,8}$/.test(d))ret
           if (event.defaultPrevented) setOpen(false, false);
           else el.feedback.textContent = 'La ficha todavía no está disponible. Buscá el producto en el catálogo o intentá cuando termine de cargar.';
         });
-        wrap.appendChild(button);
+        const row = node('div','cda-turn');
+        row.appendChild(button);
+        if (p.disponible !== false) {
+          const add = node('button','cda-retry','Agregar al carrito');
+          add.type = 'button';
+          add.addEventListener('click',()=>{
+            const detail={id:p.id,added:false};
+            document.dispatchEvent(new CustomEvent("clubcito:add",{detail}));
+            el.feedback.textContent=detail.added ? p.titulo+" se agregó al carrito." : "No pude agregarlo. Revisá la disponibilidad en la ficha.";
+          });
+          row.appendChild(add);
+        }
+        wrap.appendChild(row);
       }
       turn.appendChild(wrap);
     }
@@ -3531,6 +3581,43 @@ const validIdentity=value=>{const d=String(value||'');if(/^\d{7,8}$/.test(d))ret
       history.push({ role: 'user', text: message }, { role: 'model', text: reply });
       while (history.length > 8 || history.reduce((sum, h) => sum + h.text.length, 0) > 8000) history.splice(0, 2);
     }
+    function presentLocal(result, message) {
+      const turn=newTurn(message);
+      bubble(result.reply,'bot',turn);
+      if(result.products) renderProducts(result.products,turn);
+      if(result.share){
+        const link=node('a','cda-retry','Compartir por WhatsApp');
+        link.href=result.share;link.target='_blank';link.rel='noopener noreferrer';turn.appendChild(link);
+      }
+      if(result.checkout){
+        const button=node('button','cda-retry','Revisar y confirmar pedido');
+        button.type='button';button.onclick=()=>{setOpen(false,false);document.dispatchEvent(new Event('clubcito:checkout'));};
+        turn.appendChild(button);
+      }
+      if(result.compare?.length){
+        const box=node('div','cda-turn'), a=node('select','cda-retry'), b=node('select','cda-retry');
+        const output=node('p','cda-bubble bot');
+        [a,b].forEach((select,i)=>{
+          select.setAttribute('aria-label',i===0?'Primer producto':'Segundo producto');
+          const prompt=node('option','',i===0?'Elegí el primer producto':'Elegí el segundo producto');
+          prompt.value='';select.append(prompt,...result.compare.map(p=>{
+            const option=node('option','',p.titulo);option.value=p.id;return option;
+          }));
+          select.value=result.selected?.[i]||'';
+        });
+        function compare(){
+          const first=result.compare.find(p=>p.id===a.value), second=result.compare.find(p=>p.id===b.value);
+          const describe=p=>p.titulo+" · "+(p.precio==null?"Consultar precio":new Intl.NumberFormat("es-AR",{style:"currency",currency:"ARS",maximumFractionDigits:0}).format(p.precio))+" · "+(p.disponible?"Disponible":"Sin stock");
+          output.textContent=!first||!second ? 'Elegí dos productos.' : first.id===second.id ? 'Elegí dos productos distintos.' : [first,second].map(describe).join('\n');
+        }
+        a.onchange=b.onchange=compare;box.append(a,b,output);turn.appendChild(box);compare();
+      }
+      saveHistory(message,result.reply);
+      scrollLatest();
+    }
+    function withoutGreeting(reply) {
+      return reply.replace(/^(?:[¡!¿\s]*(?:hola|buenos d[ií]as|buenas tardes|buenas noches)(?=[\s!¡,.:?]|$)[!,.:\s]*)+/i,"").trim() || "¿En qué más te ayudo?";
+    }
     async function ask(raw, retryTurn = null) {
       // Aceptar atómicamente antes de modificar campo, burbujas o sugerencias.
       if (busy) return false;
@@ -3538,6 +3625,13 @@ const validIdentity=value=>{const d=String(value||'');if(/^\d{7,8}$/.test(d))ret
       if (raw.length > MAX_MESSAGE) { el.feedback.textContent = 'La consulta puede tener hasta 800 caracteres. Acortala para enviarla.'; return false; }
       if (navigator.onLine === false) { el.feedback.textContent = 'No hay conexión de red. Tu mensaje sigue en el campo.'; connection('offline'); return false; }
       const message = raw.trim();
+      const local = {message};
+      document.dispatchEvent(new CustomEvent('clubcito:local',{detail:local}));
+      if (local.result && !retryTurn) {
+        el.input.value='';el.feedback.textContent='';
+        presentLocal(local.result,message);
+        return true;
+      }
       setBusy(true); el.feedback.textContent = '';
       // Un reintento solo corresponde al último turno fallido. Los anteriores conservan su aviso.
       el.msgs.querySelectorAll('.cda-retry').forEach(b => b.remove());
@@ -3555,8 +3649,9 @@ const validIdentity=value=>{const d=String(value||'');if(/^\d{7,8}$/.test(d))ret
           body: JSON.stringify({ message, profile: {name: window.clubcitoName || ""}, history: history.map(h => ({ ...h })) }), signal: controller.signal, credentials: 'omit', cache: 'no-store', redirect: 'error' });
         const data = await readResponse(res, controller.signal);
         if (active?.id !== id || controller.signal.aborted) throw clientError('REQUEST_CANCELLED', 'Se canceló la consulta.');
-        saveHistory(message, data.reply); indicator.remove();
-        bubble(data.reply, 'bot', turn); renderProducts(data.products, turn);
+        const reply=withoutGreeting(data.reply);
+        saveHistory(message, reply); indicator.remove();
+        bubble(reply, 'bot', turn); renderProducts(data.products, turn);
         connection('success'); scrollLatest();
       } catch (error) {
         if (active?.id !== id) return false;
@@ -3606,8 +3701,6 @@ const validIdentity=value=>{const d=String(value||'');if(/^\d{7,8}$/.test(d))ret
     const observer = new MutationObserver(syncOverlays);
     observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
     modalIds.forEach(id => { const target = document.getElementById(id); if (target) observer.observe(target, { attributes: true, attributeFilter: ['class', 'hidden', 'aria-hidden'] }); });
-    const welcome = node('div', 'cda-turn');
-    bubble('¡Hola! Soy Clubcito. Te ayudo con productos, precios, stock y cupones disponibles del Club. ¿Qué estás buscando?', 'bot', welcome); el.msgs.appendChild(welcome);
     suggestions.forEach(q => { const b = node('button', '', q); b.type = 'button'; b.addEventListener('click', () => { if (!busy) void ask(q); }); el.suggest.appendChild(b); });
     syncViewport(); syncOverlays(); setBusy(false); connection('ready'); setOpen(false, false);
   }

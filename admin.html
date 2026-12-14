@@ -265,6 +265,18 @@
 
       <!-- PEDIDOS -->
       <section id="sec-pedidos" class="hidden space-y-5">
+        <details id="store-sale" class="order-card p-5">
+          <summary class="cursor-pointer font-display text-xl">Cargar venta del local</summary>
+          <form id="store-sale-form" class="mt-4 space-y-3">
+            <label class="block">DNI / CUIT del socio <input name="dni" required inputmode="numeric" maxlength="13" class="block rounded-xl border px-3 py-2"></label>
+            <div id="store-sale-items" class="space-y-2"></div>
+            <button id="store-sale-add" type="button" class="rounded-full border px-4 py-2">Agregar producto</button>
+            <label class="block">Medio de pago <select name="payment" required class="block rounded-xl border px-3 py-2"><option value="">Elegí un medio</option><option value="efectivo">Efectivo</option><option value="transferencia">Transferencia</option><option value="debito">Débito</option><option value="credito">Crédito</option><option value="qr">QR</option><option value="otro">Otro</option></select></label>
+            <button type="submit" class="rounded-full bg-wine px-5 py-2 text-white">Registrar venta y acreditar puntos</button>
+            <p id="store-sale-result" role="status"></p>
+          </form>
+        </details>
+
         <div class="flex flex-col sm:flex-row gap-3 sm:items-center">
           <input type="search" id="ped-search" placeholder="Buscar por #CDA-XXXX, nombre, apellido o DNI…"
                  class="flex-1 rounded-full bg-white border border-black/10 px-5 py-2.5 text-sm focus:border-gold shadow-soft">
@@ -744,7 +756,7 @@
     increment, limit, runTransaction, Timestamp
   } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
 
-  import {getFunctions, httpsCallable} from "https://www.gstatic.com/firebasejs/10.12.5/firebase-functions.js";
+  import {getFunctions, httpsCallable, httpsCallableFromURL} from "https://www.gstatic.com/firebasejs/10.12.5/firebase-functions.js";
   import {hasVerifiedSession} from "./firebase-session.js";
   const firebaseConfig = {
     apiKey: "AIzaSyALsNxhMyC-GSQULpcj3CpwbDr81alvC0M",
@@ -759,7 +771,10 @@
   const app = initializeApp(firebaseConfig);
   const auth = getAuth(app);
   const db = getFirestore(app);
-  const pickupAction = httpsCallable(getFunctions(app,"us-central1"),"managePickupOrder");
+  const netlifyOrders = name => httpsCallableFromURL(getFunctions(app,"us-central1"),
+    "https://club-del-anfitrion-api-8a6f1.netlify.app/.netlify/functions/cuentas?op=" + name);
+  const pickupAction = netlifyOrders("managePickupOrder");
+  const storeSale = netlifyOrders("cdaRegisterStoreSale");
 
   const CLOUDINARY_CLOUD_NAME = "wb9mhrpv";
   const CLOUDINARY_UPLOAD_PRESET = "ClubDelAnfitrion";
@@ -1159,13 +1174,17 @@
     const buttons=(actions[p.estado]||[]).map(([a,t])=>`<button data-pickup="${a}" data-order="${esc(p.id)}">${t}</button>`).join('');
     const payable=['confirmado','preparando','listo_retiro'].includes(p.estado)&&p.pagoEstado!=='pagado';
     const cancelable=['pendiente_confirmacion','confirmado','preparando','listo_retiro'].includes(p.estado)&&p.pagoEstado!=='pagado';
-    return `<article class="order-card pickup-admin"><div class="pickup-head"><div><small>RETIRO EN EL LOCAL</small><h3>#${esc(p.codigoRetiro||p.id)}</h3></div><span>${esc(labels[p.estado]||p.estado)}</span></div><p>${esc(p.cliente?.nombre||'Cliente')} · ${esc(p.cliente?.telefono||'')}</p><p>${(p.items||[]).map(i=>esc(i.titulo)+' × '+Number(i.qty)).join(' · ')}</p><strong>${money(p.total)}</strong><p>Pago: ${p.pagoEstado==='pagado'?'Recibido':'Pendiente, al retirar'} · Puntos acreditados: ${Number(p.puntosAcreditados)||0}</p>${p.motivoCancelacion?`<p class="pickup-alert">${p.estado==='cancelado'?'Cancelado':'Solicitud de cancelación'}: ${esc(p.motivoCancelacion)}</p>`:''}<div class="pickup-actions">${buttons}${payable?`<button data-pickup="pagar" data-order="${esc(p.id)}">Registrar pago recibido</button>`:''}${cancelable?`<button data-cancel="${esc(p.id)}">Cancelar pedido</button>`:''}<button data-wa="${esc(p.id)}">WhatsApp</button></div></article>`;
+    return `<article class="order-card pickup-admin"><div class="pickup-head"><div><small>RETIRO EN EL LOCAL</small><h3>#${esc(p.codigoRetiro||p.id)}</h3></div><span>${esc(labels[p.estado]||p.estado)}</span></div><p>${esc(p.cliente?.nombre||'Cliente')} · ${esc(p.cliente?.telefono||'')}</p><p>${(p.items||[]).map(i=>esc(i.titulo)+' × '+Number(i.qty)).join(' · ')}</p><strong>${money(p.total)}</strong><p>Pago: ${p.pagoEstado==='pagado'?'Recibido':'Pendiente, al retirar'} · Puntos acreditados: ${Number(p.puntosAcreditados)||0}</p>${p.motivoCancelacion?`<p class="pickup-alert">${p.estado==='cancelado'?'Cancelado':'Solicitud de cancelación'}: ${esc(p.motivoCancelacion)}</p>`:''}<div class="pickup-actions">${buttons}${payable?`<label>Medio de pago <select data-pickup-payment="${esc(p.id)}"><option value="">Elegí un medio</option><option value="efectivo">Efectivo</option><option value="transferencia">Transferencia</option><option value="debito">Débito</option><option value="credito">Crédito</option><option value="qr">QR</option><option value="otro">Otro</option></select></label><button data-pickup="pagar" data-order="${esc(p.id)}">Registrar pago recibido</button>`:''}${cancelable?`<button data-cancel="${esc(p.id)}">Cancelar pedido</button>`:''}<button data-wa="${esc(p.id)}">WhatsApp</button></div></article>`;
   }
   document.getElementById('pedidos-list').addEventListener('click',async e=>{
     const b=e.target.closest('[data-pickup]');if(!b||b.disabled)return;
-    if(b.dataset.pickup==='pagar'&&!confirm('¿Recibiste el pago completo? Esto acredita puntos al socio.'))return;
+    const metodoPago=b.closest('article')?.querySelector('[data-pickup-payment]')?.value;
+    if(b.dataset.pickup==='pagar'){
+      if(!metodoPago){toast('Elegí el medio de pago.','error');return;}
+      if(!confirm('¿Recibiste el pago completo? Esto acredita puntos al socio.'))return;
+    }
     b.disabled=true;
-    try{await pickupAction({id:b.dataset.order,action:b.dataset.pickup});toast('Pedido actualizado');}
+    try{await pickupAction({id:b.dataset.order,action:b.dataset.pickup,metodoPago});toast('Pedido actualizado');}
     catch(err){toast(err.message||'No pudimos actualizar el pedido','error');}
     finally{b.disabled=false;}
   });
@@ -1201,6 +1220,46 @@
       tx.set(doc(collection(db,'auditoria_admin')),{pedidoId:id,operador:auth.currentUser.uid,antes:{estado:p.estado||null,codigoSeguimiento:p.codigoSeguimiento||null},cambios:fields,creadoEn:serverTimestamp()});
     });
   }
+  const storeForm = document.getElementById('store-sale-form');
+  const storeItems = document.getElementById('store-sale-items');
+  const storeResult = document.getElementById('store-sale-result');
+  let saleRequest;
+  function addStoreProduct() {
+    const row = document.createElement('div');
+    row.className = 'flex gap-2 items-center flex-wrap';
+    row.innerHTML = '<select name="producto" aria-label="Producto vendido" required class="rounded-xl border px-3 py-2"><option value="">Elegí el producto</option></select><input name="cantidad" aria-label="Cantidad" type="number" min="1" max="99" value="1" required class="w-20 rounded-xl border px-3 py-2"><button type="button" class="rounded-full border px-3 py-2">Quitar</button>';
+    const select = row.querySelector('select');
+    const catalog = products.filter(p => p.titulo && !p.oculto && !p.oculta && !p.archivado)
+      .sort((a,b) => a.titulo.localeCompare(b.titulo,'es'));
+    select.append(...catalog.map(p => new Option(p.titulo,p.id)));
+    row.querySelector('button').onclick = () => row.remove();
+    storeItems.append(row);
+  }
+  document.getElementById('store-sale').addEventListener('toggle',e=>{
+    if(e.currentTarget.open && !storeItems.children.length) addStoreProduct();
+  });
+  document.getElementById('store-sale-add').onclick = addStoreProduct;
+  storeForm.addEventListener('submit',async e=>{
+    e.preventDefault();
+    const button = storeForm.querySelector('[type=submit]');
+    if (button.disabled) return;
+    const data = new FormData(storeForm);
+    const quantities = data.getAll('cantidad');
+    const items = data.getAll('producto').map((id,i)=>({id,qty:Number(quantities[i])}));
+    if (!items.length) { storeResult.textContent='Agregá los productos vendidos.';return; }
+    const payload={dni:data.get('dni'),metodoPago:data.get('payment'),items};
+    const signature=JSON.stringify(payload);
+    if(saleRequest?.signature!==signature) saleRequest={signature,id:crypto.randomUUID()};
+    if (!confirm('¿Registrar esta compra presencial como abonada?')) return;
+    storeResult.textContent='Registrando venta…';button.disabled=true;
+    try{
+      const {data:result}=await storeSale({...payload,clientRequestId:saleRequest.id});
+      storeResult.textContent='Venta registrada · #'+result.codigo+' · '+money(result.total);
+      storeForm.reset();storeItems.replaceChildren();saleRequest=null;addStoreProduct();
+      document.getElementById('ped-filter').value='entregado';renderPedidos();
+    }catch(error){storeResult.textContent=error.message||'No pudimos registrar la venta.';}
+    finally{button.disabled=false;}
+  });
   document.getElementById("ped-search").addEventListener("input", renderPedidos);
   document.getElementById("ped-filter").addEventListener("change", renderPedidos);
 

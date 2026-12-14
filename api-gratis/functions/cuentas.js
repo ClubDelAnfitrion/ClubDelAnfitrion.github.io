@@ -14,12 +14,14 @@ const httpStatuses = {
   'invalid-argument': 400,
   'unauthenticated': 401,
   'not-found': 404,
+  'permission-denied': 403,
   'already-exists': 409,
   'failed-precondition': 400,
   'resource-exhausted': 429,
   'unavailable': 503,
 };
-const allowedOperations = new Set(['cdaVerificationEmailJs', 'cdaSaveMemberProfile']);
+const accountOperations = new Set(['cdaVerificationEmailJs', 'cdaSaveMemberProfile']);
+const orderOperations = new Set(['createPickupOrder','cdaRegisterStoreSale','managePickupOrder','cdaOrderHistory','requestPickupCancellation']);
 
 function reply(statusCode, data) {
   return { statusCode, headers, body: data === undefined ? '' : JSON.stringify(data) };
@@ -39,7 +41,7 @@ exports.handler = async (event) => {
   if (event.httpMethod !== 'POST') return reply(405, { error: { status: 'INVALID_ARGUMENT', message: 'Usá POST.' } });
 
   const operation = event.queryStringParameters?.op;
-  if (!allowedOperations.has(operation)) return failure('not-found', 'Operación no disponible.');
+  if (!accountOperations.has(operation) && !orderOperations.has(operation)) return failure('not-found', 'Operación no disponible.');
   const token = /^Bearer (\S+)$/i.exec(event.headers?.authorization || '')?.[1];
   if (!token) return failure('unauthenticated', 'Iniciá sesión para continuar.');
 
@@ -64,7 +66,8 @@ exports.handler = async (event) => {
         !process.env.CDA_EMAILJS_PRIVATE_KEY) {
       throw new Error('missing-emailjs-secret');
     }
-    const result = await require('../operaciones.js')[operation]({
+    const operations = orderOperations.has(operation) ? require('../pedidos.js') : require('../operaciones.js');
+    const result = await operations[operation]({
       auth: { uid: identity.uid, token: identity },
       data: payload.data,
     });
