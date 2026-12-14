@@ -36,7 +36,14 @@
   <button class="pill" id="verification-accept" type="button">Aceptar</button>
 </section>
 <section class="account-message" id="session" hidden><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="19"/><path d="m15 24 6 6 13-14"/></svg><p class="member-email" id="session-name"></p><a class="pill" href="club-clientes.html">Ir a mi cuenta</a><a class="pill secondary" href="index.html">Volver a la tienda</a></section>
-<section class="account-message" id="deletion" hidden><p>La baja elimina tu acceso, perfil, puntos, vouchers, reservas y pedidos asociados. No se puede deshacer ni realiza reintegros. Si tenés un pedido pendiente, contactá al local antes de continuar.</p><form id="delete-form"><label>Escribí ELIMINAR para confirmar<input id="confirmation" autocomplete="off" required pattern="ELIMINAR"></label><label id="reauth-field">Contraseña actual<input id="reauth-password" type="password" autocomplete="current-password"></label><div class="actions"><button class="pill danger" type="submit">Confirmar baja definitiva</button><a href="club-clientes.html">Conservar mi cuenta</a></div></form></section>
+<section class="account-message" id="deletion" hidden>
+  <p>El equipo del Club verifica y procesa las solicitudes de baja. Enviá el mensaje por WhatsApp e indicá el correo de tu cuenta para que podamos identificarla.</p>
+  <p>Tu cuenta sigue activa mientras revisamos la solicitud. Si tenés un pedido pendiente, avisanos en el mismo chat.</p>
+  <div class="actions">
+    <a class="pill" href="https://wa.me/5493537513148?text=Hola%2C%20quiero%20solicitar%20la%20baja%20de%20mi%20cuenta%20del%20Club%20del%20Anfitri%C3%B3n." target="_blank" rel="noopener noreferrer">Solicitar baja por WhatsApp</a>
+    <a href="club-clientes.html">Volver a mi cuenta</a>
+  </div>
+</section>
 <div id="progress" class="progress-box" hidden><div class="progress-top"><span class="spinner" aria-hidden="true"></span><span id="progress-label" role="status">Preparando…</span></div><div class="progress-track" id="bar" role="progressbar" aria-label="Avance de la operación" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="progress-fill" id="progress-fill"></div></div><div class="stage-labels" id="stage-labels"><span>Crear cuenta</span><span>Verificar correo</span><span>Finalizar</span></div></div>
 <p id="message" role="status" aria-live="polite"></p><button class="text-button" id="logout" type="button" hidden>Cerrar sesión / usar otra cuenta</button><noscript><p>Habilitá JavaScript para iniciar sesión o registrarte.</p></noscript>
 </section><p class="bottom-line"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><rect x="4" y="9" width="12" height="8" rx="2"/><path d="M7 9V6a3 3 0 0 1 6 0v3"/></svg>Una misma cuenta para la tienda y el Club.</p></div></main>
@@ -46,10 +53,10 @@ const logo=document.getElementById('site-logo');logo.addEventListener('error',()
 if(new URLSearchParams(location.search).has('modo')||new URLSearchParams(location.search).has('mode')){document.getElementById('welcome').hidden=true;document.getElementById('boot').hidden=false;}
 window.addEventListener('error',event=>{if(event.target?.tagName==='SCRIPT'){document.getElementById('boot').hidden=true;document.getElementById('message').textContent='No se pudo cargar el acceso. Revisá tu conexión y recargá esta página.';}},true);
 </script><script type="module">import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js';
-import {getAuth,createUserWithEmailAndPassword,signInWithEmailAndPassword,signInWithCustomToken,GoogleAuthProvider,signInWithPopup,updateProfile,signOut,reload,checkActionCode,applyActionCode,sendPasswordResetEmail,reauthenticateWithCredential,EmailAuthProvider,reauthenticateWithPopup,onAuthStateChanged} from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js';
+import {getAuth,createUserWithEmailAndPassword,signInWithEmailAndPassword,signInWithCustomToken,GoogleAuthProvider,signInWithPopup,updateProfile,signOut,reload,checkActionCode,applyActionCode,sendPasswordResetEmail,onAuthStateChanged} from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js';
 import {hasVerifiedSession} from './firebase-session.js';
 import {getFirestore,doc,getDoc} from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js';
-import {getFunctions,httpsCallable,httpsCallableFromURL} from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-functions.js';
+import {getFunctions,httpsCallableFromURL} from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-functions.js';
 import { setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
 const firebaseConfig = {
     apiKey: "AIzaSyALsNxhMyC-GSQULpcj3CpwbDr81alvC0M",
@@ -66,7 +73,7 @@ async function initSession(auth) {
 }
 
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app),functions=getFunctions(app,'us-central1');
-const $=id=>document.getElementById(id),call=(name,data)=>(name==='cdaDeleteAccount'?httpsCallable(functions,name):httpsCallableFromURL(functions,"https://club-del-anfitrion-api-8a6f1.netlify.app/.netlify/functions/cuentas?op="+name))(data),provider=new GoogleAuthProvider();
+const $=id=>document.getElementById(id),call=(name,data)=>httpsCallableFromURL(functions,"https://club-del-anfitrion-api-8a6f1.netlify.app/.netlify/functions/cuentas?op="+name)(data),provider=new GoogleAuthProvider();
 provider.setCustomParameters({prompt:'select_account'});
 const params=new URLSearchParams(location.search);
 const source=['club','catalogo','admin'].includes(params.get('origen'))?params.get('origen'):'';
@@ -162,7 +169,7 @@ function show(view){
   $('verification').hidden=false;updateVerificationButton();return;
  }
  if(view==='session'){$('title').textContent='Qué bueno verte de nuevo';$('intro').textContent='Tu cuenta está lista para seguir disfrutando.';$('session').hidden=false;$('session-name').textContent=auth.currentUser.email;return;}
- if(view==='baja'){$('title').textContent='Dar de baja mi cuenta';$('intro').hidden=true;$('deletion').hidden=false;const password=auth.currentUser.providerData.some(p=>p.providerId==='password');$('reauth-field').hidden=!password;$('reauth-password').required=password;return;}
+ if(view==='baja'){$('title').textContent='Solicitar baja de mi cuenta';$('intro').hidden=true;$('deletion').hidden=false;return;}
  const register=view==='registro'||view==='completar';
  $('title').textContent=view==='completar'?'Completá tu perfil':register?'Sumate al Club':'Iniciá sesión';
  $('intro').textContent=context||(register?'Unos pocos datos para empezar a disfrutar tus beneficios.':'Ingresá con tu cuenta y encontrá todo en un mismo lugar.');
@@ -250,16 +257,6 @@ $('code-form').addEventListener('submit',e=>{e.preventDefault();if(!e.currentTar
 });});
 $('reset').onclick=()=>{if(!$('email').reportValidity())return;run(async()=>{await sendPasswordResetEmail(auth,$('email').value.trim());status('Si existe una cuenta habilitada con ese correo, recibirás instrucciones para recuperar el acceso.');});};
 $('logout').onclick=()=>run(async()=>{await signOut(auth);location.assign(accessURL());});
-$('delete-form').addEventListener('submit',e=>{e.preventDefault();if(!e.currentTarget.reportValidity())return;run(async()=>{
- const user=auth.currentUser;if(!user)throw new Error('session');
- status('Confirmando tu identidad…',25);
- if(user.providerData.some(p=>p.providerId==='password'))await reauthenticateWithCredential(user,EmailAuthProvider.credential(user.email,$('reauth-password').value));
- else await reauthenticateWithPopup(user,provider);
- $('reauth-password').value='';await user.getIdToken(true);status('Solicitando la baja…',65);
- await call('cdaDeleteAccount',{confirmation:$('confirmation').value});
- await signOut(auth);$('deletion').hidden=true;$('logout').hidden=true;$('modes').hidden=true;
- $('title').textContent='Baja solicitada';status('La solicitud fue aceptada. Tu sesión se cerró y Firebase procesará la eliminación. Si hay una interrupción, el servidor volverá a intentarlo.');
-});});
 $('toggle-password').onclick=()=>{const visible=$('password').type==='password';$('password').type=visible?'text':'password';$('toggle-password').textContent=visible?'Ocultar':'Ver';$('toggle-password').setAttribute('aria-label',visible?'Ocultar contraseña':'Mostrar contraseña');$('toggle-password').setAttribute('aria-pressed',String(visible));};
 const modeLinks=document.querySelectorAll('a[href^="?modo="]');
 modeLinks.forEach(a=>{a.href=accessURL(new URL(a.href).searchParams.get('modo'));});
