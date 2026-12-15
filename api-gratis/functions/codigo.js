@@ -92,9 +92,11 @@ exports.handler = async (event) => {
     const { uid, auth_time: authTime } = identidad;
     const { accion, finalidad, codigo, solicitud } = JSON.parse(event.body || '{}');
     const fin = ['cambio', 'sesion'].includes(finalidad) ? finalidad : 'cuenta';
+    const verifiedSession = identidad.firebase?.sign_in_provider === "google.com" || identidad.cda_email_otp === true;
     const conClave = identidad.firebase?.sign_in_provider === 'password';
     const user = await admin.auth().getUser(uid);
     if (!user.email) throw new Fallo('La cuenta no tiene un correo habilitado.');
+    if (fin === "cambio" && (!user.emailVerified || !verifiedSession || !Number.isFinite(authTime))) throw new Fallo("Confirmá tu inicio de sesión para cambiar tus datos.", 403);
     if (fin === 'sesion' && (!conClave || !user.emailVerified)) {
       throw new Fallo('Volvé a ingresar con tu correo y contraseña.', 403);
     }
@@ -102,7 +104,7 @@ exports.handler = async (event) => {
     if (autorizaSesion && (typeof solicitud !== 'string' || !/^[a-f0-9-]{36}$/.test(solicitud))) {
       throw new Fallo('Volvé a pedir el código desde esta pestaña.');
     }
-    const vinculacion = autorizaSesion
+    const vinculacion = autorizaSesion || fin === 'cambio'
       ? hash(uid, fin, JSON.stringify([authTime, user.email, solicitud]))
       : '';
     const ref = store.collection('codigos_verificacion').doc(uid);
@@ -130,7 +132,7 @@ exports.handler = async (event) => {
         if (envios.length >= MAX_ENVIOS_HORA) throw new Fallo('Pediste demasiados códigos. Probá de nuevo en una hora.', 429, { retryAfterMs: envios[0] + HORA - now });
         let c;
         do c = String(crypto.randomInt(0, 1000000)).padStart(6, '0'); while (hash(uid, fin, c) === d.hash);
-        tx.set(ref, { hash: hash(uid, fin, c), finalidad: fin, vinculacion, vence: now + VIGENCIA, intentos: 0, enviadoEn: now, envios: [...envios, now], cambioHasta: d.cambioHasta || 0 });
+        tx.set(ref, { hash: hash(uid, fin, c), finalidad: fin, vinculacion, vence: now + VIGENCIA, intentos: 0, enviadoEn: now, envios: [...envios, now], cambioHasta: 0, cambioAuthTime: null });
         return c;
       });
       try { await enviar(user.email, user.displayName || user.email.split('@')[0], code, fin); }
@@ -158,6 +160,7 @@ exports.handler = async (event) => {
         }
         tx.update(ref, {
           hash: '', vence: 0, cambioHasta: fin === 'cambio' ? now + VIGENCIA : 0,
+          cambioAuthTime: fin === 'cambio' ? authTime : null,
           ...(autorizaSesion && { enviadoEn: 0 }),
         });
         return null;

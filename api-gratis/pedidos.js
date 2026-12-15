@@ -111,9 +111,9 @@ function takeStock(tx, snapshots, items) {
 
 function recordPoints(tx, profile, settings, orderRef, amount) {
   const config = settings.data() || {};
-  const pesos = Number(config.pesosPorUnidad || 100);
-  const units = Number(config.puntosPorUnidad || 1);
-  const points = Math.floor(amount / (pesos > 0 ? pesos : 100)) * (units > 0 ? units : 1);
+  const pesos = Number(config.pesosPorUnidad || 1000);
+  const units = Number(config.puntosPorUnidad || 10);
+  const points = Math.floor(amount / (pesos > 0 ? pesos : 1000)) * (units > 0 ? units : 10);
   if (!profile?.exists || !Number.isFinite(points) || points <= 0) return 0;
   tx.update(profile.ref, {
     puntos: FieldValue.increment(points),
@@ -311,4 +311,4 @@ async function cancelRequest(request) {
   });
 }
 
-module.exports = { createPickupOrder: request => register(request,false), cdaRegisterStoreSale: request => register(request,true), managePickupOrder:manage, cdaOrderHistory:list, requestPickupCancellation:cancelRequest };
+module.exports = { session, documentId, createPickupOrder: request => register(request,false), cdaRegisterStoreSale: request => register(request,true), managePickupOrder:manage, cdaOrderHistory:list, requestPickupCancellation:cancelRequest };

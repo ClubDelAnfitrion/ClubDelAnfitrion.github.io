@@ -57,6 +57,7 @@ function response(statusCode, product, headOnly = false) {
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${escapeHtml(title)}</title>
 ${meta}
+<meta name="robots" content="noindex, follow">
 <meta name="twitter:card" content="summary_large_image">
 </head>
 <body>
@@ -94,7 +95,7 @@ exports.handler = async (event) => {
       || `Conocé ${title} en ${brand}.`;
     const url = new URL('/producto', shareOrigin);
     url.searchParams.set('id', id);
-    const destination = new URL('/index.html', site);
+    const destination = new URL('/', site);
     destination.searchParams.set('producto', id);
     return response(200, { title, description, image: coverImage(data), url, destination }, headOnly);
   } catch {
