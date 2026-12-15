@@ -49,10 +49,11 @@
     #age-gate .cda-age-actions { flex-direction: row; }
   }
 </style>
-<title>Club del Anfitrión</title>
+<title>Club del Anfitrión | Vinoteca en Bell Ville</title>
 <meta name="application-name" content="Club del Anfitrión">
+
 <meta name="description" content="Club del Anfitrión: vinoteca boutique y regalería en Bell Ville, Córdoba. Vinos de bodegas chicas, picadas, parrillas, braseros, eventos y pedidos online con retiro en el local.">
-<meta name="application-name" content="Club del Anfitrión">
+
 <meta name="apple-mobile-web-app-title" content="Club del Anfitrión">
 <meta name="format-detection" content="telephone=no">
 <meta name="geo.region" content="AR-X">
@@ -232,7 +233,9 @@
   "name": "Club del Anfitrión",
   "url": "https://clubdelanfitrion.com.ar/",
   "inLanguage": "es-AR",
-  "publisher": { "@id": "https://clubdelanfitrion.com.ar/#organization" }
+  "publisher": {
+    "@id": "https://clubdelanfitrion.com.ar/#organization"
+  }
 }
 </script>
 <script type="application/ld+json">
@@ -279,7 +282,6 @@
 
 <link id="site-favicon" rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link id="site-apple-icon" rel="apple-touch-icon" href="https://i.postimg.cc/wvcKQ7jq/Whats-App-Image-2026-10-12-at-22-04-06.jpg">
-<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js" defer></script>
 <style>
   html.pp-boot main > section{display:none!important}
   html.pp-boot main::before{content:"Cargando producto…";display:block;padding:9rem 1rem;text-align:center;color:#a8a29e}
@@ -316,6 +318,9 @@
 @media(max-width:480px){.cda-undo{gap:8px;font-size:12px;padding:12px}.cda-undo button{padding:8px}}
 </style>
 <link rel="stylesheet" href="pedido-detalle.css">
+<style>
+.slider-pause,.cda-play-video{position:absolute;bottom:1rem;right:1rem;z-index:10;background:#26161a;color:#fff;padding:.5rem .75rem;border-radius:1rem;font-size:.75rem}
+</style>
 </head>
 
 <body class="font-sans text-cream antialiased selection:bg-gold selection:text-wine-black">
@@ -430,13 +435,14 @@
 <!-- ============ HERO ============ -->
 <section id="inicio" class="relative min-h-screen flex items-end overflow-hidden">
   <div class="absolute inset-0">
-    <video id="hero-video" src="https://res.cloudinary.com/wb9mhrpv/video/upload/v1788444563/cix5wbrrsduaxtnjgxn2.mp4"
+    <video id="hero-video" data-cda-video="https://res.cloudinary.com/wb9mhrpv/video/upload/v1788444563/cix5wbrrsduaxtnjgxn2.mp4"
       poster="https://res.cloudinary.com/wb9mhrpv/video/upload/so_0,w_1400,q_auto/v1788444563/cix5wbrrsduaxtnjgxn2.jpg"
-      autoplay loop muted playsinline preload="metadata" aria-hidden="true" class="w-full h-full object-cover pointer-events-none"></video>
+      loop muted playsinline preload="none" aria-hidden="true" class="w-full h-full object-cover pointer-events-none"></video>
     <div class="absolute inset-0 bg-gradient-to-t from-wine-black via-wine-black/80 to-wine-black/40"></div>
     <div class="absolute inset-0 bg-gradient-to-r from-wine-black/70 via-transparent to-wine-black/30"></div>
   </div>
   <div class="relative max-w-7xl mx-auto w-full px-6 lg:px-10 pb-24 pt-40">
+    <button type="button" class="rounded-full border border-gold px-4 py-2 mb-4 text-sm" data-video-control="hero-video">Reproducir video de portada</button>
     <p class="label-serif text-gold-soft text-lg mb-5 fade-in">Vinoteca boutique, regalería, artículos para fuegos y eventos — Bell Ville, Córdoba</p>
     <h1 class="font-display text-5xl sm:text-6xl lg:text-7xl leading-[1.05] max-w-3xl fade-in text-balance" style="animation-delay:.1s">
       El buen vino se comparte, <span class="italic text-gold-soft">no se guarda</span>.
@@ -651,7 +657,7 @@
         <div id="res-mesa-card" class="hidden mt-4 rounded-xl border border-gold/20 bg-wine-black/40 overflow-hidden sm:flex"></div>
       </div>
 
-      <p id="res-error" class="sm:col-span-2 hidden text-sm text-red-300" role="alert"></p>
+      <p id="res-error" class="sm:col-span-2 hidden text-sm text-red-300" role="alert" tabindex="-1"></p>
 
       <div class="sm:col-span-2 pt-2">
         <button type="submit" id="res-submit-btn" class="btn-press w-full inline-flex justify-center items-center gap-2 rounded-full bg-gold px-8 py-4 text-wine-black font-medium hover:bg-gold-soft">Solicitar reserva</button>
@@ -663,7 +669,7 @@
       <h3 class="font-display text-3xl text-gold-soft mb-3">¡Reserva recibida!</h3>
       <p id="res-success-text" class="text-stone leading-relaxed mb-6"></p>
       <div class="flex flex-col sm:flex-row gap-3 justify-center">
-        <a id="res-wa-btn" href="#" target="_blank" rel="noopener noreferrer" class="btn-press rounded-full bg-[#25D366] px-6 py-3 text-white font-medium text-sm">Enviar comprobante por WhatsApp</a>
+        <a id="res-wa-btn" href="#" target="_blank" rel="noopener noreferrer" class="btn-press rounded-full bg-[#25D366] px-6 py-3 text-white font-medium text-sm">Enviar solicitud por WhatsApp</a>
         <button type="button" id="res-new-btn" class="rounded-full border border-gold/40 px-6 py-3 text-gold-soft text-sm">Hacer otra reserva</button>
       </div>
     </div>
@@ -714,6 +720,7 @@
 
 <!-- ============ FOOTER ============ -->
 <footer class="relative bg-wine-black border-t border-gold/10 pt-20 pb-10">
+<button type="button" id="cookie-settings" class="underline px-4 py-3">Preferencias de cookies</button>
   <div class="max-w-7xl mx-auto px-6 lg:px-10 grid sm:grid-cols-3 gap-12">
     <div>
       <div class="h-20 w-20 rounded-full overflow-hidden border-2 border-gold/40 bg-wine-black mb-4 shadow-lg shadow-wine-black/50">
@@ -738,7 +745,7 @@
     </div>
     <div>
       <p class="text-cream font-medium mb-3">Aviso legal</p>
-      <p class="text-stone text-sm leading-relaxed">La venta y consumo de bebidas alcohólicas está prohibida para menores de 18 años. Bebé con moderación.</p>
+      <p class="text-stone text-sm leading-relaxed">Beber con moderación. Prohibida su venta a menores de 18 años.</p>
     </div>
   </div>
   <div class="max-w-7xl mx-auto px-6 lg:px-10 mt-14">
@@ -815,22 +822,6 @@
 </dialog>
 
 <!-- ============ SEGUÍ TU ENVÍO ============ -->
-<div id="track-modal" class="hidden fixed inset-0 z-[115] items-start sm:items-center justify-center bg-black/85 backdrop-blur-sm p-0 sm:p-6 overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="track-title">
-  <div class="w-full max-w-2xl sm:rounded-2xl border-0 sm:border border-gold/20 bg-wine-panel relative min-h-screen sm:min-h-0 sm:my-auto">
-    <div class="flex items-center justify-between px-5 sm:px-8 py-4 border-b border-gold/10">
-      <h3 id="track-title" class="font-display text-2xl">Mis pedidos</h3>
-      <button type="button" id="track-close" class="text-stone hover:text-gold-soft p-1" aria-label="Cerrar">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
-      </button>
-    </div>
-    <form id="track-form" novalidate class="px-5 sm:px-8 pt-6 grid sm:grid-cols-[1fr_auto] gap-3 items-end">
-      <div><label class="lbl" for="track-dni">DNI / CUIT</label><input id="track-dni" class="field" type="text" inputmode="numeric" autocomplete="off" maxlength="11" required></div>
-      <button type="submit" id="track-btn" class="btn-press rounded-full bg-gold px-6 py-3 text-wine-black font-medium">Buscar mis pedidos</button>
-    </form>
-    <p id="track-msg" class="px-5 sm:px-8 pt-3 text-sm text-red-300 min-h-[1.25rem]" role="alert"></p>
-    <div id="track-result" class="px-5 sm:px-8 pb-8 pt-2"></div>
-  </div>
-</div>
 
 <!-- ============ CHECKOUT ============ -->
 <div id="checkout-modal" class="hidden fixed inset-0 z-[110] items-start sm:items-center justify-center bg-black/85 backdrop-blur-sm p-0 sm:p-6 overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="co-title">
@@ -880,58 +871,7 @@
 </div>
 
 <!-- AUTENTICACIÓN -->
-<div id="auth-modal" class="hidden fixed inset-0 z-[125] items-center justify-center bg-black/85 backdrop-blur-sm px-4 py-6 overflow-y-auto">
-  <div class="w-full max-w-md rounded-2xl border border-gold/20 bg-wine-panel p-7 sm:p-8 relative my-auto">
-    <button id="auth-close-btn" type="button" class="absolute top-4 right-4 text-stone hover:text-gold-soft" aria-label="Cerrar">✕</button>
-    <p class="label-serif text-gold-soft text-lg mb-1">Tu cuenta</p>
-    <h3 class="font-display text-3xl mb-2">Club del Anfitrión</h3>
-    <p id="auth-status" class="text-stone text-sm mb-6">Ingresá o creá tu cuenta para continuar.</p>
-    <div id="auth-profile" class="hidden mb-5 rounded-xl border border-gold/20 p-4">
-      <p class="text-cream font-medium" id="auth-profile-name"></p>
-      <p class="text-stone text-sm" id="auth-profile-email"></p>
-      <div class="mt-4 flex flex-wrap gap-2">
-        <a href="club-clientes.html" class="rounded-full bg-gold px-4 py-2 text-sm text-wine-black font-medium">Mi Club de Clientes</a>
-        <button id="auth-signout-btn" type="button" class="rounded-full border border-gold/40 px-4 py-2 text-sm text-gold-soft">Cerrar sesión</button>
-      </div>
-    </div>
-    <div id="auth-fields">
-      <div id="auth-login-view" class="space-y-5">
-        <form id="auth-login-form" novalidate class="space-y-4">
-          <div><label for="auth-email" class="lbl">Correo electrónico</label><input id="auth-email" type="email" autocomplete="email" class="field" placeholder="tu@correo.com" required></div>
-          <div><label for="auth-password" class="lbl">Contraseña</label><input id="auth-password" type="password" autocomplete="current-password" class="field" placeholder="Tu contraseña" required></div>
-          <button id="auth-login-btn" type="submit" class="w-full rounded-full bg-gold px-4 py-3 text-wine-black font-medium hover:bg-gold-soft disabled:opacity-60 disabled:cursor-not-allowed">Iniciar sesión</button>
-        </form>
-        <p class="text-xs text-stone text-center">¿No tenés cuenta? <button id="auth-show-register" type="button" class="text-gold-soft underline">Registrate</button></p>
-        <p class="text-center"><button id="auth-reset-btn" type="button" class="text-xs text-stone underline hover:text-gold-soft disabled:opacity-60">¿Olvidaste tu contraseña?</button></p>
-      </div>
-      <div id="auth-register-view" class="hidden space-y-5">
-        <form id="auth-register-form" novalidate class="space-y-4">
-          <div class="grid grid-cols-2 gap-3">
-            <div><label for="auth-reg-nombre" class="lbl">Nombre</label><input id="auth-reg-nombre" type="text" autocomplete="given-name" class="field" required></div>
-            <div><label for="auth-reg-apellido" class="lbl">Apellido</label><input id="auth-reg-apellido" type="text" autocomplete="family-name" class="field" required></div>
-          </div>
-          <div><label for="auth-reg-dni" class="lbl">DNI</label><input id="auth-reg-dni" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="11" autocomplete="off" class="field" placeholder="Solo números" required></div>
-          <div><label for="auth-reg-tel" class="lbl">Teléfono</label><input id="auth-reg-tel" type="tel" autocomplete="tel" class="field" placeholder="Ej: 3537 51-3148"></div>
-          <div><label for="auth-reg-email" class="lbl">Correo electrónico</label><input id="auth-reg-email" type="email" autocomplete="email" class="field" placeholder="tu@correo.com" required></div>
-          <div id="auth-reg-pass-wrap"><label for="auth-reg-password" class="lbl">Contraseña</label><input id="auth-reg-password" type="password" autocomplete="new-password" class="field" required></div>
-          <button id="auth-register-btn" type="submit" class="w-full rounded-full bg-gold px-4 py-3 text-wine-black font-medium hover:bg-gold-soft disabled:opacity-60 disabled:cursor-not-allowed">Crear cuenta</button>
-        </form>
-        <p class="text-xs text-stone text-center">¿Ya tenés cuenta? <button id="auth-show-login" type="button" class="text-gold-soft underline">Iniciá sesión</button></p>
-      </div>
-    </div>
-    <p id="auth-message" role="status" aria-live="polite" class="mt-4 text-sm text-gold-soft"></p>
-    <div id="auth-notice" class="hidden" role="alert"></div>
-  </div>
-</div>
 
-<div id="register-success-modal" class="hidden fixed inset-0 z-[126] items-center justify-center bg-black/85 backdrop-blur-sm px-4 py-6" role="dialog" aria-modal="true" aria-labelledby="register-success-title">
-  <div class="w-full max-w-md rounded-2xl border border-gold/30 bg-wine-panel p-8 text-center">
-    <h3 id="register-success-title" class="font-display text-3xl text-gold-soft mb-4">¡Registro exitoso!</h3>
-    <p id="register-success-text" class="text-cream text-base leading-relaxed mb-4"></p>
-    <p id="register-success-warning" class="hidden text-stone text-xs leading-relaxed mb-4"></p>
-    <button id="register-success-btn" type="button" class="w-full rounded-full bg-gold px-6 py-3 text-wine-black font-medium hover:bg-gold-soft">Entendido</button>
-  </div>
-</div>
 
 <!-- Skeletons inmediatos (no dependen del módulo): el sitio se ve al instante -->
 <script>
@@ -956,7 +896,9 @@ document.addEventListener('click', function(event) {
   const button = event.target.closest('#auth-open-btn, [data-act="open-auth"], [data-act="open-auth-register"]');
   if (!button) return;
   event.preventDefault(); event.stopImmediatePropagation();
+  if (button.id === "auth-open-btn" && button.dataset.session === "verified") { location.assign("/club-clientes.html?tab=perfil"); return; }
   const params = new URLSearchParams({ origen: 'catalogo' });
+  if (button.dataset.session === "unverified") params.set("modo", "verificar");
   if (button.dataset.act === 'open-auth-register') params.set('modo', 'registro');
   else if (button.dataset.act === 'open-auth') params.set('modo', 'login');
   location.assign('acceso.html?' + params);
@@ -968,19 +910,15 @@ document.addEventListener('click', function(event) {
    *  Página web desarrollada por Bautista López Oroda · bauuorodaa@gmail.com
    * ============================================================ */
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
-  import {
-    getAuth, createUserWithEmailAndPassword,
-    signInWithEmailAndPassword, sendPasswordResetEmail, updateProfile,
-    onAuthStateChanged, signOut, getAdditionalUserInfo, deleteUser
-  } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
+  import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
   import {
     getFirestore, initializeFirestore, persistentLocalCache, persistentMultipleTabManager,
     collection, onSnapshot, addDoc, serverTimestamp, Timestamp,
     doc, getDoc, getDocs, setDoc, updateDoc, runTransaction
   } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
   import { getFunctions, httpsCallable, httpsCallableFromURL } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-functions.js";
-  import { hasVerifiedSession } from "./firebase-session.js";
-  import {showOrderDetail, orderStatus} from "./pedido-detalle.js";
+  import { firebaseConfig, hasVerifiedSession, initSession } from "./firebase-session.js";
+  import { todayInCordoba as todayISO, promotionIsActive } from "./catalog-calendar.js";
 
 
   // Fechas sin zona: hora argentina. Fechas de calendario: fin del día inclusivo.
@@ -1016,7 +954,6 @@ document.addEventListener('click', function(event) {
   const digits = (s) => String(s ?? "").replace(/\D/g, "");
   const isEmail = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
   const norm = (s) => String(s ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
-  const todayISO = () => new Intl.DateTimeFormat("en-CA",{timeZone:"America/Argentina/Cordoba",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
   const fmtDate = (iso) => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || ""); return m ? `${m[3]}/${m[2]}/${m[1]}` : (iso || ""); };
   const tsMillis = (x) => (x && typeof x.toMillis === "function") ? x.toMillis() : 0;
   const DNI_SALT = "cda|";
@@ -1053,7 +990,6 @@ document.addEventListener('click', function(event) {
     sabados: "09:00 a 13:00 / 17:00 a 21:00",
     domingosFeriados: "10:30 a 12:30"
   };
-  const PAGO_DEFAULT = { alias: "Clubfmp", titular: "Carlini Fernando A.", cuit: "20-28757560-3", banco: "Mercado Pago", cbu: "" };
   const SLIDE_INTERVAL_MS = 2500;
   const PAGE_SIZE = 24;
   const LOGO_CACHE_KEY = "clubLogoUrl";
@@ -1062,25 +998,13 @@ document.addEventListener('click', function(event) {
 
   /* ---------- Firebase / EmailJS / Cloudinary (credenciales intactas) ---------- */
 const validIdentity=value=>{const d=String(value||'');if(/^\d{7,8}$/.test(d))return true;if(!/^\d{11}$/.test(d))return false;const weights=[5,4,3,2,7,6,5,4,3,2];let check=11-weights.reduce((n,w,i)=>n+Number(d[i])*w,0)%11;check=check===11?0:check===10?9:check;return check===Number(d[10]);};
-  const firebaseConfig = {
-    apiKey: "AIzaSyALsNxhMyC-GSQULpcj3CpwbDr81alvC0M",
-    authDomain: "clubdelanfitrion-8a6f1.firebaseapp.com",
-    projectId: "clubdelanfitrion-8a6f1",
-    storageBucket: "clubdelanfitrion-8a6f1.firebasestorage.app",
-    messagingSenderId: "187086724994",
-    appId: "1:187086724994:web:59e14efb3c355bd794b99b",
-    measurementId: "G-2DN0H1022S"
-  };
-  const EMAILJS_PUBLIC_KEY = "MgfqJouhVvsy4VAab";
-  const EMAILJS_SERVICE_ID = "service_9erujyh";
-  const EMAILJS_WELCOME_TEMPLATE_ID = "template_0aqkp4k";
-  const EMAILJS_PROMO_TEMPLATE_ID = "template_ijnl9mo";
   const CLOUDINARY_CLOUD_NAME = "wb9mhrpv";
   const CLOUDINARY_UPLOAD_PRESET = "ClubDelAnfitrion";
   const CLOUDINARY_IMAGE_URL = `https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/image/upload`;
   const CLOUDINARY_VIDEO_URL = `https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/video/upload`;
 
   let app, db, auth, functions, createOrderFn;
+  let verifiedUser = null;
   try {
     app = initializeApp(firebaseConfig);
     /* Long-polling automático: evita que el catálogo "no cargue" en redes que bloquean WebChannel/WebSocket */
@@ -1095,15 +1019,13 @@ const validIdentity=value=>{const d=String(value||'');if(/^\d{7,8}$/.test(d))ret
       catch (__) { db = getFirestore(app); }
     }
     auth = getAuth(app);
+    await initSession(auth).catch(error => console.warn("[sesión]", error));
     functions = getFunctions(app, "us-central1");
     createOrderFn = httpsCallableFromURL(functions, "https://club-del-anfitrion-api-8a6f1.netlify.app/.netlify/functions/cuentas?op=createPickupOrder");
   } catch (e) {
     console.error("[firebase init]", e);
     showToast("Error al inicializar Firebase. Recargá la página.", "error");
   }
-  window.addEventListener("load", () => {
-    if (window.emailjs) { try { window.emailjs.init({ publicKey: EMAILJS_PUBLIC_KEY }); } catch (e) { console.warn("[emailjs]", e); } }
-  });
 
   /* ---------- Estado global ---------- */
   const S = {
@@ -1196,6 +1118,8 @@ const validIdentity=value=>{const d=String(value||'');if(/^\d{7,8}$/.test(d))ret
     menuToggle.setAttribute("aria-expanded", open ? "true" : "false");
     if (open && drawer.dataset.open !== "1") lockScroll(); else if (drawer.dataset.open === "1") unlockScroll();
     drawer.dataset.open = open ? "1" : "0";
+    drawer.inert = !open;
+    if (open) $("drawer-close").focus(); else menuToggle.focus();
   }
   menuToggle.addEventListener("click", () => setDrawer(drawer.dataset.open !== "1"));
   $("drawer-close").addEventListener("click", () => setDrawer(false));
@@ -1253,12 +1177,19 @@ const validIdentity=value=>{const d=String(value||'');if(/^\d{7,8}$/.test(d))ret
     const apple = document.createElement("link"); apple.id = "site-apple-icon"; apple.rel = "apple-touch-icon"; apple.href = url;
     document.head.append(apple);
   }
+  document.addEventListener("cda:media-consent", () => {
+    if (!currentStoryUrl) return;
+    const url = currentStoryUrl;
+    currentStoryUrl = "";
+    applyStoryVideo(url);
+  });
+
   function applySiteLogo(url) {
     if (!url || typeof url !== "string" || !/^https:\/\//.test(url)) return;
     document.querySelectorAll("img[data-site-logo]").forEach((img) => { if (img.src !== url) img.src = url; });
     applyFavicon(url);
-    const og = document.querySelector('meta[property="og:image"]'); if (og && !parseProductFromLocation()) og.setAttribute("content", url);
-    const tw = document.querySelector('meta[name="twitter:image"]'); if (tw && !parseProductFromLocation()) tw.setAttribute("content", url);
+
+
     try { localStorage.setItem(LOGO_CACHE_KEY, url); } catch (_) {}
   }
 
@@ -1299,6 +1230,15 @@ const validIdentity=value=>{const d=String(value||'');if(/^\d{7,8}$/.test(d))ret
     frame.innerHTML = "";
     const id = ytId(clean);
     if (id) {
+      if (window.cdaMediaConsent?.() !== "allow") {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "rounded-full border border-gold px-5 py-3";
+        button.textContent = "Preferencias para ver el video de YouTube";
+        button.addEventListener("click", () => $("cookie-settings").click());
+        frame.append(button);
+        return;
+      }
       const f = document.createElement("iframe");
       f.src = `https://www.youtube-nocookie.com/embed/${id}?rel=0&modestbranding=1`;
       f.title = "Historia de Club del Anfitrión";
@@ -1365,7 +1305,6 @@ const validIdentity=value=>{const d=String(value||'');if(/^\d{7,8}$/.test(d))ret
   function mergeSettings(key, data) {
     settingsSrc[key] = data || {};
     const merged = Object.assign({}, settingsSrc.general, settingsSrc.ajustes);
-    merged.pago = Object.assign({}, PAGO_DEFAULT, nz({alias:settingsSrc.general.alias,titular:settingsSrc.general.titular,cuit:settingsSrc.general.cuit,cbu:settingsSrc.general.cbu,banco:settingsSrc.general.medioPago}), nz(settingsSrc.general.pago), settingsSrc.pago);
     merged.envios = Object.assign({}, nz(settingsSrc.general.envios), settingsSrc.envios);
     try { sessionStorage.setItem(SETTINGS_CACHE_KEY, JSON.stringify({ t: Date.now(), d: JSON.parse(JSON.stringify(merged)) })); } catch (_) {}
     applySettings(merged);
@@ -1441,10 +1380,19 @@ const validIdentity=value=>{const d=String(value||'');if(/^\d{7,8}$/.test(d))ret
       if (el.dataset.running) return; el.dataset.running = "1";
       const slides = el.querySelectorAll("[data-slide]"), dots = el.querySelectorAll("[data-dot]");
       if (slides.length < 2) return;
+      const pause = document.createElement("button");
+      pause.type = "button"; pause.className = "slider-pause"; pause.textContent = "Pausar imágenes";
+      pause.addEventListener("click", event => {
+        event.stopPropagation();
+        el.dataset.paused = el.dataset.paused === "true" ? "false" : "true";
+        pause.textContent = el.dataset.paused === "true" ? "Reanudar imágenes" : "Pausar imágenes";
+      });
+      if (!el.parentElement?.closest("button, a, [role=button]")) el.append(pause);
+      else return;
       let cur = 0;
       const timer = setInterval(() => {
         if (!el.isConnected) { clearInterval(timer); return; }
-        if (document.hidden) return;
+        if (document.hidden || el.dataset.paused === "true" || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
         slides[cur].style.opacity = 0; dots[cur].classList.remove("on");
         cur = (cur + 1) % slides.length;
         slides[cur].style.opacity = 1; dots[cur].classList.add("on");
@@ -1652,7 +1600,7 @@ const validIdentity=value=>{const d=String(value||'');if(/^\d{7,8}$/.test(d))ret
     onData: (items) => {
       S.promos = items;
       const today = todayISO();
-      const vis = items.filter((x) => x.titulo && !(x.publicarDesde && x.publicarDesde > today) && !(x.vigencia && x.vigencia < today))
+      const vis = items.filter((x) => x.titulo && promotionIsActive(x, today))
         .sort((a, b) => tsMillis(b.creadoEn) - tsMillis(a.creadoEn));
       const grid = $("promos-grid"); clearSectionError("promos"); grid.innerHTML = "";
       $("promos-empty").classList.toggle("hidden", vis.length > 0);
@@ -1861,7 +1809,7 @@ const validIdentity=value=>{const d=String(value||'');if(/^\d{7,8}$/.test(d))ret
     return base + "-" + short;
   }
   function productPath(p) {
-    return "/index.html?producto=" + encodeURIComponent(p.id) + "&nombre=" + slugify(p.titulo);
+    return "/?producto=" + encodeURIComponent(p.id) + "&nombre=" + slugify(p.titulo);
   }
   function findProductBySlugOrId(token) {
     if (!token) return null;
@@ -1897,8 +1845,7 @@ const validIdentity=value=>{const d=String(value||'');if(/^\d{7,8}$/.test(d))ret
         const pth = productPath(p);
         history.pushState({ producto: id, slug: productSlug(p) }, p.titulo || "", pth);
         document.title = (p.titulo || "Producto") + " | Club del Anfitrión";
-        const can = document.querySelector('link[rel="canonical"]');
-        if (can) can.href = "https://clubdelanfitrion.com.ar" + pth;
+
         // Open Graph dinámico básico
         const ogt = document.querySelector('meta[property="og:title"]');
         if (ogt) ogt.setAttribute("content", document.title);
@@ -2025,7 +1972,7 @@ const validIdentity=value=>{const d=String(value||'');if(/^\d{7,8}$/.test(d))ret
     const item = (kind === "producto" ? S.products : kind === "promo" ? S.promos : S.events).find((x) => x.id === id);
     const title = (item && item.titulo) || "Club del Anfitrión";
     const param = kind === "producto" ? "producto" : kind === "promo" ? "promo" : "evento";
-    const url = kind === "producto" ? productShareUrl(id) : `${window.location.origin}/index.html?${param}=${encodeURIComponent(id)}`;
+    const url = kind === "producto" ? productShareUrl(id) : `${window.location.origin}/?${param}=${encodeURIComponent(id)}`;
     if (navigator.share) {
       navigator.share({ title, text: `Mirá esto en Club del Anfitrión: ${title}`, url }).catch(() => {});
     } else if (navigator.clipboard) {
@@ -2202,17 +2149,6 @@ const validIdentity=value=>{const d=String(value||'');if(/^\d{7,8}$/.test(d))ret
   const ICO_TRASH = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"/></svg>';
   const ICO_STAR = '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.3 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8z"/></svg>';
 
-  const pointsFor = (amount) => {
-    const c = S.puntosCfg || {};
-    const pe = Number(c.pesosPorUnidad) >= 1 ? Number(c.pesosPorUnidad) : 1000;
-    const pu = Number(c.puntosPorUnidad) >= 1 ? Number(c.puntosPorUnidad) : 1;
-    let mult = 1;
-    const lv = Array.isArray(c.niveles) ? c.niveles.filter((n) => n && Number(n.mult) > 0 && Number(n.desde) >= 0).sort((a, b) => Number(a.desde) - Number(b.desde)) : [];
-    const have = Number(profileCache && profileCache.data && profileCache.data.puntos) || 0;
-    lv.forEach((n) => { if (have >= Number(n.desde)) mult = Number(n.mult); });
-    return Math.floor(Math.floor(Math.max(0, Number(amount) || 0) / pe) * pu * mult);
-  };
-
   function setCartLoading(on) {
     const l = $("cart-loading"), c = $("cart-content");
     l.classList.toggle("hidden", !on); l.classList.toggle("flex", on);
@@ -2285,13 +2221,12 @@ const validIdentity=value=>{const d=String(value||'');if(/^\d{7,8}$/.test(d))ret
     const n = lines.reduce((a, l) => a + l.item.qty, 0);
     const ship = cartShipInfo(t.sub - t.desc);
     const totalEst = t.sub - t.desc + (ship.est || 0);
-    const pts = pointsFor(totalEst);
     $("cart-club").innerHTML = !cart.length ? "" : `<div class="flex items-start gap-4 rounded-2xl border border-gold/30 bg-gradient-to-br from-burgundy/40 to-wine-panel p-5">
         <div class="h-11 w-11 shrink-0 rounded-full bg-gold/15 border border-gold/50 grid place-items-center text-gold">${ICO_STAR}</div>
         <div class="flex-1 min-w-0">
           <p class="text-cream font-medium">Club del Anfitrión — Sumá puntos con esta compra</p>
           ${user
-            ? `<p class="text-stone text-sm mt-1">Con este carrito sumás <strong class="text-gold-soft">${esc(pts)} ${pts === 1 ? "punto" : "puntos"}</strong>. Se acreditan cuando confirmamos tu pago.</p>`
+            ? `<p class="text-stone text-sm mt-1">Los puntos se acreditan cuando registramos tu pago.</p>`
             : `<p class="text-stone text-sm mt-1">Iniciá sesión o registrate para acumular puntos y canjearlos por premios.</p><button type="button" data-act="open-auth" class="mt-3 rounded-full border border-gold/50 px-4 py-2 text-gold-soft text-sm hover:bg-gold hover:text-wine-black transition-colors">Iniciar sesión / Registrarme</button>`}
         </div>
       </div>`;
@@ -2313,8 +2248,7 @@ const validIdentity=value=>{const d=String(value||'');if(/^\d{7,8}$/.test(d))ret
       ${ship.note ? `<p class="text-[11px] text-stone leading-snug pb-1">${esc(ship.note)}</p>` : ""}
       <div class="hairline my-3"></div>
       <div class="flex items-end justify-between gap-3"><span class="text-cream font-medium">Total estimado</span><span class="font-display text-4xl text-gold-soft leading-none">${fmt(totalEst)}</span></div>
-      ${ship.est === null && ship.zone ? '<p class="text-right text-xs text-stone mt-1">+ envío a calcular</p>' : ""}
-      ${pts > 0 ? `<p class="mt-3 text-xs text-gold-soft flex items-center gap-1.5">${ICO_STAR.replace('width="20" height="20"', 'width="14" height="14"')}<span>Esta compra te suma <strong>${pts}</strong> ${pts === 1 ? "punto" : "puntos"} del Club.</span></p>` : ""}`;
+      ${ship.est === null && ship.zone ? '<p class="text-right text-xs text-stone mt-1">+ envío a calcular</p>' : ""}`;
 
     $("cart-savings-box").innerHTML = ahorroTot > 0
       ? `<details class="rounded-xl border border-gold/20 bg-wine-black/30 px-4 py-3"><summary class="cursor-pointer text-sm text-gold-soft flex justify-between items-center gap-3"><span>Ahorro total</span><span class="font-medium">${fmt(ahorroTot)} ▾</span></summary>
@@ -2395,7 +2329,6 @@ const validIdentity=value=>{const d=String(value||'');if(/^\d{7,8}$/.test(d))ret
   /* ============================================================
    *  CHECKOUT (3 pasos): datos → zona/entrega → cupón y pago
    * ============================================================ */
-  const PROVINCIAS = ["Buenos Aires", "CABA", "Catamarca", "Chaco", "Chubut", "Córdoba", "Corrientes", "Entre Ríos", "Formosa", "Jujuy", "La Pampa", "La Rioja", "Mendoza", "Misiones", "Neuquén", "Río Negro", "Salta", "San Juan", "San Luis", "Santa Cruz", "Santa Fe", "Santiago del Estero", "Tierra del Fuego", "Tucumán"];
   const CARRIERS = {};
   const emptyF = () => ({ nombre: "", apellido: "", dni: "", tel: "", email: "", cp: "", localidad: "", provincia: "", calle: "", altura: "", piso: "", barrio: "", ref: "", entrega: "retiro", carrier: "" });
   const co = { open: false, step: 1, f: emptyF(), coupon: null, couponMsg: "", busy: false, order: null, error: "" };
@@ -2458,17 +2391,22 @@ const validIdentity=value=>{const d=String(value||'');if(/^\d{7,8}$/.test(d))ret
     if (co.order) { renderSuccess(body, foot); return; }
     const err = co.error ? `<p class="mt-4 text-sm text-red-300" role="alert">${esc(co.error)}</p>` : "";
     if (co.step === 1) {
+      const loading = co.profileState === "loading";
+      const failed = co.profileState === "error";
+      const incomplete = co.profileState === "incomplete";
+      const feedback = loading ? 'Cargando tus datos…' : failed ? 'No pudimos cargar tus datos.' : incomplete ? validateStep(1) : '';
+      const notice = feedback ? ' <p id="co-profile-status" class="text-sm mb-4" role="' + (loading ? 'status' : 'alert') + '">' + esc(feedback) + '</p>' : '';
       body.innerHTML = `
         <p class="text-stone text-sm mb-5">${auth && auth.currentUser ? "Completamos tus datos con tu cuenta. Revisalos antes de continuar." : "Ingresá tus datos. Si ya tenés cuenta, <button type=\"button\" data-act=\"open-auth\" class=\"text-gold-soft underline\">iniciá sesión</button> y los completamos por vos."}</p>
-        <div class="grid sm:grid-cols-2 gap-4">
+        ${notice}        <div class="grid sm:grid-cols-2 gap-4">
           ${fld("nombre", "Nombre", { autocomplete: "given-name", readOnly: true })}
           ${fld("apellido", "Apellido", { autocomplete: "family-name", readOnly: true })}
           ${fld("dni", "DNI / CUIT", { inputmode: "numeric", placeholder: "Solo números", full: true, readOnly: true })}
           ${fld("tel", "Teléfono / WhatsApp", { type: "tel", autocomplete: "tel", placeholder: "Ej: 3537 51-3148", readOnly: true })}
           ${fld("email", "Correo electrónico", { type: "email", autocomplete: "email", readOnly: true })}
         </div>
-        <p class="text-stone text-xs mt-3">Usamos los datos de tu cuenta del Club. Si necesitás actualizarlos, entrá a <a class="text-gold-soft underline" href="club-clientes.html">Mis datos</a>. Pagás en el local al retirar.</p>${err}`;
-      foot.innerHTML = `<button type="button" id="co-back" class="rounded-full border border-gold/40 px-5 py-3 text-gold-soft text-sm">Volver al carrito</button><button type="button" id="co-next" class="btn-press flex-1 rounded-full bg-gold px-5 py-3 text-wine-black font-medium">Continuar</button>`;
+        <p class="text-stone text-xs mt-3">Usamos los datos de tu cuenta del Club. Si necesitás actualizarlos, entrá a <a class="text-gold-soft underline" href="/club-clientes.html?tab=perfil&amp;volver=carrito">Completar mis datos</a>. Pagás en el local al retirar.</p>${err}`;
+      foot.innerHTML = `<button type="button" id="co-back" class="rounded-full border border-gold/40 px-5 py-3 text-gold-soft text-sm">Volver al carrito</button><button type="button" id="co-next" class="btn-press flex-1 rounded-full bg-gold px-5 py-3 text-wine-black font-medium" ${co.profileState !== "ready" ? "disabled" : ""}>Continuar</button>${failed ? '<button type="button" id="co-profile-retry" class="rounded-full border border-gold/40 px-5 py-3">Reintentar</button>' : ""}`;
     } else if (co.step === 2) {
       co.f.entrega = 'retiro';
       body.innerHTML = `<div class="pickup-card"><span class="pickup-icon">⌂</span><h3>Te esperamos en el local</h3><p>Córdoba 1309 · Bell Ville, Córdoba</p><p>Retiro sin cargo. Esperá la confirmación del equipo antes de acercarte.</p><p><strong>Pagás al retirar.</strong> El pedido queda pendiente de aceptación; no ingreses datos de tarjeta.</p><a href="https://www.google.com/maps/search/?api=1&query=Cordoba+1309+Bell+Ville" target="_blank" rel="noopener">Cómo llegar ↗</a></div>${err}`;
@@ -2514,8 +2452,12 @@ const validIdentity=value=>{const d=String(value||'');if(/^\d{7,8}$/.test(d))ret
   }
 
   async function fillFromProfile() {
-    const u = auth && auth.currentUser; if (!u || !db) return;
+    const u = auth?.currentUser;
+    if (!u || co.profileState === "loading") return;
+    co.profileState = "loading";
+    if (co.open && co.step === 1) renderCheckout();
     try {
+      if (!db) throw new Error("Servicio de cuenta no disponible");
       if (!profileCache || profileCache.uid !== u.uid) {
         const snap = await withTimeout(getDoc(doc(db, "usuarios", u.uid)), 4500);
         profileCache = { uid: u.uid, data: snap.exists() ? snap.data() : {} };
@@ -2525,24 +2467,27 @@ const validIdentity=value=>{const d=String(value||'');if(/^\d{7,8}$/.test(d))ret
       const set = (k, v) => { co.f[k] = String(v || ""); };
       set("nombre", d.nombre || parts[0]); set("apellido", d.apellido || parts.slice(1).join(" "));
       set("dni", d.dni); set("tel", d.telefono); set("email", u.email || d.email);
+      co.profileState = validateStep(1) ? "incomplete" : "ready";
+    } catch (e) {
+      console.warn("[autocompletar]", e);
+      co.profileState = "error";
+    } finally {
       if (co.open && co.step === 1 && !co.order) renderCheckout();
-    } catch (e) { console.warn("[autocompletar]", e); }
+    }
   }
 
   function continueAfterLogin(action) {
     try { sessionStorage.setItem("cda_pending_web_action", action); } catch (_) {}
-    location.assign("acceso.html?modo=login&origen=catalogo");
+    location.assign("/acceso.html?modo=" + (auth?.currentUser ? "verificar" : "login") + "&origen=catalogo");
   }
   function openCheckout() {
     if (!cart.length) return;
-    if (!auth?.currentUser) { continueAfterLogin("checkout"); return; }
+    if (!verifiedUser) { continueAfterLogin("checkout"); return; }
     if(co.busy)return; co.open = true; co.step = 1; co.order = null; co.error = ""; co.busy = false;
     closeCart();
-    if (co.f.cp === "2550" && !String(co.f.localidad || "").trim()) co.f.localidad = "Bell Ville";
-    renderCheckout(); openModal(coModal);
+    openModal(coModal);
     coModal.scrollTop = 0;
-    const next = $('co-next'); if (auth?.currentUser && next) { next.disabled=true; next.textContent='Cargando tus datos…'; }
-    fillFromProfile().finally(()=>{if(co.open && co.step===1)renderCheckout();});
+    fillFromProfile();
   }
   function closeCheckout() {
     if (co.busy||submittingOrder) return; if (!co.open) return; co.open = false;
@@ -2578,16 +2523,11 @@ const validIdentity=value=>{const d=String(value||'');if(/^\d{7,8}$/.test(d))ret
   });
 
 
-  const expiryRecorded = new Set();
   function evalCoupon(code, snap) {
     const d = snap && snap.exists() ? snap.data() : null;
     if (!d) return { ok:false, msg:'El código ingresado no existe o no está habilitado actualmente.' };
     const state = couponState(d), end = couponTime(d.fechaVencimiento ?? d.vence, true);
     if (state === 'vencido') {
-      if (d.fechaVencimiento?.toMillis && !expiryRecorded.has(code)) {
-        expiryRecorded.add(code);
-        updateDoc(doc(db,'cupones_historial',code), {estado:'vencido', vencioEl:d.fechaVencimiento, detectadoEn:serverTimestamp()}).catch(() => expiryRecorded.delete(code));
-      }
       return {ok:false,msg:`Este cupón venció el ${couponDate(end).replace(', ', ' a las ')}. Ya no puede aplicarse a la compra.`};
     }
     if (state !== 'activo') return {ok:false,msg:state === 'agotado' ? 'Este cupón alcanzó el límite máximo de usos.' : state === 'pendiente' ? 'Este cupón todavía no comenzó su vigencia.' : 'El código ingresado no está habilitado actualmente.'};
@@ -2623,42 +2563,6 @@ const validIdentity=value=>{const d=String(value||'');if(/^\d{7,8}$/.test(d))ret
   };
 
   /* ---- Espera de la transferencia: reloj de 30 min + onSnapshot en tiempo real ---- */
-  const PAID_STATES = ["pago_confirmado", "preparando", "en_camino", "listo_retiro", "entregado", "pagado", "confirmado", "acreditado", "en_preparacion", "listo", "despachado", "enviado", "retirado"];
-  const ORDER_WAIT_MS = 30 * 60 * 1000;
-  const orderWatch = { code: null, unsub: null, timer: null };
-  function stopOrderWatch() {
-    if (orderWatch.unsub) { try { orderWatch.unsub(); } catch (_) {} }
-    if (orderWatch.timer) clearInterval(orderWatch.timer);
-    orderWatch.unsub = null; orderWatch.timer = null; orderWatch.code = null;
-  }
-  function tickOrderTimer() {
-    const o = co.order; if (!o || !o.expiresAt || o.paid) return;
-    const left = o.expiresAt - Date.now();
-    if (left <= 0) {
-      if (!o.expired) { o.expired = true; if (co.open) renderCheckout(); }
-      if (orderWatch.timer) { clearInterval(orderWatch.timer); orderWatch.timer = null; }
-      return;
-    }
-    const el = $("co-timer");
-    if (el) { const m = Math.floor(left / 60000), sec = Math.floor((left % 60000) / 1000); el.textContent = `${String(m).padStart(2, "0")}:${String(sec).padStart(2, "0")}`; }
-  }
-  function watchOrder(code) {
-    stopOrderWatch();orderWatch.code=code;
-    let checking=false,tick=0;
-    orderWatch.timer=setInterval(async()=>{tickOrderTimer();if(checking||++tick%15!==0||!co.order)return;checking=true;try{const r=await trackOrderCompatible({code,dni:co.order.cliente.dni});const d=r.data?.order;if(d&&PAID_STATES.includes(d.estado))onOrderPaid(code,d);}catch(_){}finally{checking=false;}},1000);
-  }
-  function onOrderPaid(code, d) {
-    if (orderWatch.code !== code) return;
-    const pts = Number(d.puntosAcreditados)||0;
-    const live = co.order && co.order.code === code;
-    if (live) { co.order.paid = true; co.order.pts = pts; }
-    stopOrderWatch();
-    showToast(`¡Pago acreditado! Tu pedido #${code} está confirmado.`);
-    // Payment receipts belong to a server-side mail outbox; see integration notes.
-    if (live && co.open) renderCheckout();
-  }
-
-
   const pendingRequests = new Map();
   async function requestSignature(value) {const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(value)));return [...new Uint8Array(bytes)].map(x=>x.toString(16).padStart(2,'0')).join('');}
   function stableRequest(kind, value) {
@@ -2748,13 +2652,12 @@ const validIdentity=value=>{const d=String(value||'');if(/^\d{7,8}$/.test(d))ret
         cliente: { nombre: f.nombre.trim(), apellido: f.apellido.trim(), dni: digits(f.dni), telefono: f.tel.trim(), email: f.email.trim() },
         expiresAt: null,
         paid: false,
-        expired: false,
-        pts: pointsFor(serverTotal)
+        expired: false
       };
       cart = []; saveCart();
 
       renderCart();
-      co.busy = false; renderCheckout(); coModal.scrollTop = 0; tickOrderTimer();
+      co.busy = false; renderCheckout(); coModal.scrollTop = 0;
     } catch (err) {
       console.error("[pedido]", err);
       co.busy = false;
@@ -2778,71 +2681,14 @@ const validIdentity=value=>{const d=String(value||'');if(/^\d{7,8}$/.test(d))ret
   /* ============================================================
    *  SEGUÍ TU ENVÍO (#CDA-XXXXXX + DNI) con progreso en vivo
    * ============================================================ */
-  const trackModal = $("track-modal");
-  let historyRequest = 0;
   function openTrack() {
-    if (auth?.currentUser) { location.assign("club-clientes.html?tab=compras"); return; }
-    historyRequest++;
-    $("track-btn").disabled = false;
-    $("track-msg").textContent = auth?.currentUser ? "" : "Iniciá sesión para ver tu historial.";
-    $("track-result").replaceChildren();
-    openModal(trackModal);
-    setTimeout(() => $("track-dni").focus(), 50);
+    location.assign(verifiedUser ? "/club-clientes.html?tab=compras" : "/acceso.html?modo=" + (auth?.currentUser ? "verificar" : "login") + "&origen=club&tab=compras");
   }
-  function closeTrack() {
-    historyRequest++;
-    closeModal(trackModal);
-  }
-  $("track-close").addEventListener("click", closeTrack);
-  trackModal.addEventListener("click", e => { if (e.target === trackModal) closeTrack(); });
-  $("track-dni").addEventListener("input", e => { e.target.value = digits(e.target.value).slice(0,11); });
-  async function showHistory(dni, cursor) {
-    const id = ++historyRequest, results = $("track-result"), message = $("track-msg"), button = $("track-btn");
-    const user = auth.currentUser;
-    button.disabled = true;
-    message.textContent = "Buscando…";
-    if (!cursor) results.replaceChildren();
-    try {
-      const endpoint = httpsCallableFromURL(functions,"https://club-del-anfitrion-api-8a6f1.netlify.app/.netlify/functions/cuentas?op=cdaOrderHistory");
-      const {data} = await endpoint({dni,cursor});
-      if (id !== historyRequest || auth.currentUser?.uid !== user.uid) return;
-      message.textContent = "";
-      if (!data.orders.length && !cursor) { message.textContent = "Todavía no hay compras registradas en tu cuenta."; return; }
-      for (const order of data.orders) {
-        const row = document.createElement("button");
-        row.type = "button";
-        row.className = "block w-full text-left mb-2 rounded-xl border border-gold/30 px-4 py-3 hover:bg-gold/10";
-        const title = document.createElement("strong");
-        title.textContent = "#" + (order.codigoRetiro || order.id) + " · " + (orderStatus[order.estado] || order.estado || "Pedido");
-        const summary = document.createElement("span");
-        summary.className = "block text-sm text-stone";
-        summary.textContent = (order.items || []).map(item => item.titulo).filter(Boolean).join(", ") || "Ver detalle de la operación";
-        row.append(title,summary);
-        row.addEventListener("click",()=>{closeTrack();showOrderDetail(order);});
-        results.append(row);
-      }
-      if (data.next) {
-        const next = document.createElement("button");
-        next.type = "button"; next.className = "mt-2 rounded-full border border-gold/40 px-4 py-2"; next.textContent = "Ver más compras";
-        next.onclick=()=>{next.remove();showHistory(dni,data.next);};
-        results.append(next);
-      }
-    } catch(error) {
-      if(id === historyRequest) message.textContent = error.code?.startsWith("functions/") && error.code !== "functions/internal"
-        ? error.message : "No pudimos consultar tus pedidos. Intentá de nuevo.";
-    } finally { if(id === historyRequest) button.disabled=false; }
-  }
-  $("track-form").addEventListener("submit", e=>{
-    e.preventDefault();
-    const dni=digits($("track-dni").value);
-    if(!/^([0-9]{7,8}|[0-9]{11})$/.test(dni)){ $("track-msg").textContent="Ingresá el DNI o CUIT de tu cuenta."; return; }
-    if(!auth?.currentUser){continueAfterLogin("history");return;}
-    showHistory(dni);
-  });
 
   /* Botones del pie del checkout */
   $("co-footer").addEventListener("click", (e) => {
     const b = e.target.closest("button"); if (!b) return;
+    if (b.id === "co-profile-retry") { fillFromProfile(); return; }
     if (b.id === "co-back") {
       co.error = "";
       if (co.step === 1) { closeCheckout(); openCart(true); } else { co.step--; renderCheckout(); }
@@ -2918,16 +2764,23 @@ const validIdentity=value=>{const d=String(value||'');if(/^\d{7,8}$/.test(d))ret
     const nombre = $("res-nombre").value.trim(), telefono = $("res-telefono").value.trim();
     const personas = Number($("res-personas").value), fecha = $("res-fecha").value, horario = $("res-horario").value;
     const mesaId = resSelect.value, mesa = S.mesas.find((m) => m.id === mesaId);
-    const fail = (m) => { resErr.textContent = m; resErr.classList.remove("hidden"); };
+    resForm.querySelectorAll("[aria-invalid]").forEach(field => field.removeAttribute("aria-invalid"));
+    const fail = (m, fieldId) => {
+      resErr.textContent = m; resErr.classList.remove("hidden");
+      const field = fieldId && $(fieldId);
+      if (field) {
+        field.setAttribute("aria-invalid", "true"); field.setAttribute("aria-describedby", resErr.id); field.focus();
+      } else resErr.focus();
+    };
     resErr.classList.add("hidden");
-    if (nombre.length < 2) return fail("Ingresá tu nombre completo.");
-    if (digits(telefono).length < 8) return fail("Ingresá un teléfono de contacto válido.");
-    if (!(Number.isInteger(personas) && personas >= 1 && personas <= 40)) return fail("La cantidad de personas debe ser entre 1 y 40.");
-    if (!fecha || fecha < todayISO()) return fail("Elegí una fecha válida (hoy o posterior).");
-    if (!horario) return fail("Elegí un horario preferido.");
+    if (nombre.length < 2) return fail("Ingresá tu nombre completo.", "res-nombre");
+    if (digits(telefono).length < 8) return fail("Ingresá un teléfono de contacto válido.", "res-telefono");
+    if (!(Number.isInteger(personas) && personas >= 1 && personas <= 40)) return fail("La cantidad de personas debe ser entre 1 y 40.", "res-personas");
+    if (!fecha || fecha < todayISO()) return fail("Elegí una fecha válida (hoy o posterior).", "res-fecha");
+    if (!horario) return fail("Elegí un horario preferido.", "res-horario");
     if (Date.parse(fecha+'T'+horario+':00-03:00') <= Date.now()) return fail('Elegí un horario futuro. Horarios expresados en hora argentina.');
     if (mesa?.disponible === false) return fail('Esta mesa ya no está disponible. Elegí otra.');
-    if (S.mesas.length && !mesa) return fail("Elegí tu mesa o sector.");
+    if (S.mesas.length && !mesa) return fail("Elegí tu mesa o sector.", "res-mesa");
     if (mesa && mesaMax(mesa) && personas > mesaMax(mesa)) return fail(`"${mesa.nombre}" admite hasta ${mesaMax(mesa)} personas. Elegí otra mesa o reducí la cantidad.`);
     if (!db) return fail("No hay conexión con el servidor. Recargá la página.");
     const btn = $("res-submit-btn"); if(btn.disabled)return; btn.disabled = true; btn.textContent = "Enviando…";
@@ -2949,7 +2802,8 @@ const validIdentity=value=>{const d=String(value||'');if(/^\d{7,8}$/.test(d))ret
       resForm.reset(); renderMesaCard();
     } catch (err) {
       console.error("[reserva]", err);
-      fail(err && err.message === "timeout" ? "La conexión está lenta. Intentá de nuevo en unos segundos." : "No pudimos registrar tu reserva. Intentá de nuevo o escribinos por WhatsApp.");
+      const showDetails = ["functions/invalid-argument", "functions/failed-precondition", "functions/already-exists", "functions/resource-exhausted", "functions/unauthenticated"].includes(err?.code);
+      fail(err?.message === "timeout" ? "La conexión está lenta. Intentá de nuevo en unos segundos." : showDetails && err.message ? err.message : "No pudimos registrar tu reserva. Intentá de nuevo o escribinos por WhatsApp.");
     } finally { btn.disabled = false; btn.textContent = "Solicitar reserva"; }
   });
   $("res-new-btn").addEventListener("click", () => { $("res-success").classList.add("hidden"); resForm.classList.remove("hidden"); });
@@ -2957,217 +2811,25 @@ const validIdentity=value=>{const d=String(value||'');if(/^\d{7,8}$/.test(d))ret
   /* ============================================================
    *  AUTENTICACIÓN POR CORREO
    * ============================================================ */
-  const authModal = $("auth-modal"), authMessage = $("auth-message"), authFields = $("auth-fields"), authProfile = $("auth-profile"), authStatus = $("auth-status");
-  const authEmail = $("auth-email"), authPassword = $("auth-password"), authOpenBtn = $("auth-open-btn");
-  const authLoginView = $("auth-login-view"), authRegisterView = $("auth-register-view");
-  const registerSuccessModal = $("register-success-modal");
-  let authBusy = false, resetCooldownUntil = 0;
-  let needsCompletion = null, routedUid = null, registering = false, justSignedIn = false;
-  const REG_LABEL = ($("auth-register-btn").textContent || "Crear cuenta").trim();
-
-  function setAuthMessage(text, isError = false) { const nt = $("auth-notice"); if (nt) { nt.classList.add("hidden"); nt.innerHTML = ""; } authMessage.textContent = text; authMessage.className = `mt-4 text-sm ${isError ? "text-red-300" : "text-gold-soft"}`; }
-  function setAuthBusy(busy) { authBusy = busy; authFields.setAttribute("aria-busy", busy ? "true" : "false"); authFields.querySelectorAll("button").forEach((b) => { b.disabled = busy; }); }
-  function showAuthView(view) {
-    authLoginView.classList.toggle("hidden", view !== "login");
-    authRegisterView.classList.toggle("hidden", view !== "register");
-    authStatus.textContent = view === "register" ? "Completá tus datos para crear tu cuenta." : "Ingresá o creá tu cuenta para continuar.";
-    setAuthMessage("");
+  const authOpenBtn = $("auth-open-btn");
+  function openAuthModal(view = "login") {
+    if (auth?.currentUser) { location.assign("/club-clientes.html?tab=perfil"); return; }
+    const mode = view === "register" ? "registro" : "login";
+    location.assign("/acceso.html?modo=" + mode + "&origen=catalogo");
   }
-  // CDA Acceso v2.0.0: el acceso usa una página completa.
-  function openAuthModal(view) {
-    const params = new URLSearchParams({ origen: 'catalogo' });
-    if (view === 'register' || view === 'login') params.set('modo', view === 'register' ? 'registro' : 'login');
-    location.assign('acceso.html?' + params);
-  }
-  const closeAuthModal = () => closeModal(authModal);
-  function authErrorMessage(error) {
-    const m = {
-      "auth/invalid-email": "El correo no es válido.", "auth/user-not-found": "No existe una cuenta con ese correo.", "auth/wrong-password": "Contraseña incorrecta.",
-      "auth/invalid-credential": "Correo o contraseña incorrectos.", "auth/missing-password": "Ingresá tu contraseña.", "auth/user-disabled": "Cuenta deshabilitada.",
-      "auth/email-already-in-use": "Ese correo ya tiene una cuenta.", "auth/weak-password": "Mínimo 6 caracteres.", "auth/too-many-requests": "Demasiados intentos. Esperá unos minutos.",
-      "auth/network-request-failed": "Error de conexión.",
-      "auth/unauthorized-domain": "El acceso no está disponible temporalmente. Contactanos.",
-      "auth/operation-not-allowed": "Este método de acceso no está disponible.", "auth/account-exists-with-different-credential": "Ya existe una cuenta con ese correo."
-    };
-    return m[error && error.code] || "No pudimos completar el acceso. Revisá tu conexión e intentá nuevamente.";
-  }
-
   authOpenBtn.addEventListener("click", () => openAuthModal());
-  $("auth-close-btn").addEventListener("click", closeAuthModal);
-  authModal.addEventListener("click", (e) => { if (e.target === authModal) closeAuthModal(); });
-  $("auth-show-register").addEventListener("click", () => { const t = authEmail.value.trim(); if (t) $("auth-reg-email").value = t; showAuthView("register"); $("auth-reg-nombre").focus(); });
-  $("auth-show-login").addEventListener("click", () => { const t = $("auth-reg-email").value.trim(); if (t && !authEmail.value) authEmail.value = t; showAuthView("login"); authEmail.focus(); });
-
-  const splitName = (n) => { const p = String(n || "").trim().split(/\s+/).filter(Boolean); return { nombre: p[0] || "", apellido: p.slice(1).join(" ") }; };
-  const normTel = (t) => { let d = digits(t); if (d.startsWith("54")) d = d.slice(2); if (d.startsWith("9")) d = d.slice(1); if (d.startsWith("0")) d = d.slice(1); return d.length > 10 ? d.slice(-10) : d; };
-  const maskEmail = (e) => { const [u, dom] = String(e || "").split("@"); if (!dom) return "•••"; return u.slice(0, 2) + "•••@" + dom; };
-  const lookupKey = { mail: (e) => "mail_" + String(e).trim().toLowerCase(), dni: (d) => "dni_" + d, tel: (t) => "tel_" + normTel(t) };
-
-  /* Índice de unicidad (usuarios_lookup): undefined = no se pudo consultar, null = no existe */
-  // Uniqueness is checked server-side without exposing the lookup collection.
-  async function writeLookups(){return;}
-  async function findDuplicate(){return null;}
-
-  function showAuthNotice(text, tone, action) {
-    const box = $("auth-notice"); authMessage.textContent = "";
-    box.className = `mt-4 rounded-xl border p-4 text-sm leading-relaxed text-cream ${tone === "warn" ? "border-gold/50 bg-gold/10" : "border-gold/25 bg-wine-black/40"}`;
-    box.innerHTML = ""; const p = document.createElement("p"); p.textContent = text; box.appendChild(p);
-    if (action) {
-      const b = document.createElement("button"); b.type = "button"; b.textContent = action.label;
-      b.className = "mt-3 rounded-full border border-gold/50 px-4 py-1.5 text-xs text-gold-soft hover:bg-gold/10";
-      b.addEventListener("click", action.onClick); box.appendChild(b);
-    }
-  }
-  async function showDuplicateNotice(dup) {
-    showAuthNotice('Estos datos están asociados a una cuenta. Podés recuperar el acceso por correo.', 'warn', {label:'Solicitar recuperación',onClick:async()=>{try{await sendPasswordResetEmail(auth,dup.email);showAuthNotice('Si la cuenta está habilitada, recibirás instrucciones por correo.','warn');}catch(_){setAuthMessage('No pudimos enviar el correo. Intentá nuevamente.',true);}}});
-  }
-  function showWelcomeBanner(text) {
-    const old = document.getElementById("cda-welcome"); if (old) old.remove();
-    const el = document.createElement("div"); el.id = "cda-welcome"; el.setAttribute("role", "status");
-    el.className = "fixed top-24 left-1/2 -translate-x-1/2 z-[140] max-w-[92vw] rounded-2xl border border-gold/50 bg-wine-panel px-5 py-3 text-sm text-gold-soft shadow-2xl fade-in text-center";
-    el.textContent = text; document.body.appendChild(el);
-    setTimeout(() => { el.style.transition = "opacity .4s"; el.style.opacity = "0"; setTimeout(() => el.remove(), 450); }, 5200);
-  }
-  function openProfileCompletion(user, nm, prof) {
-    location.assign('acceso.html?modo=completar&origen=catalogo');
-  }
-
-  /* Tras iniciar sesión: ¿perfil completo con DNI y teléfono? */
-  async function routeUser(user) {
-    if (!user || routedUid === user.uid || !db) return;
-    routedUid = user.uid;
-    let prof = null;
-    try { const s = await withTimeout(getDoc(doc(db, "usuarios", user.uid)), 8000); prof = s.exists() ? s.data() : null; }
-    catch (e) { console.warn("[routeUser]", e); routedUid = null; return; }
-    if(auth.currentUser?.uid!==user.uid)return;
-    const fresh = splitName(user.displayName);
-    const nombre = (prof && prof.nombre) || fresh.nombre;
-    window.clubcitoName = nombre?.trim().split(/\s+/)[0] || "";
-    if (prof && prof.dni && prof.telefono) {
-      needsCompletion = null;
-      writeLookups(user, prof);
-      if (justSignedIn) { justSignedIn = false; closeAuthModal(); showWelcomeBanner(`¡Bienvenido de vuelta, ${nombre || "!"}!`.replace(", !", "!")); }
-      return;
-    }
-    justSignedIn = false;
-    const nm = { nombre: (prof && prof.nombre) || fresh.nombre, apellido: (prof && prof.apellido) || fresh.apellido };
-    showWelcomeBanner(`¡Bienvenido, ${nm.nombre || user.email}! Completá tus datos para activar tu cuenta`);
-    openProfileCompletion(user, nm, prof);
-  }
-
-  async function ensureUserProfile(user, {nombre,apellido,telefono,dni}) {
-    try{await httpsCallableFromURL(functions,"https://club-del-anfitrion-api-8a6f1.netlify.app/.netlify/functions/cuentas?op="+'cdaSaveMemberProfile')({nombre,apellido,telefono,dni});profileCache=null;return true;}catch(e){console.warn('[profile]',e.code);return false;}
-  }
-  async function sendWelcomeEmail({ email, nombre }) {
-    if (!window.emailjs || !email) return false;
-    try {
-      await window.emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_WELCOME_TEMPLATE_ID, {
-        to_email: email, user_email: email, to_name: nombre || email.split("@")[0],
-        email_titulo: "¡Bienvenido a Club del Anfitrión!", email_mensaje: "Gracias por registrarte. Ya sos parte de nuestra comunidad."
-      });
-      return true;
-    } catch (e) { console.warn("[email]", e); return false; }
-  }
-
-  $("auth-register-form").addEventListener("submit", async (e) => {
-    e.preventDefault();
-    if (authBusy) return;
-    if (!auth || !db) { setAuthMessage("No pudimos conectar con el servicio. Recargá la página.", true); return; }
-    const nombre = $("auth-reg-nombre").value.trim(), apellido = $("auth-reg-apellido").value.trim();
-    const telefono = $("auth-reg-tel").value.trim(), email = $("auth-reg-email").value.trim(), password = $("auth-reg-password").value;
-    const dni = digits($("auth-reg-dni").value);
-    if (!nombre || !apellido) return setAuthMessage("Ingresá nombre y apellido.", true);
-    if (!validIdentity(dni)) return setAuthMessage("Ingresá DNI de 7 u 8 dígitos, o CUIT de 11.", true);
-    if (normTel(telefono).length < 8) return setAuthMessage("Ingresá tu teléfono (código de área + número).", true);
-    if (!isEmail(email)) return setAuthMessage("Correo inválido.", true);
-    if (!password || password.length < 6) return setAuthMessage("Contraseña de mínimo 6 caracteres.", true);
-    setAuthBusy(true);
-    setAuthMessage("Verificando datos...");
-    const dup = await findDuplicate({ dni, telefono }, null);
-    if (dup) { await showDuplicateNotice(dup); setAuthBusy(false); return; }
-    setAuthMessage("Creando cuenta...");
-    registering = true;
-    let cred;
-    try { cred = await createUserWithEmailAndPassword(auth, email, password); }
-    catch (error) { registering = false; setAuthBusy(false); setAuthMessage(authErrorMessage(error), true); return; }
-    const user = cred.user, warnings = [];
-    try { await updateProfile(user, { displayName: `${nombre} ${apellido}` }); } catch (_) {}
-    if (!(await ensureUserProfile(user, { nombre, apellido, telefono, dni }))) {registering=false;setAuthBusy(false);setAuthMessage('Tu acceso está creado. Completá el perfil en el Club de Clientes.',true);location.assign("acceso.html?modo=completar&origen=catalogo");return;}
-    await writeLookups(user, { dni, telefono });
-    if (!(await sendWelcomeEmail({ email: user.email, nombre }))) warnings.push("No se pudo enviar el mail de bienvenida.");
-    routedUid = user.uid; registering = false;
-    $("auth-register-form").reset(); setAuthBusy(false); closeAuthModal(); renderAuthState(user);
-    $("register-success-text").textContent = `Usuario registrado con éxito. ¡Bienvenido, ${nombre}!`;
-    const warn = $("register-success-warning");
-    if (warnings.length) { warn.textContent = warnings.join(" "); warn.classList.remove("hidden"); } else warn.classList.add("hidden");
-    openModal(registerSuccessModal);
-  });
-  $("register-success-btn").addEventListener("click", () => closeModal(registerSuccessModal));
-
-  $("auth-login-form").addEventListener("submit", async (e) => {
-    e.preventDefault();
-    if (authBusy) return;
-    if (!auth) { setAuthMessage("No pudimos conectar con el servicio. Recargá la página.", true); return; }
-    const email = authEmail.value.trim();
-    if (!isEmail(email)) return setAuthMessage("Correo inválido.", true);
-    if (!authPassword.value) return setAuthMessage("Ingresá tu contraseña.", true);
-    setAuthBusy(true); setAuthMessage("Iniciando sesión..."); justSignedIn = true;
-    try {
-      const cred = await signInWithEmailAndPassword(auth, email, authPassword.value);
-      authPassword.value = ""; setAuthBusy(false);
-      await routeUser(cred.user);
-      if (!needsCompletion) closeAuthModal();
-    } catch (error) { justSignedIn = false; console.error("[login]", error); setAuthMessage(authErrorMessage(error), true); }
-    finally { setAuthBusy(false); }
-  });
-
-  $("auth-reset-btn").addEventListener("click", async () => {
-    if (authBusy || !auth) return;
-    const email = authEmail.value.trim();
-    if (!isEmail(email)) return setAuthMessage("Ingresá un correo válido.", true);
-    if (Date.now() < resetCooldownUntil) return setAuthMessage("Esperá unos segundos.", true);
-    setAuthBusy(true);
-    try {
-      await sendPasswordResetEmail(auth, email);
-      resetCooldownUntil = Date.now() + 30000;
-      showAuthNotice("Si existe una cuenta con ese correo, recibirás los pasos para recuperar el acceso.", "info");
-    } catch (error) { setAuthMessage(authErrorMessage(error), true); }
-    finally { setAuthBusy(false); }
-  });
-
-  $("auth-signout-btn").addEventListener("click", async () => {
-    try { routedUid = null; needsCompletion = null; await signOut(auth); showAuthView("login"); setAuthMessage("Sesión cerrada."); } catch (_) { setAuthMessage("No se pudo cerrar la sesión.", true); }
-  });
-
-  function renderAuthState(user) {
-    if (user) {
-      authOpenBtn.textContent = user.displayName ? user.displayName.split(" ")[0] : "Mi cuenta";
-      authStatus.textContent = "Sesión iniciada";
-      $("auth-profile-name").textContent = user.displayName || "Usuario";
-      $("auth-profile-email").textContent = user.email || "";
-      authProfile.classList.remove("hidden"); authFields.classList.add("hidden");
-    } else {
-      authOpenBtn.textContent = "Iniciar sesión";
-      authStatus.textContent = authRegisterView.classList.contains("hidden") ? "Ingresá o creá tu cuenta para continuar." : "Completá tus datos para crear tu cuenta.";
-      authProfile.classList.add("hidden"); authFields.classList.remove("hidden");
-    }
-  }
   if (auth) onAuthStateChanged(auth, async (user) => {
     profileCache = null;
+    verifiedUser = null;
     if (user) {
       const token = await user.getIdTokenResult().catch(() => null);
       if (auth.currentUser !== user) return;
-      if (!user.emailVerified || !token || !hasVerifiedSession(token)) {
-        location.replace("acceso.html?modo=verificar&origen=catalogo");
-        return;
-      }
-    } else {
-      routedUid = null;
-      needsCompletion = null;
+      if (user.emailVerified && token && hasVerifiedSession(token)) verifiedUser = user;
     }
-    renderAuthState(user);
-    window.clubcitoName = user?.displayName?.trim().split(/\s+/)[0] || "";
-    if (user) {
+    authOpenBtn.dataset.session = verifiedUser ? "verified" : user ? "unverified" : "guest";
+    authOpenBtn.textContent = verifiedUser ? (user.displayName?.trim().split(/\s+/)[0] || "Mi cuenta") : user ? "Verificar cuenta" : "Iniciar sesión";
+    window.clubcitoName = verifiedUser?.displayName?.trim().split(/\s+/)[0] || "";
+    if (verifiedUser) {
       let action;
       try { action=sessionStorage.getItem("cda_pending_web_action"); sessionStorage.removeItem("cda_pending_web_action"); } catch (_) {}
       if (action === "checkout") openCheckout();
@@ -3176,7 +2838,6 @@ const validIdentity=value=>{const d=String(value||'');if(/^\d{7,8}$/.test(d))ret
 
     openLinkedCart();
     renderCart();
-    if (user && co.open && co.step === 1 && !co.order) fillFromProfile();
   });
 
   /* ============================================================
@@ -3207,10 +2868,8 @@ const validIdentity=value=>{const d=String(value||'');if(/^\d{7,8}$/.test(d))ret
   document.addEventListener("keydown", (e) => {
     if ((e.key === "Enter" || e.key === " ") && e.target.matches && e.target.matches('[role="button"][data-act]')) { e.preventDefault(); e.target.click(); return; }
     if (e.key === "Escape") {
+      if (document.documentElement.classList.contains("age-locked") || document.querySelector("dialog[open], #clubcito-panel:not([inert])")) return;
       if (!lb.box.classList.contains("hidden")) closeLightbox();
-      else if (!registerSuccessModal.classList.contains("hidden")) closeModal(registerSuccessModal);
-      else if (!authModal.classList.contains("hidden")) closeAuthModal();
-      else if (!trackModal.classList.contains("hidden")) closeTrack();
       else if (!coModal.classList.contains("hidden")) closeCheckout();
       else if (!detailModal.classList.contains("hidden")) closeDetail();
       else if (cartOpen) closeCart();
@@ -3225,7 +2884,6 @@ const validIdentity=value=>{const d=String(value||'');if(/^\d{7,8}$/.test(d))ret
     }
   });
 
-  $("auth-reg-dni").addEventListener("input", (e) => { const c = e.target.value.replace(/\D/g, "").slice(0, 11); if (c !== e.target.value) e.target.value = c; });
 
   /* Puente opcional: Clubcito no depende de este módulo para inicializar. */
   document.addEventListener("clubcito:product", (event) => {
@@ -3287,14 +2945,38 @@ const validIdentity=value=>{const d=String(value||'');if(/^\d{7,8}$/.test(d))ret
 
 <script>// Accessible modal lifecycle, network feedback and unsaved form protection.
 (()=>{
- const candidates=[...document.querySelectorAll('[id$="-modal"],#age-gate,#cart-modal,#co-modal')].filter(el=>el.tagName!=='DIALOG');
+ const candidates=[...document.querySelectorAll('[id$="-modal"],#age-gate,#cart-modal,#co-modal,#image-lightbox')].filter(el=>el.tagName!=='DIALOG');
  let active=null,previous=null;
  const visible=el=>!el.classList.contains('hidden')&&getComputedStyle(el).display!=='none';
  function sync(){const next=candidates.filter(visible).pop();if(next===active)return;if(active){active.removeAttribute('aria-modal');}if(!next){if(previous?.isConnected)previous.focus();previous=null;active=null;return;}previous=document.activeElement;active=next;next.setAttribute('role','dialog');next.setAttribute('aria-modal','true');const heading=next.querySelector('h1,h2,h3');if(heading){heading.id ||= next.id+'-title';next.setAttribute('aria-labelledby',heading.id);}else next.setAttribute('aria-label','Información de tu cuenta');const focusable=next.querySelector('button:not(:disabled),input:not(:disabled),[tabindex="0"]');setTimeout(()=>focusable?.focus(),0);}
+ const ageGate=document.getElementById("age-gate"), inertForAge=new Set();
+ function syncAge(){
+   if(document.documentElement.classList.contains("age-locked")) {
+     for(const child of document.body.children) {
+       if(child!==ageGate && !child.inert){child.inert=true;inertForAge.add(child);}
+     }
+   } else {
+     for(const child of inertForAge) child.inert=false;
+     inertForAge.clear();
+   }
+ }
+ const ageObserver=new MutationObserver(syncAge);
+ ageObserver.observe(document.body,{childList:true});
+ ageObserver.observe(document.documentElement,{attributes:true,attributeFilter:["class"]});
+ syncAge();
  const observer=new MutationObserver(sync);candidates.forEach(el=>observer.observe(el,{attributes:true,attributeFilter:['class','hidden']}));observer.observe(document.documentElement,{attributes:true,attributeFilter:['class']});sync();
- document.addEventListener('keydown',e=>{if(!active)return;const nodes=[...active.querySelectorAll('button:not(:disabled),a[href],input:not(:disabled),select:not(:disabled),textarea:not(:disabled),[tabindex="0"]')].filter(x=>x.getClientRects().length);if(e.key==='Tab'){if(!nodes.length){e.preventDefault();return;}const first=nodes[0],last=nodes[nodes.length-1];if(e.shiftKey&&(document.activeElement===first||!active.contains(document.activeElement))){e.preventDefault();last.focus();}else if(!e.shiftKey&&(document.activeElement===last||!active.contains(document.activeElement))){e.preventDefault();first.focus();}}if(e.key==='Escape'&&active.id!=='age-gate'){active.querySelector('[id$="-close"],[id$="-close-btn"],[id="cancel-close"]')?.click();}});
+ document.addEventListener('keydown',e=>{if(!active)return;const nodes=[...active.querySelectorAll('button:not(:disabled),a[href],input:not(:disabled),select:not(:disabled),textarea:not(:disabled),[tabindex="0"]')].filter(x=>x.getClientRects().length);if(e.key==='Tab'){if(!nodes.length){e.preventDefault();return;}const first=nodes[0],last=nodes[nodes.length-1];if(e.shiftKey&&(document.activeElement===first||!active.contains(document.activeElement))){e.preventDefault();last.focus();}else if(!e.shiftKey&&(document.activeElement===last||!active.contains(document.activeElement))){e.preventDefault();first.focus();}}});
  const net=document.createElement('div');net.className='cda-network';net.setAttribute('role','status');document.body.append(net);const update=()=>{net.hidden=navigator.onLine;net.textContent='Sin conexión. Tus cambios no se enviarán hasta recuperar internet.';};window.addEventListener('online',update);window.addEventListener('offline',update);update();
  const skip=document.createElement('a');skip.href='#main-content';skip.className='cda-skip';skip.textContent='Ir al contenido';const main=document.querySelector('main');if(main){main.id='main-content';main.tabIndex=-1;document.body.prepend(skip);}
 })();
-</script><script>(()=>{const svg='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80"><rect width="80" height="80" rx="40" fill="#442035"/><text x="40" y="56" text-anchor="middle" font-family="Georgia" font-size="52" fill="#e6cf9c">C</text></svg>');document.querySelectorAll('#site-logo,[data-site-logo],#side-logo,#login-logo,#verify-logo').forEach(el=>{el.addEventListener('error',()=>{if(el.src!==svg)el.src=svg;});if(el.complete&&!el.naturalWidth)el.src=svg;});})();</script></body>
+</script><script>(()=>{const svg='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80"><rect width="80" height="80" rx="40" fill="#442035"/><text x="40" y="56" text-anchor="middle" font-family="Georgia" font-size="52" fill="#e6cf9c">C</text></svg>');document.querySelectorAll('#site-logo,[data-site-logo],#side-logo,#login-logo,#verify-logo').forEach(el=>{el.addEventListener('error',()=>{if(el.src!==svg)el.src=svg;});if(el.complete&&!el.naturalWidth)el.src=svg;});})();</script><dialog id="cookie-preferences" aria-labelledby="cookie-title" style="max-width:min(28rem, calc(100vw - 2rem));padding:1.5rem;border:1px solid #c9a24b;border-radius:1rem;background:#26161a;color:#efe6d8">
+  <h2 id="cookie-title" class="font-display text-xl mb-3">Preferencias de cookies</h2>
+  <p class="mb-4">Usamos almacenamiento necesario para recordar el carrito, la sesión y la verificación de edad. Los videos de YouTube son opcionales y pueden usar almacenamiento de terceros.</p>
+  <form method="dialog" class="flex flex-wrap gap-3">
+    <button value="essential" class="rounded-full border border-gold px-4 py-3">Solo lo necesario</button>
+    <button value="allow" class="rounded-full bg-gold px-4 py-3 text-wine-black">Aceptar videos de YouTube</button>
+  </form>
+</dialog>
+<script src="/media-consent.js" defer></script>
+</body>
 </html>

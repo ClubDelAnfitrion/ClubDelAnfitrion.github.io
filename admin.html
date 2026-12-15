@@ -1,10 +1,11 @@
 <!DOCTYPE html>
 <!--
   Club del Anfitrión · Panel de Administración (admin.html)
-  Página web desarrollada por Bautista Lopéz Oroda · bauuorodaa@gmail.com
+  Página web desarrollada por Bautista López Oroda · bauuorodaa@gmail.com
 -->
-<html lang="es">
+<html lang="es-AR">
 <head>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Admin | Club del Anfitrión</title>
@@ -74,7 +75,8 @@
     display: grid; place-items: center; font-size: 12px; border: 0; cursor: pointer;
     opacity: 0; transition: opacity .15s;
   }
-  .media-thumb:hover .remove-btn { opacity: 1; }
+  .media-thumb .remove-btn { opacity: 1; min-width: 24px; min-height: 24px; }
+  .media-thumb .cover-choice { position: absolute; bottom: 0; left: 0; right: 0; min-height: 24px; background: #231017; color: #fff; font-size: .75rem; }
   .media-thumb .cover-badge {
     position: absolute; bottom: 0; left: 0; right: 0;
     background: rgba(197,157,95,.92); color: #1a1a1a; font-size: 9px;
@@ -84,8 +86,8 @@
   .scrollbar-thin::-webkit-scrollbar-thumb { background: #d1d5db; border-radius: 4px; }
   .scrollbar-thin::-webkit-scrollbar-thumb:hover { background: #9ca3af; }
   @media (max-width: 1023px) {
-    #sidebar { transform: translateX(-100%); }
-    #sidebar.open { transform: translateX(0); }
+    #sidebar { transform: translateX(-100%); visibility: hidden; }
+    #sidebar.open { transform: translateX(0); visibility: visible; }
   }
   input:focus, textarea:focus, select:focus, button:focus-visible { outline: 2px solid #c59d5f; outline-offset: 2px; }
   .btn-press { transition: transform .15s ease, box-shadow .2s; }
@@ -138,7 +140,7 @@
       Esta cuenta no tiene permisos de administración para Club del Anfitrión.
       Si creés que se trata de un error, contactá al administrador del sistema.
     </p>
-    <a href="index.html" class="btn-press inline-flex rounded-full bg-wine px-7 py-3 text-white font-medium text-sm hover:bg-wine-dark transition-colors">
+    <a href="/" class="btn-press inline-flex rounded-full bg-wine px-7 py-3 text-white font-medium text-sm hover:bg-wine-dark transition-colors">
       Volver a la página principal
     </a>
   </div>
@@ -155,7 +157,7 @@
     <p class="text-muted text-sm text-center mb-8">Solo cuentas autorizadas de Club del Anfitrión</p>
     <p class="text-center"><a href="acceso.html?modo=login&amp;origen=admin" class="text-wine hover:underline">Iniciar sesión</a></p>
     <p class="text-center mt-4">
-      <a href="index.html" class="text-wine text-sm hover:underline">← Volver a la tienda</a>
+      <a href="/" class="text-wine text-sm hover:underline">← Volver a la tienda</a>
     </p>
   </div>
 </div>
@@ -216,11 +218,11 @@
 
   <div class="flex-1 min-w-0 flex flex-col min-h-screen">
     <header class="sticky top-0 z-20 bg-white/95 border-b border-black/6 backdrop-blur px-4 sm:px-6 h-14 flex items-center gap-3">
-      <button type="button" id="menu-btn" class="lg:hidden p-2 text-ink" aria-label="Menú">
+      <button type="button" id="menu-btn" aria-controls="sidebar" aria-expanded="false" class="lg:hidden p-2 text-ink" aria-label="Menú">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
       </button>
       <h2 id="section-title" class="font-display text-xl sm:text-2xl flex-1 text-ink">Resumen</h2>
-      <a href="index.html" target="_blank" rel="noopener" class="text-xs text-muted hover:text-wine hidden sm:inline">Ver tienda ↗</a>
+      <a href="/" target="_blank" rel="noopener" class="text-xs text-muted hover:text-wine hidden sm:inline">Ver tienda ↗</a>
     </header>
 
     <main class="flex-1 p-4 sm:p-6 lg:p-8 overflow-x-hidden">
@@ -293,7 +295,8 @@
           <input type="search" id="ped-search" placeholder="Buscar por #CDA-XXXX, nombre, apellido o DNI…"
                  class="flex-1 rounded-full bg-white border border-black/10 px-5 py-2.5 text-sm focus:border-gold shadow-soft">
           <select id="ped-filter" class="rounded-full bg-white border border-black/10 px-4 py-2.5 text-sm focus:border-gold">
-            <option value="pendiente_confirmacion">Por confirmar (retiro)</option><option value="confirmado">Aceptados (retiro)</option><option value="todos">Todos los estados</option>
+            <option value="todos">Todos los estados</option>
+            <option value="pendiente_confirmacion">Por confirmar (retiro)</option><option value="confirmado">Aceptados (retiro)</option>
             <option value="pendiente_pago">Pendiente de pago</option>
             <option value="pago_confirmado">Pago confirmado</option>
             <option value="preparando">Preparando pedido</option>
@@ -303,6 +306,7 @@
             <option value="cancelado">Cancelado</option>
           </select>
         </div>
+        <a id="cancel-whatsapp" class="text-sm underline" target="_blank" rel="noopener noreferrer" hidden>Avisar por WhatsApp sobre la última cancelación</a>
         <div id="pedidos-list" class="space-y-3">
           <div class="skeleton h-24 w-full"></div>
           <div class="skeleton h-24 w-full"></div>
@@ -392,23 +396,23 @@
           <h3 class="font-display text-xl">Datos de cobro / Transferencia</h3>
           <div class="grid sm:grid-cols-2 gap-4">
             <div>
-              <label class="block text-sm text-muted mb-1">Alias</label>
-              <input id="set-alias" class="w-full rounded-xl bg-surface border border-black/10 px-4 py-2.5 text-sm" placeholder="Clubfmp" value="Clubfmp">
+              <label for="set-alias" class="block text-sm text-muted mb-1">Alias</label>
+              <input id="set-alias" class="w-full rounded-xl bg-surface border border-black/10 px-4 py-2.5 text-sm">
             </div>
             <div>
-              <label class="block text-sm text-muted mb-1">Titular</label>
-              <input id="set-titular" class="w-full rounded-xl bg-surface border border-black/10 px-4 py-2.5 text-sm" placeholder="Carlini Fernando A." value="Carlini Fernando A.">
+              <label for="set-titular" class="block text-sm text-muted mb-1">Titular</label>
+              <input id="set-titular" class="w-full rounded-xl bg-surface border border-black/10 px-4 py-2.5 text-sm">
             </div>
             <div>
-              <label class="block text-sm text-muted mb-1">CUIT</label>
-              <input id="set-cuit" class="w-full rounded-xl bg-surface border border-black/10 px-4 py-2.5 text-sm" placeholder="20-28757560-3" value="20-28757560-3">
+              <label for="set-cuit" class="block text-sm text-muted mb-1">CUIT</label>
+              <input id="set-cuit" class="w-full rounded-xl bg-surface border border-black/10 px-4 py-2.5 text-sm">
             </div>
             <div>
-              <label class="block text-sm text-muted mb-1">Medio de pago / Banco</label>
-              <input id="set-medio" class="w-full rounded-xl bg-surface border border-black/10 px-4 py-2.5 text-sm" placeholder="Mercado Pago" value="Mercado Pago">
+              <label for="set-medio" class="block text-sm text-muted mb-1">Medio de pago / Banco</label>
+              <input id="set-medio" class="w-full rounded-xl bg-surface border border-black/10 px-4 py-2.5 text-sm">
             </div>
             <div class="sm:col-span-2">
-              <label class="block text-sm text-muted mb-1">CBU (opcional)</label>
+              <label for="set-cbu" class="block text-sm text-muted mb-1">CBU (opcional)</label>
               <input id="set-cbu" class="w-full rounded-xl bg-surface border border-black/10 px-4 py-2.5 text-sm" placeholder="0000000000000000000000">
             </div>
           </div>
@@ -448,27 +452,27 @@
           <h3 class="font-display text-xl">Contacto y horarios</h3>
           <div class="grid sm:grid-cols-2 gap-4">
             <div>
-              <label class="block text-sm text-muted mb-1">WhatsApp</label>
+              <label for="set-whatsapp" class="block text-sm text-muted mb-1">WhatsApp</label>
               <input id="set-whatsapp" class="w-full rounded-xl bg-surface border border-black/10 px-4 py-2.5 text-sm" placeholder="+5493537513148">
             </div>
             <div>
-              <label class="block text-sm text-muted mb-1">Correo</label>
+              <label for="set-email" class="block text-sm text-muted mb-1">Correo</label>
               <input id="set-email" class="w-full rounded-xl bg-surface border border-black/10 px-4 py-2.5 text-sm" value="clubdelanfitrion@gmail.com">
             </div>
             <div class="sm:col-span-2">
-              <label class="block text-sm text-muted mb-1">Dirección</label>
+              <label for="set-address" class="block text-sm text-muted mb-1">Dirección</label>
               <input id="set-address" class="w-full rounded-xl bg-surface border border-black/10 px-4 py-2.5 text-sm" value="Córdoba 1309, Bell Ville, Córdoba">
             </div>
             <div>
-              <label class="block text-sm text-muted mb-1">Horario Lun–Vie</label>
+              <label for="h-lv" class="block text-sm text-muted mb-1">Horario Lun–Vie</label>
               <input id="h-lv" class="w-full rounded-xl bg-surface border border-black/10 px-4 py-2.5 text-sm" placeholder="10:00 – 20:00">
             </div>
             <div>
-              <label class="block text-sm text-muted mb-1">Horario Sábado</label>
+              <label for="h-sa" class="block text-sm text-muted mb-1">Horario Sábado</label>
               <input id="h-sa" class="w-full rounded-xl bg-surface border border-black/10 px-4 py-2.5 text-sm" placeholder="10:00 – 14:00">
             </div>
             <div>
-              <label class="block text-sm text-muted mb-1">Horario Domingo</label>
+              <label for="h-do" class="block text-sm text-muted mb-1">Horario Domingo</label>
               <input id="h-do" class="w-full rounded-xl bg-surface border border-black/10 px-4 py-2.5 text-sm" placeholder="Cerrado">
             </div>
           </div>
@@ -479,19 +483,19 @@
           <h3 class="font-display text-xl">Tarifas de envío</h3>
           <div class="grid sm:grid-cols-2 gap-4">
             <div>
-              <label class="block text-sm text-muted mb-1">Cadetería Bell Ville ($)</label>
+              <label for="set-env-bv" class="block text-sm text-muted mb-1">Cadetería Bell Ville ($)</label>
               <input id="set-env-bv" data-legacy-shipping type="number" min="0" class="w-full rounded-xl bg-surface border border-black/10 px-4 py-2.5 text-sm" placeholder="1500">
             </div>
             <div>
-              <label class="block text-sm text-muted mb-1">Mínimo envío gratis Bell Ville ($)</label>
+              <label for="set-env-gratis" class="block text-sm text-muted mb-1">Mínimo envío gratis Bell Ville ($)</label>
               <input id="set-env-gratis" data-legacy-shipping type="number" min="0" class="w-full rounded-xl bg-surface border border-black/10 px-4 py-2.5 text-sm" placeholder="25000">
             </div>
             <div>
-              <label class="block text-sm text-muted mb-1">Andreani (texto o $)</label>
+              <label for="set-env-andreani" class="block text-sm text-muted mb-1">Andreani (texto o $)</label>
               <input id="set-env-andreani" data-legacy-shipping class="w-full rounded-xl bg-surface border border-black/10 px-4 py-2.5 text-sm" placeholder="Cotizar según CP">
             </div>
             <div>
-              <label class="block text-sm text-muted mb-1">Vía Cargo (texto o $)</label>
+              <label for="set-env-viacargo" class="block text-sm text-muted mb-1">Vía Cargo (texto o $)</label>
               <input id="set-env-viacargo" data-legacy-shipping class="w-full rounded-xl bg-surface border border-black/10 px-4 py-2.5 text-sm" placeholder="Cotizar según CP">
             </div>
           </div>
@@ -502,12 +506,12 @@
           <h3 class="font-display text-xl">Regla de puntos</h3>
           <div class="grid sm:grid-cols-2 gap-4">
             <div>
-              <label class="block text-sm text-muted mb-1">Pesos por unidad de punto</label>
-              <input id="set-pesos-punto" type="number" min="1" class="w-full rounded-xl bg-surface border border-black/10 px-4 py-2.5 text-sm" placeholder="100">
+              <label for="set-pesos-punto" class="block text-sm text-muted mb-1">Pesos por unidad de punto</label>
+              <input id="set-pesos-punto" type="number" min="1" class="w-full rounded-xl bg-surface border border-black/10 px-4 py-2.5 text-sm" placeholder="1000">
             </div>
             <div>
-              <label class="block text-sm text-muted mb-1">Puntos por unidad</label>
-              <input id="set-puntos-unidad" type="number" min="1" class="w-full rounded-xl bg-surface border border-black/10 px-4 py-2.5 text-sm" placeholder="1">
+              <label for="set-puntos-unidad" class="block text-sm text-muted mb-1">Puntos por unidad</label>
+              <input id="set-puntos-unidad" type="number" min="1" class="w-full rounded-xl bg-surface border border-black/10 px-4 py-2.5 text-sm" placeholder="10">
             </div>
           </div>
           <p class="text-muted text-xs">Ej: cada $100 = 1 punto.</p>
@@ -518,7 +522,7 @@
     </main>
 
     <footer class="border-t border-black/6 py-4 px-6 text-center text-xs text-muted">
-      Página web desarrollada por <a href="mailto:bauuorodaa@gmail.com" class="text-wine hover:underline">Bautista Lopéz Oroda · bauuorodaa@gmail.com</a>
+      Página web desarrollada por <a href="mailto:bauuorodaa@gmail.com" class="text-wine hover:underline">Bautista López Oroda · bauuorodaa@gmail.com</a>
     </footer>
   </div>
 </div>
@@ -526,7 +530,7 @@
 <!-- MODAL CANCELAR PEDIDO -->
 <div id="cancel-modal" class="hidden fixed inset-0 z-[100] flex items-center justify-center p-4 modal-backdrop">
   <div class="modal-panel w-full max-w-md rounded-2xl bg-white shadow-modal p-6">
-    <h3 class="font-display text-xl mb-2">Solicitar cancelación</h3>
+    <h3 id="cancel-title" class="font-display text-xl mb-2">Solicitar cancelación</h3>
     <p class="text-muted text-sm mb-4">Escribí el motivo de la cancelación. Este texto se mostrará al cliente.</p>
     <div class="flex flex-wrap gap-2 mb-3">
       <button type="button" class="cancel-suggest rounded-full border border-black/10 px-3 py-1 text-xs hover:bg-black/5" data-motivo="Faltan datos de entrega">Faltan datos de entrega</button>
@@ -569,55 +573,56 @@
     <input type="hidden" id="ef-id">
     <div class="space-y-4">
       <div>
-        <label class="block text-sm text-muted mb-1">Título</label>
+        <label for="ef-titulo" class="block text-sm text-muted mb-1">Título</label>
         <input id="ef-titulo" class="w-full rounded-xl bg-surface border border-black/10 px-4 py-2.5 text-sm">
       </div>
       <div>
-        <label class="block text-sm text-muted mb-1">Descripción</label>
+        <label for="ef-desc" class="block text-sm text-muted mb-1">Descripción</label>
         <textarea id="ef-desc" rows="3" class="w-full rounded-xl bg-surface border border-black/10 px-4 py-2.5 text-sm"></textarea>
       </div>
       <!-- Product fields -->
       <div id="ef-product-fields" class="hidden space-y-3">
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block text-sm text-muted mb-1">Código de barras</label>
+            <label for="ef-barcode" class="block text-sm text-muted mb-1">Código de barras</label>
             <input id="ef-barcode" class="w-full rounded-xl bg-surface border border-black/10 px-4 py-2.5 text-sm">
           </div>
           <div>
-            <label class="block text-sm text-muted mb-1">Categoría</label>
-            <select id="ef-cat" class="w-full rounded-xl bg-surface border border-black/10 px-4 py-2.5 text-sm"></select>
+            <label for="ef-cat" class="block text-sm text-muted mb-1">Categoría</label>
+            <input id="ef-cat" type="text" list="ef-cat-options" autocomplete="off" class="w-full rounded-xl bg-surface border border-black/10 px-4 py-2.5 text-sm"><datalist id="ef-cat-options"></datalist>
           </div>
           <div>
-            <label class="block text-sm text-muted mb-1">Precio</label>
+            <label for="ef-precio" class="block text-sm text-muted mb-1">Precio</label>
             <input id="ef-precio" type="number" min="0" class="w-full rounded-xl bg-surface border border-black/10 px-4 py-2.5 text-sm">
           </div>
           <div>
-            <label class="block text-sm text-muted mb-1">Precio transferencia</label>
+            <label for="ef-precio-t" class="block text-sm text-muted mb-1">Precio transferencia</label>
             <input id="ef-precio-t" type="number" min="0" class="w-full rounded-xl bg-surface border border-black/10 px-4 py-2.5 text-sm">
           </div>
         </div>
         <label class="block text-sm">Stock (vacío: sin cantidad informada)<input id="ef-stock" type="number" min="0" step="1" class="w-full rounded-xl border p-2"></label><label class="inline-flex items-center gap-2 text-sm"><input id="ef-disp" type="checkbox" checked> Disponible</label>
+          <label class="flex items-center gap-2 text-sm"><input id="ef-archivado" type="checkbox"> Archivado (no se muestra en la tienda)</label>
       </div>
       <!-- Promo fields -->
       <div id="ef-promo-fields" class="hidden space-y-3">
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block text-sm text-muted mb-1">Precio</label>
+            <label for="ef-pr-precio" class="block text-sm text-muted mb-1">Precio</label>
             <input id="ef-pr-precio" type="number" min="0" class="w-full rounded-xl bg-surface border border-black/10 px-4 py-2.5 text-sm">
           </div>
           <div>
-            <label class="block text-sm text-muted mb-1">Tipo precio</label>
+            <label for="ef-pr-tipo" class="block text-sm text-muted mb-1">Tipo precio</label>
             <select id="ef-pr-tipo" class="w-full rounded-xl bg-surface border border-black/10 px-4 py-2.5 text-sm">
               <option value="total">Total</option>
               <option value="persona">Por persona</option>
             </select>
           </div>
           <div>
-            <label class="block text-sm text-muted mb-1">Vigencia</label>
-            <input id="ef-pr-vigencia" class="w-full rounded-xl bg-surface border border-black/10 px-4 py-2.5 text-sm" placeholder="Hasta el 31/12">
+            <label for="ef-pr-vigencia" class="block text-sm text-muted mb-1">Vigencia</label>
+            <input id="ef-pr-vigencia" type="date" class="w-full rounded-xl bg-surface border border-black/10 px-4 py-2.5 text-sm">
           </div>
           <div>
-            <label class="block text-sm text-muted mb-1">Publicar desde</label>
+            <label for="ef-pr-desde" class="block text-sm text-muted mb-1">Publicar desde</label>
             <input id="ef-pr-desde" type="date" class="w-full rounded-xl bg-surface border border-black/10 px-4 py-2.5 text-sm">
           </div>
         </div>
@@ -626,23 +631,23 @@
       <div id="ef-event-fields" class="hidden space-y-3">
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block text-sm text-muted mb-1">Fecha</label>
+            <label for="ef-ev-fecha" class="block text-sm text-muted mb-1">Fecha</label>
             <input id="ef-ev-fecha" type="date" class="w-full rounded-xl bg-surface border border-black/10 px-4 py-2.5 text-sm">
           </div>
           <div>
-            <label class="block text-sm text-muted mb-1">Hora</label>
+            <label for="ef-ev-hora" class="block text-sm text-muted mb-1">Hora</label>
             <input id="ef-ev-hora" type="time" class="w-full rounded-xl bg-surface border border-black/10 px-4 py-2.5 text-sm">
           </div>
           <div class="col-span-2">
-            <label class="block text-sm text-muted mb-1">Lugar</label>
+            <label for="ef-ev-lugar" class="block text-sm text-muted mb-1">Lugar</label>
             <input id="ef-ev-lugar" class="w-full rounded-xl bg-surface border border-black/10 px-4 py-2.5 text-sm">
           </div>
           <div>
-            <label class="block text-sm text-muted mb-1">Precio</label>
+            <label for="ef-ev-precio" class="block text-sm text-muted mb-1">Precio</label>
             <input id="ef-ev-precio" type="number" min="0" class="w-full rounded-xl bg-surface border border-black/10 px-4 py-2.5 text-sm">
           </div>
           <div>
-            <label class="block text-sm text-muted mb-1">Tipo precio</label>
+            <label for="ef-ev-tipo" class="block text-sm text-muted mb-1">Tipo precio</label>
             <select id="ef-ev-tipo" class="w-full rounded-xl bg-surface border border-black/10 px-4 py-2.5 text-sm">
               <option value="total">Total</option>
               <option value="persona">Por persona</option>
@@ -654,15 +659,15 @@
       <div id="ef-mesa-fields" class="hidden space-y-3">
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block text-sm text-muted mb-1">Capacidad mínima</label>
+            <label for="ef-mesa-min" class="block text-sm text-muted mb-1">Capacidad mínima</label>
             <input id="ef-mesa-min" type="number" min="1" class="w-full rounded-xl bg-surface border border-black/10 px-4 py-2.5 text-sm">
           </div>
           <div>
-            <label class="block text-sm text-muted mb-1">Capacidad máxima</label>
+            <label for="ef-mesa-max" class="block text-sm text-muted mb-1">Capacidad máxima</label>
             <input id="ef-mesa-max" type="number" min="1" class="w-full rounded-xl bg-surface border border-black/10 px-4 py-2.5 text-sm">
           </div>
           <div class="col-span-2">
-            <label class="block text-sm text-muted mb-1">Ubicación / sector</label>
+            <label for="ef-mesa-ubic" class="block text-sm text-muted mb-1">Ubicación / sector</label>
             <input id="ef-mesa-ubic" class="w-full rounded-xl bg-surface border border-black/10 px-4 py-2.5 text-sm" placeholder="Salón principal, terraza…">
           </div>
         </div>
@@ -671,7 +676,7 @@
       <!-- Premio fields -->
       <div id="ef-premio-fields" class="hidden space-y-3">
         <div>
-          <label class="block text-sm text-muted mb-1">Puntos necesarios</label>
+          <label for="ef-premio-pts" class="block text-sm text-muted mb-1">Puntos necesarios</label>
           <input id="ef-premio-pts" type="number" min="1" class="w-full rounded-xl bg-surface border border-black/10 px-4 py-2.5 text-sm">
         </div>
         <label class="inline-flex items-center gap-2 text-sm"><input id="ef-premio-disp" type="checkbox" checked> Disponible</label>
@@ -679,9 +684,9 @@
       <!-- Media -->
       <div>
         <label class="block text-sm text-muted mb-2">Imágenes / Videos</label>
-        <div id="media-drop" class="drop-zone rounded-xl p-6 text-center text-muted text-sm cursor-pointer">
+        <button type="button" id="media-drop" class="drop-zone rounded-xl p-6 text-center text-muted text-sm cursor-pointer">
           Arrastrá archivos o hacé clic para seleccionar
-        </div>
+        </button>
         <input id="media-input" type="file" accept="image/*,video/*" multiple class="hidden">
         <div id="media-thumbs" class="flex flex-wrap gap-2 mt-3"></div>
       </div>
@@ -703,24 +708,24 @@
     <form id="cupon-form" class="space-y-3">
       <input type="hidden" id="cf-id">
       <div>
-        <label class="block text-sm text-muted mb-1">Código</label>
+        <label for="cf-codigo" class="block text-sm text-muted mb-1">Código</label>
         <input id="cf-codigo" required class="w-full rounded-xl bg-surface border border-black/10 px-4 py-2.5 text-sm uppercase" placeholder="VERANO20">
       </div>
       <div class="grid grid-cols-2 gap-3">
         <div>
-          <label class="block text-sm text-muted mb-1">Tipo</label>
+          <label for="cf-tipo" class="block text-sm text-muted mb-1">Tipo</label>
           <select id="cf-tipo" class="w-full rounded-xl bg-surface border border-black/10 px-4 py-2.5 text-sm">
             <option value="porcentaje">Porcentaje</option>
             <option value="fijo">Monto fijo</option>
           </select>
         </div>
         <div>
-          <label class="block text-sm text-muted mb-1">Valor</label>
+          <label for="cf-valor" class="block text-sm text-muted mb-1">Valor</label>
           <input id="cf-valor" type="number" min="1" required class="w-full rounded-xl bg-surface border border-black/10 px-4 py-2.5 text-sm">
         </div>
       </div>
       <div>
-        <label class="block text-sm text-muted mb-1">Vence (opcional)</label>
+        <label for="cf-vence" class="block text-sm text-muted mb-1">Vence (opcional)</label>
         <input id="cf-vence" type="datetime-local" class="w-full rounded-xl bg-surface border border-black/10 px-4 py-2.5 text-sm">
       </div>
       <label class="block text-sm">Inicio (hora argentina)<input id="cf-inicio" type="datetime-local" class="w-full rounded-xl border p-2"></label>
@@ -741,11 +746,11 @@
     <h3 class="font-display text-xl mb-4">Actualización masiva de precios</h3>
     <div class="space-y-3">
       <div>
-        <label class="block text-sm text-muted mb-1">Porcentaje (+ o −)</label>
+        <label for="bulk-pct" class="block text-sm text-muted mb-1">Porcentaje (+ o −)</label>
         <input id="bulk-pct" type="number" class="w-full rounded-xl bg-surface border border-black/10 px-4 py-2.5 text-sm" placeholder="10">
       </div>
       <div>
-        <label class="block text-sm text-muted mb-1">Categoría</label>
+        <label for="bulk-cat" class="block text-sm text-muted mb-1">Categoría</label>
         <select id="bulk-cat" class="w-full rounded-xl bg-surface border border-black/10 px-4 py-2.5 text-sm">
           <option value="__all__">Todas</option>
         </select>
@@ -796,8 +801,21 @@
 </div>
 
 <dialog id="product-delete" aria-labelledby="delete-title"><img id="delete-image" alt="" width="80" height="100"><h2 id="delete-title"></h2><p>Se ocultará del catálogo. Podés volver a activarlo desde Modificar.</p><div class="delete-actions"><button id="delete-cancel">Cancelar</button><button id="delete-confirm">Archivar</button></div></dialog>
+<dialog id="credit-points-dialog" aria-labelledby="credit-points-title" class="rounded-2xl p-6 w-full max-w-sm">
+  <form id="credit-points-form" class="space-y-4">
+    <h2 id="credit-points-title" class="font-display text-xl">Acreditar puntos de una compra</h2>
+    <label for="credit-points-amount">Monto de la compra ($)</label>
+    <input id="credit-points-amount" type="number" min="0.01" step="0.01" required autofocus aria-describedby="credit-points-error" class="w-full rounded-lg border p-2">
+    <p id="credit-points-error" role="alert" class="text-red-800"></p>
+    <div class="flex flex-wrap gap-2">
+      <button id="credit-points-close" type="button" class="rounded-full border px-4 py-2">Volver</button>
+      <button id="credit-points-confirm" type="submit" class="rounded-full bg-wine px-4 py-2 text-white">Acreditar</button>
+    </div>
+  </form>
+</dialog>
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
+  import { todayInCordoba, promotionIsActive, hasValidPromotionDates } from "./catalog-calendar.js";
   import {
     getAuth, signOut, onAuthStateChanged
   } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
@@ -809,16 +827,7 @@
 
   import {getFunctions, httpsCallable, httpsCallableFromURL} from "https://www.gstatic.com/firebasejs/10.12.5/firebase-functions.js";
   import {hasVerifiedSession} from "./firebase-session.js";
-  const firebaseConfig = {
-    apiKey: "AIzaSyALsNxhMyC-GSQULpcj3CpwbDr81alvC0M",
-    authDomain: "clubdelanfitrion-8a6f1.firebaseapp.com",
-    projectId: "clubdelanfitrion-8a6f1",
-    storageBucket: "clubdelanfitrion-8a6f1.firebasestorage.app",
-    messagingSenderId: "187086724994",
-    appId: "1:187086724994:web:59e14efb3c355bd794b99b",
-    measurementId: "G-2DN0H1022S"
-  };
-
+  import { firebaseConfig } from "./firebase-session.js";
   const app = initializeApp(firebaseConfig);
   const auth = getAuth(app);
   const db = getFirestore(app);
@@ -857,12 +866,6 @@
   const couponDate = ms => new Intl.DateTimeFormat('es-AR', {timeZone:'America/Argentina/Buenos_Aires',day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(ms);
 
   const ADMIN_EMAIL = "clubdelanfitrion@gmail.com";
-  const DEFAULT_BANK = {
-    alias: "Clubfmp",
-    titular: "Carlini Fernando A.",
-    cuit: "20-28757560-3",
-    medioPago: "Mercado Pago"
-  };
 
   let products = [], promos = [], events = [], cupones = [], mesas = [], premios = [], pedidos = [], reservas = [];
   let settings = {};
@@ -983,6 +986,7 @@
       document.getElementById("section-title").textContent = sectionTitles[sec] || sec;
       if (window.innerWidth < 1024) {
         document.getElementById("sidebar").classList.remove("open");
+    document.getElementById("menu-btn").setAttribute("aria-expanded", "false");
         document.getElementById("sidebar-overlay").classList.add("hidden");
       }
     });
@@ -990,23 +994,32 @@
 
   document.getElementById("menu-btn").addEventListener("click", () => {
     document.getElementById("sidebar").classList.add("open");
+    document.getElementById("menu-btn").setAttribute("aria-expanded", "true");
+    document.getElementById("sidebar-close").focus();
     document.getElementById("sidebar-overlay").classList.remove("hidden");
   });
+  document.getElementById("sidebar").addEventListener("keydown", event => {
+    if (event.key === "Escape" && event.currentTarget.classList.contains("open")) document.getElementById("sidebar-close").click();
+  });
   document.getElementById("sidebar-close").addEventListener("click", () => {
+    document.getElementById("menu-btn").focus();
     document.getElementById("sidebar").classList.remove("open");
+    document.getElementById("menu-btn").setAttribute("aria-expanded", "false");
     document.getElementById("sidebar-overlay").classList.add("hidden");
   });
   document.getElementById("sidebar-overlay").addEventListener("click", () => {
+    document.getElementById("menu-btn").focus();
     document.getElementById("sidebar").classList.remove("open");
+    document.getElementById("menu-btn").setAttribute("aria-expanded", "false");
     document.getElementById("sidebar-overlay").classList.add("hidden");
   });
 
   /* Boot data */
-  let pointsConfig={pesosPorUnidad:100,puntosPorUnidad:1}, membersCache=[], settingsDirty=false, adminOrdersLimit=100, trackingDrafts=new Map();
+  let pointsConfig={pesosPorUnidad:1000,puntosPorUnidad:10}, membersCache=[], settingsDirty=false, adminOrdersLimit=100, trackingDrafts=new Map();
   document.querySelectorAll('#sec-ajustes input').forEach(el=>el.addEventListener('input',()=>{settingsDirty=true;}));
   document.getElementById('pedidos-list').addEventListener('input',e=>{if(e.target.dataset.tracking)trackingDrafts.set(e.target.dataset.tracking,e.target.value);});
   function bootData() {
-    listen(doc(db,'settings','puntos'),snap=>{pointsConfig=snap.exists()?snap.data():{pesosPorUnidad:100,puntosPorUnidad:1};if(!settingsDirty){document.getElementById('set-pesos-punto').value=pointsConfig.pesosPorUnidad;document.getElementById('set-puntos-unidad').value=pointsConfig.puntosPorUnidad;}});
+    listen(doc(db,'settings','puntos'),snap=>{pointsConfig=snap.exists()?snap.data():{pesosPorUnidad:1000,puntosPorUnidad:10};if(!settingsDirty){document.getElementById('set-pesos-punto').value=pointsConfig.pesosPorUnidad;document.getElementById('set-puntos-unidad').value=pointsConfig.puntosPorUnidad;}});
     showProgress(20);
     listen(collection(db, "productos"), (snap) => {
       products = snap.docs.map(d => ({ id: d.id, ...d.data() }));
@@ -1033,12 +1046,12 @@
       renderMesas();
     });
     listen(collection(db, "premios_canje"), (snap) => {
-      premios = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      premios = snap.docs.map(d => ({ id: d.id, ...d.data(), rewardCollection: "premios_canje" }));
       renderPremios();
     }, () => {
       // fallback collection name
       listen(collection(db, "canjes"), (snap) => {
-        premios = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        premios = snap.docs.map(d => ({ id: d.id, ...d.data(), rewardCollection: "canjes" }));
         renderPremios();
       });
     });
@@ -1077,23 +1090,24 @@
 
   const moreOrders=document.createElement('button');moreOrders.type='button';moreOrders.textContent='Cargar pedidos anteriores';moreOrders.className='rounded-full border px-5 py-3 my-4';document.getElementById('pedidos-list').after(moreOrders);moreOrders.onclick=()=>{adminOrdersLimit+=100;watchAdminOrders();};
   function updateStats() {
-    const activos = products.filter(p => p.disponible !== false).length;
+    const today = todayInCordoba();
+    const activos = products.filter(p => !isArchived(p) && p.disponible !== false && (p.stock == null || p.stock === "" || Number(p.stock) > 0)).length;
     const pausados = products.length - activos;
     document.getElementById("stat-prod-activos").textContent = activos;
     document.getElementById("stat-prod-pausados").textContent = pausados;
-    document.getElementById("stat-promos").textContent = promos.filter(p => p.activo !== false).length;
-    document.getElementById("stat-cupones").textContent = cupones.filter(c => c.activo !== false).length;
+    document.getElementById("stat-promos").textContent = promos.filter(p => promotionIsActive(p, today)).length;
+    document.getElementById("stat-cupones").textContent = cupones.filter(c => couponState(c) === "activo").length;
     const nextEv = events
-      .filter(e => e.fecha)
+      .filter(e => e.fecha && e.fecha >= today && e.activo !== false)
       .sort((a, b) => String(a.fecha).localeCompare(String(b.fecha)))[0];
     document.getElementById("stat-evento").textContent = nextEv ? `${nextEv.titulo || "Evento"} · ${nextEv.fecha}` : "Sin eventos";
   }
 
   function fillSettingsForm() {
-    document.getElementById("set-alias").value = settings.alias || DEFAULT_BANK.alias;
-    document.getElementById("set-titular").value = settings.titular || DEFAULT_BANK.titular;
-    document.getElementById("set-cuit").value = settings.cuit || DEFAULT_BANK.cuit;
-    document.getElementById("set-medio").value = settings.medioPago || DEFAULT_BANK.medioPago;
+    document.getElementById("set-alias").value = settings.alias || "";
+    document.getElementById("set-titular").value = settings.titular || "";
+    document.getElementById("set-cuit").value = settings.cuit || "";
+    document.getElementById("set-medio").value = settings.medioPago || "";
     document.getElementById("set-cbu").value = settings.cbu || "";
     document.getElementById("set-whatsapp").value = settings.whatsapp || "+5493537513148";
     document.getElementById("set-email").value = settings.email || "clubdelanfitrion@gmail.com";
@@ -1123,7 +1137,10 @@
     listo_retiro: "Listo para retirar",
     entregado: "Entregado",
     cancelado: "Cancelado",
-    no_retirado: "No retirado"
+    no_retirado: "No retirado",
+    retirado: "Retirado",
+    vencido: "Vencido",
+    pendiente_cotizacion: "Pendiente de cotización"
   };
   const STATUS_COLORS = {
     pendiente_pago: "bg-amber-100 text-amber-800",
@@ -1186,14 +1203,9 @@
         ${st === "cancelado" && p.motivoCancelacion ? `<div class="mb-3 rounded-lg bg-red-50 border border-red-200 px-3 py-2 text-sm text-red-800"><strong>Motivo:</strong> ${esc(p.motivoCancelacion)}</div>` : ""}
         <div class="flex flex-wrap gap-2 items-center mb-3">
           <label class="text-xs text-muted">Estado:</label>
-          <select data-status="${esc(p.id)}" class="rounded-lg border border-black/10 px-2 py-1 text-xs">
-            <option value="pendiente_pago" ${st === "pendiente_pago" || st === "esperando_transferencia" ? "selected" : ""}>Pendiente de pago</option>
-            <option value="pago_confirmado" ${st === "pago_confirmado" ? "selected" : ""}>Pago confirmado</option>
-            <option value="preparando" ${st === "preparando" ? "selected" : ""}>Preparando</option>
-            <option value="en_camino" ${st === "en_camino" ? "selected" : ""}>En camino / Despachado</option>
-            <option value="listo_retiro" ${st === "listo_retiro" ? "selected" : ""}>Listo para retirar</option>
-            <option value="entregado" ${st === "entregado" ? "selected" : ""}>Entregado</option>
-            <option value="cancelado" ${st === "cancelado" ? "selected" : ""}>Cancelado</option>
+          <select aria-label="Cambiar estado del pedido" data-status="${esc(p.id)}" class="rounded-lg border border-black/10 px-2 py-1 text-xs">
+            <option value="${esc(st)}">${esc(label)}</option>
+            ${allowedOrderUpdates(p).map(state => '<option value="' + esc(state) + '">' + esc(STATUS_LABELS[state] || state) + '</option>').join("")}
           </select>
           <input type="text" data-tracking="${esc(p.id)}" value="${esc(trackingDrafts.get(p.id) ?? p.codigoSeguimiento ?? "")}" placeholder="Nº guía Andreani/Vía Cargo"
                  class="rounded-lg border border-black/10 px-2 py-1 text-xs w-40">
@@ -1248,17 +1260,28 @@
       const cfg=await tx.get(doc(db,'settings','puntos')), config=cfg.exists()?cfg.data():pointsConfig;
       const movement=doc(db,'movimientos_puntos','pedido_'+id), previous=await tx.get(movement);
       const userRef=p.uid?doc(db,'usuarios',p.uid):null, user=userRef?await tx.get(userRef):null;
-      const pts=Math.floor(Math.max(0,Number(p.total)||0)/Math.max(1,Number(config.pesosPorUnidad)||100))*Math.max(1,Number(config.puntosPorUnidad)||1);
+      const pts=Math.floor(Math.max(0,Number(p.total)||0)/Math.max(1,Number(config.pesosPorUnidad)||1000))*Math.max(1,Number(config.puntosPorUnidad)||10);
       tx.update(ref,{estado:'pago_confirmado',actualizadoEn:serverTimestamp(),puntosAcreditados:p.puntosAcreditados||(user?.exists()?pts:0),puntosPendientes:!user?.exists(),pagoConfirmadoPor:auth.currentUser.uid});
       tx.set(doc(db,'seguimiento',p.codigoRetiro||id),{estado:'pago_confirmado',puntosAcreditados:p.puntosAcreditados||(user?.exists()?pts:0),actualizadoEn:serverTimestamp()},{merge:true});
       if(user?.exists() && !previous.exists() && !p.puntosAcreditados && pts>0){tx.update(userRef,{puntos:increment(pts),puntosAcumulados:Number(user.data().puntosAcumulados??user.data().puntos??0)+pts,actualizadoEn:serverTimestamp()});tx.set(movement,{uid:p.uid,tipo:'compra',puntos:pts,pedidoId:id,creadoEn:serverTimestamp()});}
     });
   }
+  function allowedOrderUpdates(order) {
+    const transitions = {pendiente_pago:['cancelado'],esperando_transferencia:['cancelado'],pago_confirmado:['preparando','cancelado'],preparando:['en_camino','listo_retiro'],en_camino:['entregado'],listo_retiro:['entregado','no_retirado']};
+    const options = [...(transitions[order.estado] || [])];
+    if (["pendiente_pago", "esperando_transferencia"].includes(order.estado)) options.unshift("pago_confirmado");
+    return options.filter(state => {
+      if (state === "cancelado") return !order.cancelacionSolicitada;
+      if (state === "en_camino") return order.tipoEntrega !== "retiro";
+      if (state === "listo_retiro") return !order.tipoEntrega || order.tipoEntrega === "retiro";
+      return true;
+    });
+  }
+
   async function updateOrderAndTracking(id,fields){
     await runTransaction(db,async tx=>{
       const ref=doc(db,'pedidos',id),snap=await tx.get(ref);if(!snap.exists())throw new Error('Pedido inexistente.');const p=snap.data();
-      const transitions={pendiente_pago:['cancelado'],esperando_transferencia:['cancelado'],pago_confirmado:['preparando','cancelado'],preparando:['en_camino','listo_retiro'],en_camino:['entregado'],listo_retiro:['entregado','no_retirado']};
-      if(fields.estado && !(transitions[p.estado]||[]).includes(fields.estado))throw new Error('Transición no permitida. Actualizá la vista.');
+      if(fields.estado && (fields.estado === "pago_confirmado" || !allowedOrderUpdates(p).includes(fields.estado)))throw new Error('Transición no permitida. Actualizá la vista.');
       if(fields.estado==='en_camino' && p.tipoEntrega==='retiro')throw new Error('Este pedido es para retirar.');
       if(fields.estado==='listo_retiro' && p.tipoEntrega && p.tipoEntrega!=='retiro')throw new Error('Este pedido requiere envío.');
       if(fields.estado==='cancelado'){
@@ -1338,6 +1361,7 @@
       document.getElementById("cancel-order-id").value = cancelBtn.dataset.cancel;
       document.getElementById("cancel-motivo").value = "";
       document.getElementById("cancel-confirm").disabled = true;
+      document.getElementById("cancel-title").textContent = pedidos.find(order => order.id === document.getElementById("cancel-order-id").value)?.backendVersion === "pickup-v1" ? "Cancelar pedido" : "Solicitar cancelación";
       document.getElementById("cancel-modal").classList.remove("hidden");
     }
     if (saveTrack) {
@@ -1362,10 +1386,12 @@
     if (!sel) return;
     const id = sel.dataset.status;
     const nuevo = sel.value;
+    const previous = pedidos.find(order => order.id === id)?.estado || "pendiente_pago";
     if (nuevo === "cancelado") {
       document.getElementById("cancel-order-id").value = id;
       document.getElementById("cancel-motivo").value = "";
       document.getElementById("cancel-confirm").disabled = true;
+      document.getElementById("cancel-title").textContent = pedidos.find(order => order.id === document.getElementById("cancel-order-id").value)?.backendVersion === "pickup-v1" ? "Cancelar pedido" : "Solicitar cancelación";
       document.getElementById("cancel-modal").classList.remove("hidden");
       // revert select until confirmed
       const p = pedidos.find(x => x.id === id);
@@ -1373,9 +1399,13 @@
       return;
     }
     try {
+      sel.disabled = true;
       if(nuevo==="pago_confirmado") await confirmPayment(id); else await updateOrderAndTracking(id,{estado:nuevo});
       toast("Estado actualizado");
-    } catch { toast("Error al actualizar estado", "error"); }
+    } catch (err) {
+      sel.value = previous;
+      toast(err.message || "No pudimos actualizar el estado.", "error");
+    } finally { sel.disabled = false; }
   });
 
   /* Cancel modal */
@@ -1395,9 +1425,8 @@
     const id = document.getElementById("cancel-order-id").value;
     const motivo = document.getElementById("cancel-motivo").value.trim();
     if (motivo.length < 5) return;
-    const cancelOrder=pedidos.find(p=>p.id===id);
-    if(String(cancelOrder?.cliente?.telefono||'').replace(/\D/g,'').length<8){toast('Falta un WhatsApp válido en el pedido. Corregilo antes de cancelar.','error');return;}
-    const cancelAction=document.getElementById('cancel-confirm');if(cancelAction.disabled)return;cancelAction.disabled=true;
+        const cancelAction=document.getElementById('cancel-confirm');if(cancelAction.disabled)return;cancelAction.disabled=true;
+    document.getElementById("cancel-whatsapp").hidden = true;
     showSaveOverlay("Cancelando…");
     try {
       const p = pedidos.find(p=>p.id===id);
@@ -1416,7 +1445,11 @@
         const phone=String(p.cliente?.telefono||'').replace(/\D/g,'');
         const tel=phone.startsWith('54')?phone:'549'+phone.replace(/^0/,'');
         const text=`Hola ${p.cliente?.nombre||''}, te contactamos de Club del Anfitrión por el pedido #${p.codigoRetiro||id}. ${p.backendVersion==='pickup-v1'?'Cancelamos tu pedido.':'Registramos la solicitud de cancelación.'} Motivo: ${motivo}. Escribinos si necesitás ayuda.`;
-        window.location.assign('https://wa.me/'+tel+'?text='+encodeURIComponent(text));
+        const link = document.getElementById('cancel-whatsapp');
+        if (phone.length >= 8) {
+          link.href = 'https://wa.me/'+tel+'?text='+encodeURIComponent(text);
+          link.hidden = false;
+        }
       }
     } catch (err) {
       hideSaveOverlay();
@@ -1435,10 +1468,10 @@
     const nombre = [cliente.nombre, cliente.apellido].filter(Boolean).join(" ") || "Cliente";
     const code = p.codigoRetiro || p.id;
     const total = money(p.total);
-    const alias = settings.alias || DEFAULT_BANK.alias;
-    const titular = settings.titular || DEFAULT_BANK.titular;
-    const cuit = settings.cuit || DEFAULT_BANK.cuit;
-    const medio = settings.medioPago || DEFAULT_BANK.medioPago;
+    const alias = settings.alias || "";
+    const titular = settings.titular || "";
+    const cuit = settings.cuit || "";
+    const medio = settings.medioPago || "";
     const items = (p.items || []).map(i => `${i.titulo} ×${i.qty || 1}`).join(", ");
     const entrega = p.envio?.tipo || p.metodoPago || "retiro";
     const dir = p.direccion || p.cliente?.direccion || "";
@@ -1453,7 +1486,7 @@
     } else if (st === "pago_confirmado" || st === "preparando") {
       msg = `¡Hola ${nombre}! Te hablamos de *Club del Anfitrión* 🍷. ¡Tu compra *${code}* ya está confirmada y estamos preparando tu pedido! Te avisamos apenas salga.`;
     } else if (st === "en_camino") {
-      msg = `¡Hola ${nombre}! Te hablamos de *Club del Anfitrión* 🍷. ¡Tu pedido *${code}* ya está en camino!${guia ? `\nTransporte — Código de seguimiento: *${guia}*` : ""}\nPodés verlo en nuestra web en "Seguí tu envío".`;
+      msg = `¡Hola ${nombre}! Te hablamos de *Club del Anfitrión* 🍷. ¡Tu pedido *${code}* ya está en camino!${guia ? `\nTransporte — Código de seguimiento: *${guia}*` : ""}`;
     } else if (st === "listo_retiro") {
       msg = `¡Hola ${nombre}! Te hablamos de *Club del Anfitrión* 🍷. ¡Tu pedido *${code}* ya está listo para retirar por Córdoba 1309, Bell Ville!`;
     } else if (st === "cancelado") {
@@ -1467,14 +1500,27 @@
 
   /* ─── PRODUCTS (simplified list + existing modal logic) ─── */
 
+  function categoryOptions() {
+    const categories = new Map();
+    for (const product of products) {
+      const value = String(product.categoria || "").trim();
+      if (value && !categories.has(normalizedText(value))) categories.set(normalizedText(value), value);
+    }
+    return categories;
+  }
+  function canonicalCategory(value) {
+    const name = String(value || "").trim().replace(/\s+/g, " ");
+    return categoryOptions().get(normalizedText(name)) || name;
+  }
   const normalizedText=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
   function productImage(p) { const first=Array.isArray(p.imagenes)?p.imagenes.find(x=>typeof x==='string'&&x):null; return first || (typeof p.imagenUrl==='string'?p.imagenUrl:''); }
+  const isArchived = product => Boolean(product && (product.archivado || product.oculto || product.oculta));
   function renderProducts() {
     const q=normalizedText(document.getElementById('prod-search').value), filter=document.getElementById('prod-filter').value;
     const available=p=>p.disponible!==false && !(p.stock!=null && p.stock!=='' && Number(p.stock)<=0);
     const list=products.filter(p=>normalizedText([p.titulo,p.categoria,p.codigoBarras].join(' ')).includes(q) && (filter==='todos'||available(p)===(filter==='disponibles')));
     const el=document.getElementById('prod-list'); el.className='product-admin-grid';
-    el.innerHTML=list.length?list.map(p=>`<article class="admin-product"><div class="admin-product-image">${productImage(p)?`<img src="${esc(cld(productImage(p),640))}" alt="${esc(p.titulo)}" loading="lazy">`:'<span>Sin imagen</span>'}<span class="product-badge">${available(p)?'Disponible':'Sin stock'}${p.destacado?' · Destacado':''}</span></div><div class="admin-product-info"><p class="text-xs text-muted">${esc(p.categoria||'Sin categoría')}</p><h3 class="font-display text-xl">${esc(p.titulo)}</h3><p class="text-wine text-xl">${money(p.precio)}</p><p class="text-sm text-muted">Stock: ${p.stock==null?'No informado':esc(p.stock)}</p><div class="flex gap-2 mt-3"><button data-edit-prod="${esc(p.id)}" class="rounded-full bg-wine text-white px-4 py-2">Modificar</button><button data-del-prod="${esc(p.id)}" class="rounded-full border border-red-200 text-red-700 px-4 py-2">Archivar</button></div></div></article>`).join(''):'<p>Sin productos para estos filtros.</p>';
+    el.innerHTML=list.length?list.map(p=>`<article class="admin-product"><div class="admin-product-image">${productImage(p)?`<img src="${esc(cld(productImage(p),640))}" alt="${esc(p.titulo)}" loading="lazy">`:'<span>Sin imagen</span>'}<span class="product-badge">${isArchived(p)?'Archivado':available(p)?'Disponible':'Sin stock'}${p.destacado?' · Destacado':''}</span></div><div class="admin-product-info"><p class="text-xs text-muted">${esc(p.categoria||'Sin categoría')}</p><h3 class="font-display text-xl">${esc(p.titulo)}</h3><p class="text-wine text-xl">${money(p.precio)}</p><p class="text-sm text-muted">Stock: ${p.stock==null?'No informado':esc(p.stock)}</p><div class="flex gap-2 mt-3"><button data-edit-prod="${esc(p.id)}" class="rounded-full bg-wine text-white px-4 py-2">Modificar</button><button data-del-prod="${esc(p.id)}" class="rounded-full border border-red-200 text-red-700 px-4 py-2">Archivar</button></div></div></article>`).join(''):'<p>Sin productos para estos filtros.</p>';
   }
   document.getElementById("prod-search")?.addEventListener("input", renderProducts);
   document.getElementById("prod-new-btn")?.addEventListener("click", () => openEntityModal("product"));
@@ -1498,7 +1544,7 @@
   deleteModal.addEventListener('cancel',e=>{e.preventDefault();closeProductDelete();});
   deleteModal.addEventListener('click',e=>{if(e.target===deleteModal){const r=deleteModal.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closeProductDelete();}});
   document.getElementById('delete-cancel').onclick=closeProductDelete;
-  document.getElementById('delete-confirm').onclick=async()=>{if(deleteBusy||!deletingProduct)return;deleteBusy=true;const b=document.getElementById('delete-confirm');b.disabled=true;b.textContent='Archivando…';try{await updateDoc(doc(db,'productos',deletingProduct.id),{disponible:false,oculto:true,archivado:true,actualizadoEn:serverTimestamp()});toast('Producto archivado');deleteBusy=false;closeProductDelete();}catch(_){toast('No se pudo archivar. Intentá de nuevo.','error');}finally{deleteBusy=false;b.disabled=false;b.textContent='Archivar';}};
+  document.getElementById('delete-confirm').onclick=async()=>{if(deleteBusy||!deletingProduct)return;deleteBusy=true;const b=document.getElementById('delete-confirm');b.disabled=true;b.textContent='Archivando…';try{await updateDoc(doc(db,'productos',deletingProduct.id),{oculto:true,archivado:true,actualizadoEn:serverTimestamp()});toast('Producto archivado');deleteBusy=false;closeProductDelete();}catch(_){toast('No se pudo archivar. Intentá de nuevo.','error');}finally{deleteBusy=false;b.disabled=false;b.textContent='Archivar';}};
   document.getElementById('prod-filter').onchange=renderProducts;
   /* PROMOS */
   function renderPromos() {
@@ -1509,6 +1555,7 @@
         <div class="flex-1 min-w-0">
           <p class="font-medium">${esc(p.titulo)}</p>
           <p class="text-muted text-xs">${money(p.precio)} · ${esc(p.vigencia || "")}</p>
+          ${!hasValidPromotionDates(p) ? '<p class="text-sm text-red-800">Revisá las fechas guardadas.</p>' : ""}
         </div>
         <div class="flex gap-2">
           <button type="button" data-edit-pr="${p.id}" class="rounded-full border border-wine/25 px-3 py-1.5 text-xs text-wine">Editar</button>
@@ -1645,14 +1692,12 @@
     const del = e.target.closest("[data-del-premio]");
     if (edit) { const c = premios.find(x => x.id === edit.dataset.editPremio); if (c) openEntityModal("premio", c); }
     if (del) {
-      if (!confirm("¿Eliminar premio?")) return;
+      const reward = premios.find(item => item.id === del.dataset.delPremio);
+      if (!reward || !confirm("¿Eliminar premio?")) return;
       try {
-        await deleteDoc(doc(db, "premios_canje", del.dataset.delPremio));
+        await deleteDoc(doc(db, reward.rewardCollection, reward.id));
         toast("Eliminado");
-      } catch {
-        try { await deleteDoc(doc(db, "canjes", del.dataset.delPremio)); toast("Eliminado"); }
-        catch { toast("Error", "error"); }
-      }
+      } catch (err) { toast(err.message || "No se pudo eliminar el premio.", "error"); }
     }
   });
 
@@ -1764,6 +1809,7 @@
   function openEntityModal(type, existing = null) {
     document.getElementById("ef-type").value = type;
     document.getElementById("ef-id").value = existing?.id || "";
+    document.getElementById("ef-id").dataset.rewardCollection = existing?.rewardCollection || "premios_canje";
     document.getElementById("ef-titulo").value = existing?.titulo || existing?.nombre || "";
     document.getElementById("ef-desc").value = existing?.descripcion || "";
 
@@ -1786,6 +1832,7 @@
       document.getElementById("ef-precio").value = hasPrice(existing?.precio) ? existing.precio : "";
       document.getElementById("ef-precio-t").value = hasPrice(existing?.precioTransferencia) ? existing.precioTransferencia : "";
       document.getElementById("ef-disp").checked = existing ? existing.disponible !== false : true;
+      document.getElementById("ef-archivado").checked = isArchived(existing);
       document.getElementById("ef-stock").value=existing?.stock??"";
       fillCategorySelects();
       document.getElementById("ef-cat").value = existing?.categoria || "";
@@ -1831,10 +1878,10 @@
   document.getElementById("entity-cancel").addEventListener("click", closeEntityModal);
 
   function fillCategorySelects() {
-    const cats = [...new Set(products.map(p => p.categoria).filter(Boolean))].sort();
-    const sel = document.getElementById("ef-cat");
+    const cats = [...categoryOptions().values()].sort((a, b) => a.localeCompare(b, "es-AR"));
+    const sel = document.getElementById("ef-cat-options");
     const bulk = document.getElementById("bulk-cat");
-    const opts = '<option value="">Sin categoría</option>' + cats.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join("");
+    const opts = cats.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join("");
     if (sel) sel.innerHTML = opts;
     if (bulk) bulk.innerHTML = '<option value="__all__">Todas</option>' + cats.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join("");
   }
@@ -1872,8 +1919,8 @@
     box.innerHTML = mediaFiles.map((m, i) => `
       <div class="media-thumb ${m.isCover ? "is-cover" : ""}" data-idx="${i}">
         ${m.type === "video" ? `<video src="${esc(m.previewUrl)}" muted></video>` : `<img src="${esc(m.previewUrl)}" alt="">`}
-        <button type="button" class="remove-btn" data-rm="${i}">✕</button>
-        ${m.isCover ? '<span class="cover-badge">PORTADA</span>' : ""}
+        <button type="button" class="remove-btn" aria-label="Quitar archivo ${i + 1}" data-rm="${i}">✕</button>
+        <button type="button" class="cover-choice" aria-pressed="${m.isCover}" data-cover="${i}">${m.isCover ? "Portada" : "Usar de portada"}</button>
       </div>`).join("");
   }
   document.getElementById("media-thumbs").addEventListener("click", (e) => {
@@ -1891,6 +1938,7 @@
     if (thumb?.dataset.idx != null) {
       mediaFiles.forEach((m, i) => { m.isCover = i === Number(thumb.dataset.idx); });
       renderMediaThumbs();
+      document.querySelector('[data-cover="' + thumb.dataset.idx + '"]')?.focus();
     }
   });
 
@@ -1945,10 +1993,13 @@
 
       if (type === "product") {
         fields.codigoBarras = document.getElementById("ef-barcode").value.trim() || null;
-        fields.categoria = document.getElementById("ef-cat").value || null;
+        fields.categoria = canonicalCategory(document.getElementById("ef-cat").value) || null;
         fields.precio = hasPrice(document.getElementById("ef-precio").value) ? Number(document.getElementById("ef-precio").value) : null;
         fields.precioTransferencia = hasPrice(document.getElementById("ef-precio-t").value) ? Number(document.getElementById("ef-precio-t").value) : null;
-        fields.disponible = document.getElementById("ef-disp").checked;fields.archivado=!fields.disponible;fields.oculto=!fields.disponible;
+        fields.disponible = document.getElementById("ef-disp").checked;
+        fields.archivado = document.getElementById("ef-archivado").checked;
+        fields.oculto = fields.archivado;
+        if (!fields.archivado) fields.oculta = false;
         const stockValue=document.getElementById('ef-stock').value;
         if(stockValue!==''&&(!Number.isInteger(Number(stockValue))||Number(stockValue)<0))throw new Error('Ingresá un stock entero, mayor o igual a cero.');
         fields.stock=stockValue===''?null:Number(stockValue);
@@ -1989,8 +2040,7 @@
         fields.puntosNecesarios = Number(document.getElementById("ef-premio-pts").value) || 0;
         fields.disponible = document.getElementById("ef-premio-disp").checked;
         if (id) {
-          try { await updateDoc(doc(db, "premios_canje", id), fields); }
-          catch { await updateDoc(doc(db, "canjes", id), fields); }
+          await updateDoc(doc(db, document.getElementById("ef-id").dataset.rewardCollection, id), fields);
         } else {
           await addDoc(collection(db, "premios_canje"), { ...fields, creadoEn: serverTimestamp() });
         }
@@ -2370,8 +2420,8 @@
           if (size > 6000000) break;
           row.ref ??= doc(collection(db, "productos"));
           batch.set(row.ref, {
-            ...data, imagenes: [], imagenUrl: null, videos: [],
-            archivado: !data.disponible, oculto: !data.disponible,
+            ...data, categoria: canonicalCategory(data.categoria) || null, imagenes: [], imagenUrl: null, videos: [],
+            archivado: false, oculto: false,
             creadoEn: serverTimestamp(), actualizadoEn: serverTimestamp()
           });
           end++;
@@ -2494,10 +2544,10 @@
     try {
       const batch=writeBatch(db);
       batch.set(doc(db, "settings", "general"), {
-        alias: document.getElementById("set-alias").value.trim() || DEFAULT_BANK.alias,
-        titular: document.getElementById("set-titular").value.trim() || DEFAULT_BANK.titular,
-        cuit: document.getElementById("set-cuit").value.trim() || DEFAULT_BANK.cuit,
-        medioPago: document.getElementById("set-medio").value.trim() || DEFAULT_BANK.medioPago,
+        alias: document.getElementById("set-alias").value.trim() || "",
+        titular: document.getElementById("set-titular").value.trim() || "",
+        cuit: document.getElementById("set-cuit").value.trim() || "",
+        medioPago: document.getElementById("set-medio").value.trim() || "",
         cbu: document.getElementById("set-cbu").value.trim() || null,
         horarios: {
           lv: document.getElementById("h-lv").value.trim(),
@@ -2516,8 +2566,8 @@
         actualizadoEn: serverTimestamp()
       }, { merge: true });
 
-      const pesos = Number(document.getElementById("set-pesos-punto").value) || 100;
-      const pts = Number(document.getElementById("set-puntos-unidad").value) || 1;
+      const pesos = Number(document.getElementById("set-pesos-punto").value) || 1000;
+      const pts = Number(document.getElementById("set-puntos-unidad").value) || 10;
       batch.set(doc(db, "settings", "puntos"), {
         pesosPorUnidad: pesos,
         puntosPorUnidad: pts,
@@ -2585,22 +2635,36 @@
     }, 300);
   });
 
-  document.getElementById("quick-results")?.addEventListener("click", async (e) => {
-    const btn = e.target.closest("[data-add-pts]");
-    if (!btn) return;
-    if(btn.disabled)return;const uid = btn.dataset.addPts;
-    const monto = prompt("Monto de la compra ($):");
-    if (!monto || !Number.isFinite(Number(monto)) || Number(monto)<=0) return;
-    const pesos = pointsConfig.pesosPorUnidad || 100;
-    const ptsUnidad = pointsConfig.puntosPorUnidad || 1;
+  const pointsDialog = document.getElementById("credit-points-dialog");
+  const pointsForm = document.getElementById("credit-points-form");
+  let pointsTrigger;
+  document.getElementById("quick-results")?.addEventListener("click", e => {
+    pointsTrigger = e.target.closest("[data-add-pts]");
+    if (!pointsTrigger) return;
+    pointsForm.reset();
+    document.getElementById("credit-points-error").textContent = "";
+    pointsDialog.showModal();
+  });
+  document.getElementById("credit-points-close").addEventListener("click", () => pointsDialog.close());
+  pointsForm.addEventListener("submit", async e => {
+    e.preventDefault();
+    const btn = document.getElementById("credit-points-confirm");
+    const error = document.getElementById("credit-points-error");
+    error.textContent = "";
+    if (btn.disabled || !pointsTrigger) return;
+    const uid = pointsTrigger.dataset.addPts;
+    const monto = document.getElementById("credit-points-amount").valueAsNumber;
+    if (!Number.isFinite(monto) || monto <= 0) { error.textContent = "Ingresá un monto mayor a cero."; return; }
+    const pesos = pointsConfig.pesosPorUnidad || 1000;
+    const ptsUnidad = pointsConfig.puntosPorUnidad || 10;
     const pts = Math.floor(Number(monto) / pesos) * ptsUnidad;
-    if (pts <= 0) { toast("Monto insuficiente para generar puntos", "error"); return; }
+    if (pts <= 0) { error.textContent = "El monto no alcanza para acreditar puntos."; return; }
     btn.disabled=true;try {
       const key='cda_credit_'+auth.currentUser.uid+'_'+uid+'_'+Number(monto)+'_'+pts;const op=sessionStorage.getItem(key)||crypto.randomUUID();sessionStorage.setItem(key,op);
       await runTransaction(db,async tx=>{const movement=doc(db,'movimientos_puntos',op),previous=await tx.get(movement);if(previous.exists())return;const ref=doc(db,'usuarios',uid),snap=await tx.get(ref);if(!snap.exists())throw new Error('Socio no encontrado.');const u=snap.data();tx.update(ref,{puntos:increment(pts),puntosAcumulados:Number(u.puntosAcumulados??u.puntos??0)+pts,actualizadoEn:serverTimestamp()});tx.set(doc(db,'movimientos_puntos',op),{uid,tipo:'compra',puntos:pts,monto:Number(monto),creadoEn:serverTimestamp(),operador:auth.currentUser.uid});});
-      sessionStorage.removeItem(key);toast(`+${pts} puntos acreditados`);
+      sessionStorage.removeItem(key);pointsDialog.close();toast(`+${pts} puntos acreditados`);
     } catch (err) {
-      toast(err.message || "Error", "error");
+      error.textContent = err.message || "No pudimos acreditar los puntos. Intentá de nuevo.";
     } finally {btn.disabled=false;}
   });
 </script>

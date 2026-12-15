@@ -28,7 +28,7 @@
       <button id="clubcito-cancel" type="button" hidden>Cancelar consulta</button>
       <button id="clubcito-new" type="button" hidden>Ver respuesta nueva ↓</button>
     </div>
-    <p id="clubcito-privacy">No compartas datos personales. Información del catálogo público. Historial solo en esta pestaña; se borra al recargar.</p>
+    <p id="clubcito-privacy">No compartas datos personales. La consulta y el contexto reciente se envían al servicio de Clubcito. Historial visible solo en esta pestaña.</p>
   </section>
   <button type="button" id="clubcito-fab" aria-expanded="false" aria-controls="clubcito-panel" aria-label="Abrir chat con Clubcito">
     <svg width="28" height="28" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M16 3v4M13 3h6M6 12a5 5 0 0 1 5-5h10a5 5 0 0 1 5 5v11a4 4 0 0 1-4 4H12l-6 3V12Z"/><circle cx="12" cy="15" r="1.5" fill="currentColor"/><circle cx="21" cy="15" r="1.5" fill="currentColor"/><path d="M12 21q4 4 9 0M3 14v7M29 14v7"/></svg>
@@ -206,7 +206,9 @@
         if (['precio', 'precioTransferencia'].some(k => p[k] !== undefined && p[k] !== null && (typeof p[k] !== 'number' || !Number.isFinite(p[k]) || p[k] <= 0))) return true;
         return ['categoria', 'bodega', 'imagen'].some(k => p[k] !== undefined && p[k] !== null && typeof p[k] !== 'string') || p.disponible !== undefined && typeof p.disponible !== 'boolean';
       })) throw clientError('INVALID_RESPONSE', 'Recibí datos de productos inválidos. Intentá de nuevo.');
-      return { reply: data.reply, products, compared: data.compared === true };
+      const destinations = { "/club-clientes.html?tab=compras": "Ir a Mis pedidos", "/club-clientes.html": "Ir al Club de Clientes", "/#reservas": "Ir a Reservas", "/#ubicacion": "Ver datos del local" };
+      const action = Object.hasOwn(destinations, data.href) ? { href: data.href, label: destinations[data.href] } : null;
+      return { reply: data.reply, products, compared: data.compared === true, action };
     }
     async function readResponse(res, signal) {
       if (!/^application\/json(?:\s*;|$)/i.test(res.headers.get('Content-Type') || '')) {
@@ -312,12 +314,20 @@
     function withoutGreeting(reply) {
       return reply.replace(/^(?:[¡!¿\s]*(?:hola|buenos d[ií]as|buenas tardes|buenas noches)(?=[\s!¡,.:?]|$)[!,.\s:]*)+/i,"").trim() || "¿En qué más te ayudo?";
     }
+    function canShowCatalog() {
+      try { return !sessionStorage.getItem("cda_age_denied") && localStorage.getItem("cda_age_verified") === "true"; }
+      catch (_) { return false; }
+    }
     async function ask(raw, retryTurn = null, retryPlan = null) {
       if (busy) return false;
       if (typeof raw !== 'string' || !raw.trim()) { el.feedback.textContent = 'Escribí una consulta para enviar.'; return false; }
       if (raw.length > MAX_MESSAGE) { el.feedback.textContent = 'La consulta puede tener hasta 800 caracteres. Acortala para enviarla.'; return false; }
       if (navigator.onLine === false) { el.feedback.textContent = 'No hay conexión de red. Tu mensaje sigue en el campo.'; connection('offline'); return false; }
       const message = raw.trim();
+      if (club && !canShowCatalog()) {
+        el.feedback.textContent = "Para consultar productos con Clubcito, entrá al catálogo y confirmá tu edad.";
+        return false;
+      }
       const query = normalize(message);
       let plan = retryPlan;
       const local = {message};
@@ -378,7 +388,7 @@
         const res = await fetch(ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ message: requestText, surface:club?'club':'catalogo',
             comparison:plan?.comparison?.map(p => p.id), aspect:plan?.aspect?.slice(0,110),
-            profile: {name: window.clubcitoName || ""}, history: history.map(h => ({ ...h })) }), signal: controller.signal, credentials: 'omit', cache: 'no-store', redirect: 'error' });
+            profile: {name: ""}, history: history.map(h => ({ ...h })) }), signal: controller.signal, credentials: 'omit', cache: 'no-store', redirect: 'error' });
         const data = await readResponse(res, controller.signal);
         if (active?.id !== id || controller.signal.aborted) throw clientError('REQUEST_CANCELLED', 'Se canceló la consulta.');
         let reply = withoutGreeting(data.reply);
@@ -396,6 +406,11 @@
         saveHistory(message, reply);
         indicator.remove();
         bubble(reply, 'bot', turn);
+        if (data.action) {
+          const link = node('a', 'cda-retry', data.action.label);
+          link.href = data.action.href;
+          turn.append(link);
+        }
         renderProducts(products, turn);
         connection('success'); scrollLatest();
       } catch (error) {
