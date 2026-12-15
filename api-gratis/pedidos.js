@@ -311,4 +311,4 @@ async function cancelRequest(request) {
   });
 }
 
-module.exports = { createPickupOrder: request => register(request,false), cdaRegisterStoreSale: request => register(request,true), managePickupOrder:manage, cdaOrderHistory:list, requestPickupCancellation:cancelRequest };
+module.exports = { session, documentId, createPickupOrder: request => register(request,false), cdaRegisterStoreSale: request => register(request,true), managePickupOrder:manage, cdaOrderHistory:list, requestPickupCancellation:cancelRequest };
