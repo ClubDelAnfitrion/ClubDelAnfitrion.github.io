@@ -1222,7 +1222,7 @@
 
 
   let checkedVoucher='';
-  const voucherApi=httpsCallable(getFunctions(app,'us-central1'),'cdaUseVoucher');
+  const voucherApi=netlifyOrders('cdaUseVoucher');
   document.getElementById('voucher-check-code').oninput=()=>{checkedVoucher='';document.getElementById('voucher-use').hidden=true;};
   document.getElementById('voucher-check-form').onsubmit=async e=>{
     e.preventDefault();const button=e.currentTarget.querySelector('[type=submit]');if(button.disabled)return;button.disabled=true;checkedVoucher='';document.getElementById('voucher-use').hidden=true;

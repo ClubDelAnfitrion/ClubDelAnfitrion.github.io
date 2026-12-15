@@ -916,7 +916,7 @@ document.addEventListener('click', function(event) {
     collection, onSnapshot, addDoc, serverTimestamp, Timestamp,
     doc, getDoc, getDocs, setDoc, updateDoc, runTransaction
   } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
-  import { getFunctions, httpsCallable, httpsCallableFromURL } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-functions.js";
+  import { getFunctions, httpsCallableFromURL } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-functions.js";
   import { firebaseConfig, hasVerifiedSession, initSession } from "./firebase-session.js";
   import { todayInCordoba as todayISO, promotionIsActive } from "./catalog-calendar.js";
 
@@ -2785,14 +2785,8 @@ const validIdentity=value=>{const d=String(value||'');if(/^\d{7,8}$/.test(d))ret
     if (!db) return fail("No hay conexión con el servidor. Recargá la página.");
     const btn = $("res-submit-btn"); if(btn.disabled)return; btn.disabled = true; btn.textContent = "Enviando…";
     try {
-      const data = {
-        nombre, telefono, personas, fecha, horario,
-        mesaId: mesa ? mesa.id : null, mesaNombre: mesa ? mesa.nombre : null,
-        estado: "pendiente", uid: auth && auth.currentUser ? auth.currentUser.uid : null,
-        creadoEn: serverTimestamp()
-      };
       const key = await durableRequest('reserva', {nombre,telefono,personas,fecha,horario,mesaId});
-      await withTimeout(httpsCallable(functions,'cdaCreateReservation')({nombre,telefono,personas,fecha,horario,mesaId:mesa?.id||null,clientRequestId:key}),12000);
+      await withTimeout(httpsCallableFromURL(functions,'https://club-del-anfitrion-api-8a6f1.netlify.app/.netlify/functions/cuentas?op=cdaCreateReservation')({nombre,telefono,personas,fecha,horario,mesaId:mesa?.id||null,clientRequestId:key}),12000);
       clearRequest('reserva');
       const msg = `¡Hola! Quiero solicitar una mesa en Club del Anfitrión:\n*Nombre:* ${nombre}\n*Teléfono:* ${telefono}\n*Personas:* ${personas}\n*Fecha:* ${fmtDate(fecha)}\n*Horario:* ${horario}\n*Mesa / sector:* ${mesa ? mesa.nombre : "A confirmar"}`;
       $("res-wa-btn").href = `https://wa.me/${WA}?text=${encodeURIComponent(msg)}`;

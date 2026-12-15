@@ -431,7 +431,7 @@ input:not([type=checkbox]):not([type=radio]),textarea,select{background:#fffdf9!
     query, where, orderBy, onSnapshot, serverTimestamp,
     addDoc, limit
   } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
-  import { getFunctions, httpsCallable, httpsCallableFromURL } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-functions.js";
+  import { getFunctions, httpsCallableFromURL } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-functions.js";
 
 const validIdentity=value=>{const d=String(value||'');if(/^\d{7,8}$/.test(d))return true;if(!/^\d{11}$/.test(d))return false;const weights=[5,4,3,2,7,6,5,4,3,2];let check=11-weights.reduce((n,w,i)=>n+Number(d[i])*w,0)%11;check=check===11?0:check===10?9:check;return check===Number(d[10]);};
   // Configuración y persistencia comunes a todas las páginas.
@@ -445,7 +445,7 @@ const validIdentity=value=>{const d=String(value||'');if(/^\d{7,8}$/.test(d))ret
   }
   const db = getFirestore(app);
   const functions = getFunctions(app, "us-central1");
-  const redeemRewardFn = httpsCallable(functions, "cdaRedeemReward");
+  const redeemRewardFn = httpsCallableFromURL(functions, "https://club-del-anfitrion-api-8a6f1.netlify.app/.netlify/functions/cuentas?op=cdaRedeemReward");
   const CLOUDINARY_CLOUD_NAME = "wb9mhrpv";
   const CLOUDINARY_UPLOAD_PRESET = "ClubDelAnfitrion";
   const CLOUDINARY_IMAGE_URL = `https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/image/upload`;
