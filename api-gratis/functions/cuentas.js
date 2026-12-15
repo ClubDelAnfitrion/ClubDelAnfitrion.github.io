@@ -23,6 +23,8 @@ const httpStatuses = {
 const accountOperations = new Set(['cdaVerificationEmailJs', 'cdaSaveMemberProfile']);
 const orderOperations = new Set(['createPickupOrder','cdaRegisterStoreSale','managePickupOrder','cdaOrderHistory','requestPickupCancellation']);
 
+const clubOperations = new Set(['cdaRedeemReward', 'cdaUseVoucher', 'cdaCreateReservation']);
+
 function reply(statusCode, data) {
   return { statusCode, headers, body: data === undefined ? '' : JSON.stringify(data) };
 }
@@ -41,9 +43,9 @@ exports.handler = async (event) => {
   if (event.httpMethod !== 'POST') return reply(405, { error: { status: 'INVALID_ARGUMENT', message: 'Usá POST.' } });
 
   const operation = event.queryStringParameters?.op;
-  if (!accountOperations.has(operation) && !orderOperations.has(operation)) return failure('not-found', 'Operación no disponible.');
+  if (!accountOperations.has(operation) && !orderOperations.has(operation) && !clubOperations.has(operation)) return failure('not-found', 'Operación no disponible.');
   const token = /^Bearer (\S+)$/i.exec(event.headers?.authorization || '')?.[1];
-  if (!token) return failure('unauthenticated', 'Iniciá sesión para continuar.');
+  if (!token && operation !== 'cdaCreateReservation') return failure('unauthenticated', 'Iniciá sesión para continuar.');
 
   let payload;
   try {
@@ -61,14 +63,14 @@ exports.handler = async (event) => {
       if (account.project_id !== projectId) throw new Error('invalid-project-credentials');
       initializeApp({ projectId, credential: cert(account) });
     }
-    const identity = await getAuth().verifyIdToken(token, true);
+    const identity = token ? await getAuth().verifyIdToken(token, true) : null;
     if (operation === 'cdaVerificationEmailJs' && payload.data?.action === 'send' &&
         !process.env.CDA_EMAILJS_PRIVATE_KEY) {
       throw new Error('missing-emailjs-secret');
     }
-    const operations = orderOperations.has(operation) ? require('../pedidos.js') : require('../operaciones.js');
+    const operations = clubOperations.has(operation) ? require('../club.js') : orderOperations.has(operation) ? require('../pedidos.js') : require('../operaciones.js');
     const result = await operations[operation]({
-      auth: { uid: identity.uid, token: identity },
+      auth: identity && { uid: identity.uid, token: identity },
       data: payload.data,
     });
     return reply(200, { data: result });
