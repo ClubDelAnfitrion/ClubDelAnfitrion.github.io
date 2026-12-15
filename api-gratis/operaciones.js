@@ -202,7 +202,22 @@ exports.cdaSaveMemberProfile = async (request) => {
     if (!inicioVerificado && (profile.exists || user.emailVerified)) {
       throw new HttpsError('failed-precondition', 'Confirmá el inicio de sesión con el código enviado a tu correo.');
     }
-    const oldKeys = profileKeys(profile.data() || {}).filter((key) => !nextKeys.includes(key));
+    const existing = profile.data() || {};
+    const normalizeIdentity = (key, value) => key === "telefono" || key === "dni" ? String(value ?? "").replace(/\D/g, "") : String(value ?? "").trim();
+    const needsConfirmation = ["nombre", "apellido", "dni", "telefono"].some(key => {
+      const old = normalizeIdentity(key, existing[key]);
+      return old && old !== normalizeIdentity(key, fields[key]);
+    });
+    let confirmation;
+    if (needsConfirmation) {
+      if (!user.emailVerified || !inicioVerificado) throw new HttpsError("permission-denied", "Confirmá tu sesión para modificar estos datos.");
+      confirmation = db.collection("codigos_verificacion").doc(user.uid);
+      const proof = (await transaction.get(confirmation)).data();
+      if (!Number.isFinite(proof?.cambioHasta) || proof.cambioHasta <= Date.now() || proof.cambioAuthTime !== token.auth_time) {
+        throw new HttpsError("failed-precondition", "Confirmá el cambio de tus datos con el código de tu correo.");
+      }
+    }
+    const oldKeys = profileKeys(existing).filter((key) => !nextKeys.includes(key));
     const nextRefs = nextKeys.map((key) => lookup.doc(key));
     const oldRefs = oldKeys.map((key) => lookup.doc(key));
     const claims = await transaction.getAll(...nextRefs, ...oldRefs);
@@ -217,6 +232,7 @@ exports.cdaSaveMemberProfile = async (request) => {
       throw new HttpsError('already-exists', 'El DNI o teléfono ya está asociado a otra cuenta.');
     }
 
+    if (confirmation) transaction.update(confirmation, { cambioHasta: 0, cambioAuthTime: null });
     transaction.set(profileRef, {
       ...fields,
       email,
