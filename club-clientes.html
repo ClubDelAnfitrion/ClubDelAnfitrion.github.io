@@ -192,6 +192,9 @@ input:not([type=checkbox]):not([type=radio]),textarea,select{background:#fffdf9!
 #code-dialog #code-resend, #account-retry { min-height: 24px; }
 .eyebrow, .credential-label, .credential-progress, .credential-stats small { font-size: .75rem !important; }
 </style>
+<style id="cda-fx">
+.cda-links{display:flex;flex-wrap:wrap;justify-content:center;gap:.65rem 1.3rem;padding:1rem;font-size:.9rem}.cda-links a,.cda-links button,.cda-consent a{text-decoration:underline;color:inherit}.cda-links button{font:inherit;background:none;border:0;cursor:pointer}.cda-consent{display:block;margin:1rem 0;grid-column:1/-1}.cda-consent input{width:1.1rem;height:1.1rem;vertical-align:middle;margin-right:.5rem}.cda-links :focus-visible,:where(.cda-consent,#cookie-preferences) :focus-visible{outline:2px solid #c9a24b;outline-offset:2px}
+</style>
 </head>
 <body class="font-sans text-cream antialiased min-h-screen">
 
@@ -371,6 +374,7 @@ input:not([type=checkbox]):not([type=radio]),textarea,select{background:#fffdf9!
     <p>Página web desarrollada por <a href="mailto:bauuorodaa@gmail.com" class="text-gold-soft hover:underline">Bautista López Oroda · bauuorodaa@gmail.com</a></p>
     <a href="/" class="hover:text-gold-soft">Volver a la tienda</a>
   </div>
+<nav class="cda-links" aria-label="Información legal"><a href="privacidad.html">Política de privacidad</a><a href="terminos.html">Términos y condiciones</a><button type="button" id="cookie-settings">Preferencias de cookies</button><a href="acceso.html?modo=baja">Solicitar baja de cuenta</a></nav>
 </footer>
 
 <!-- Modal cancelar pedido (cliente) -->
@@ -1148,5 +1152,6 @@ const validIdentity=value=>{const d=String(value||'');if(/^\d{7,8}$/.test(d))ret
  const net=document.createElement('div');net.className='cda-network';net.setAttribute('role','status');document.body.append(net);const update=()=>{net.hidden=navigator.onLine;net.textContent='Sin conexión. Tus cambios no se enviarán hasta recuperar internet.';};window.addEventListener('online',update);window.addEventListener('offline',update);update();
  const skip=document.createElement('a');skip.href='#main-content';skip.className='cda-skip';skip.textContent='Ir al contenido';const main=document.querySelector('main');if(main){main.id='main-content';main.tabIndex=-1;document.body.prepend(skip);}
 })();
-</script><script>(()=>{const svg='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80"><rect width="80" height="80" rx="40" fill="#442035"/><text x="40" y="56" text-anchor="middle" font-family="Georgia" font-size="52" fill="#e6cf9c">C</text></svg>');document.querySelectorAll('#site-logo,[data-site-logo],#side-logo,#login-logo,#verify-logo').forEach(el=>{el.addEventListener('error',()=>{if(el.src!==svg)el.src=svg;});if(el.complete&&!el.naturalWidth)el.src=svg;});})();</script><div id="clubcito-mount" data-section="club"></div><script src="clubcito.js" defer></script></body>
+</script><script>(()=>{const svg='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80"><rect width="80" height="80" rx="40" fill="#442035"/><text x="40" y="56" text-anchor="middle" font-family="Georgia" font-size="52" fill="#e6cf9c">C</text></svg>');document.querySelectorAll('#site-logo,[data-site-logo],#side-logo,#login-logo,#verify-logo').forEach(el=>{el.addEventListener('error',()=>{if(el.src!==svg)el.src=svg;});if(el.complete&&!el.naturalWidth)el.src=svg;});})();</script><div id="clubcito-mount" data-section="club"></div><script src="clubcito.js" defer></script><script src="cookie-consent.js" defer></script>
+</body>
 </html>

@@ -22,6 +22,7 @@
 <style id="age-gate-css">
   html.age-locked, html.age-locked body { overflow: hidden; }
   html:not(.age-locked) #age-gate { display: none !important; }
+  html:has(#cda-loader) #age-gate{visibility:hidden}
   #age-gate { position: fixed; inset: 0; z-index: 10000; display: flex; align-items: center; justify-content: center; padding: 1rem; overflow-y: auto; box-sizing: border-box; background-color: #140b0c; background-image: radial-gradient(ellipse 90% 60% at 15% -10%, rgba(124,31,47,.35), transparent 60%); color: #efe6d8; font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; line-height: 1.5; }
   #age-gate *, #age-gate *::before, #age-gate *::after { box-sizing: border-box; }
   #age-gate .cda-age-card { width: 100%; max-width: 28rem; margin: auto; padding: 2rem 1.75rem; text-align: center; background: #26161a; border: 1px solid rgba(201,162,75,.25); border-radius: 1rem; box-shadow: 0 25px 50px -12px rgba(0,0,0,.6); }
@@ -321,9 +322,44 @@
 <style>
 .slider-pause{position:absolute;bottom:1rem;right:1rem;z-index:10;background:#26161a;color:#fff;padding:.5rem .75rem;border-radius:1rem;font-size:.75rem}
 </style>
+<style id="cda-fx">
+.cda-links{display:flex;flex-wrap:wrap;justify-content:center;gap:.65rem 1.3rem;padding:1rem;font-size:.9rem}.cda-links a,.cda-links button,.cda-consent a{text-decoration:underline;color:inherit}.cda-links button{font:inherit;background:none;border:0;cursor:pointer}.cda-consent{display:block;margin:1rem 0;grid-column:1/-1}.cda-consent input{width:1.1rem;height:1.1rem;vertical-align:middle;margin-right:.5rem}.cda-links :focus-visible,:where(.cda-consent,#cookie-preferences) :focus-visible{outline:2px solid #c9a24b;outline-offset:2px}#cda-loader{position:fixed;inset:0;z-index:20000;display:grid;align-content:center;justify-items:center;gap:1rem;background:radial-gradient(ellipse at center,#30181d,#140b0c 68%);color:#e6cf9c;transition:opacity .24s}.cda-leaving{opacity:0;pointer-events:none}.cda-emblem{width:100px;height:100px;display:grid;place-items:center;position:relative}.cda-emblem img{clip-path:url(#cda-radial-mask);border-radius:50%;animation:cda-in 1.2s both}.cda-emblem svg{position:absolute;inset:0;fill:none;stroke:#c9a24b;stroke-width:1.7;stroke-dasharray:100;animation:cda-draw 1.25s both}@keyframes cda-draw{from{stroke-dashoffset:100}}@keyframes cda-in{from{opacity:0;transform:scale(.84)}}#cda-radial-mask circle{transform-origin:.5px .5px;animation:cda-mask 1.3s both}@keyframes cda-mask{from{transform:scale(.02)}}.cda-emblem{overflow:hidden;border-radius:50%}.cda-emblem:after{content:"";position:absolute;inset:0;background:linear-gradient(108deg,transparent 30%,#e6cf9c59 50%,transparent 70%);animation:cda-shine 1.3s both}@keyframes cda-shine{from{transform:translateX(-110%)}to{transform:translateX(110%);opacity:0}}@media(prefers-reduced-motion:reduce){.cda-emblem:after{display:none}.cda-emblem img{clip-path:none!important}}#cda-loader progress,#cda-position{accent-color:#c9a24b;height:4px;width:min(13rem,70vw)}#galeria .cda-gallery-summary{position:sticky;top:72px;z-index:2;background:#140b0c;padding:1rem 0}#galeria .cda-gallery-summary>*{text-align:left;margin:0}.cda-active{display:grid;gap:.4rem;color:#e6cf9c}.cda-active h3{font:500 1.5rem Fraunces,Georgia,serif}.cda-active p{color:#efe6d8}.cda-active:has(h3:empty){display:none}#gallery-grid{display:grid;grid-template-columns:1fr;gap:2rem}#gallery-grid>*,#gallery-grid>*>:first-child{border-radius:1rem;overflow:hidden}#gallery-grid>*>:first-child{height:min(70vh,42rem)}#gallery-grid>*.cda-muted{opacity:.45;transform:scale(.97)}#gallery-grid>*{transition:opacity .3s,transform .3s}#gallery-grid.cda-enhanced>*>:last-child{display:none}
+@media(min-width:1024px){#galeria>div{display:grid;grid-template-columns:2fr 3fr;align-items:start;gap:4rem}#galeria .cda-gallery-summary,#quienes-somos>div>:first-child{position:sticky;top:120px}#galeria .cda-gallery-summary>*{margin-bottom:1.2rem}#gallery-grid>*>:first-child{height:78vh}}
+@media(max-width:1023px){#galeria .cda-gallery-summary h2{font-size:1.25rem}#galeria .cda-gallery-summary>p.text-stone{display:none}.cda-active h3{font-size:1.12rem}.cda-active{gap:.15rem;font-size:.9rem}}
+@media(prefers-reduced-motion:reduce){#cda-loader *,#gallery-grid>*{animation:none;transition:none}#gallery-grid>*.cda-muted{transform:none}}
+
+</style>
 </head>
 
 <body class="font-sans text-cream antialiased selection:bg-gold selection:text-wine-black">
+<div id="cda-loader" role="status" aria-live="polite"><div class="cda-emblem"><img src="favicon.svg" width="90" height="90" alt=""><svg viewBox="0 0 100 100" aria-hidden="true"><defs><clipPath id="cda-radial-mask" clipPathUnits="objectBoundingBox"><circle cx=".5" cy=".5" r=".71"/></clipPath></defs><circle cx="50" cy="50" r="47" pathLength="100"/></svg></div><p>Cargando Club del Anfitrión…</p><progress aria-label="Carga del sitio" max="7" value="0"></progress></div>
+<noscript><style>#cda-loader{display:none}html:has(#cda-loader) #age-gate{visibility:visible}</style></noscript>
+<script>
+(() => {
+ const loader=document.getElementById('cda-loader'), start=performance.now();
+ let short=new URLSearchParams(location.search).has('producto');
+ try{short ||= sessionStorage.getItem('cda-intro')==='1';sessionStorage.setItem('cda-intro','1')}catch{}
+ const pending=new Set(['font','logo','poster','general','productos','promociones','eventos']);
+ let closing=false;
+ function close(){
+   if(closing)return;
+   closing=true; loader.classList.add('cda-leaving');
+   setTimeout(()=>{loader.remove();if(!short && !document.documentElement.classList.contains('age-locked') && !matchMedia('(prefers-reduced-motion: reduce)').matches)document.querySelector('main')?.animate([{opacity:.8,transform:'translateY(5px)'},{opacity:1,transform:'none'}],{duration:600});if(document.documentElement.classList.contains('age-locked'))document.querySelector('#age-yes-btn')?.focus({preventScroll:true});document.dispatchEvent(new Event('cda:ready'))}, short?60:240);
+ }
+ setTimeout(close,short?500:6750);
+ window.cdaLoaded=key=>{
+   if(!pending.delete(key))return;
+   loader.querySelector('progress').value=7-pending.size;
+   if(!pending.size)setTimeout(close,Math.max(0,(performance.now()-start<200?1200:1600)-(performance.now()-start)));
+ };
+ document.fonts.ready.then(()=>window.cdaLoaded('font'));
+ loader.querySelector('img').decode().then(()=>window.cdaLoaded('logo')).catch(()=>{});
+ const poster=new Image();poster.src="https://res.cloudinary.com/wb9mhrpv/video/upload/so_0,w_1400,q_auto/v1788444563/cix5wbrrsduaxtnjgxn2.jpg";
+ poster.decode().then(()=>window.cdaLoaded('poster')).catch(()=>{});
+})();
+</script>
+
+
 
 <!-- VERIFICACIÓN DE EDAD (+18) -->
 <div id="age-gate" role="dialog" aria-modal="true" aria-labelledby="age-gate-title">
@@ -437,7 +473,7 @@
   <div class="absolute inset-0">
     <video id="hero-video" data-cda-video="https://res.cloudinary.com/wb9mhrpv/video/upload/v1788444563/cix5wbrrsduaxtnjgxn2.mp4"
       poster="https://res.cloudinary.com/wb9mhrpv/video/upload/so_0,w_1400,q_auto/v1788444563/cix5wbrrsduaxtnjgxn2.jpg"
-      loop muted playsinline preload="none" aria-hidden="true" class="w-full h-full object-cover pointer-events-none"></video>
+      autoplay disablePictureInPicture controlsList="nodownload noremoteplayback" loop muted playsinline preload="none" aria-hidden="true" class="w-full h-full object-cover pointer-events-none"></video>
     <div class="absolute inset-0 bg-gradient-to-t from-wine-black via-wine-black/80 to-wine-black/40"></div>
     <div class="absolute inset-0 bg-gradient-to-r from-wine-black/70 via-transparent to-wine-black/30"></div>
   </div>
@@ -456,24 +492,7 @@
       <a href="#reservas" class="btn-press inline-flex justify-center items-center rounded-full border border-cream/30 px-8 py-3.5 text-cream hover:border-gold hover:text-gold-soft">Solicitar una mesa</a>
     </div>
   </div>
-  <button id="hero-video-toggle" type="button" hidden
-    class="absolute bottom-6 right-6 rounded-full border border-cream/30 bg-wine-black/90 px-4 py-3 text-xs text-cream">Reproducir video</button>
 </section>
-<script>
-  (() => {
-    const video = document.getElementById("hero-video");
-    const button = document.getElementById("hero-video-toggle");
-    const update = () => { button.textContent = video.paused ? "Reproducir video" : "Pausar video"; };
-    video.addEventListener("play", update);
-    video.addEventListener("pause", update);
-    button.addEventListener("click", () => {
-      if (video.paused) video.play().catch(update);
-      else video.pause();
-    });
-    update();
-    button.hidden = false;
-  })();
-</script>
 
 <!-- ============ CATÁLOGO ============ -->
 <section id="productos" class="relative py-28 lg:py-36 bg-wine-dark/60 border-y border-gold/10">
@@ -563,13 +582,14 @@
 <!-- ============ GALERÍA ============ -->
 <section id="galeria" class="relative py-28 lg:py-36 border-b border-gold/10">
   <div class="max-w-7xl mx-auto px-6 lg:px-10">
-    <p class="label-serif text-gold-soft text-lg mb-4 text-center">Recorrido visual</p>
+    <div class="cda-gallery-summary"><p class="label-serif text-gold-soft text-lg mb-4 text-center">Recorrido visual</p>
     <h2 class="font-display text-4xl sm:text-5xl leading-tight text-center mb-4 text-balance">Así es nuestro establecimiento por fuera y por dentro</h2>
     <p class="text-stone text-center max-w-xl mx-auto mb-16">Conocé cada rincón del espacio y a quienes te reciben siempre con la mejor copa.</p>
+<div class="cda-active"><span id="cda-count"></span><progress id="cda-position" aria-label="Posición en el recorrido"></progress><h3></h3><p></p></div></div>
     <div id="gallery-grid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-8">
       <div class="rounded-2xl overflow-hidden border border-gold/15 bg-wine-panel/50 flex flex-col">
         <div class="aspect-[4/3] overflow-hidden bg-wine-black relative">
-          <video data-cda-video="https://res.cloudinary.com/wb9mhrpv/video/upload/v1788397451/vxpyjhopwarrwgskk5gi.mp4" class="w-full h-full object-cover" autoplay loop muted playsinline preload="metadata"></video>
+          <video poster="https://res.cloudinary.com/wb9mhrpv/video/upload/so_0,q_auto,w_1200/v1788397451/vxpyjhopwarrwgskk5gi.jpg" data-cda-video="https://res.cloudinary.com/wb9mhrpv/video/upload/v1788397451/vxpyjhopwarrwgskk5gi.mp4" class="w-full h-full object-cover" autoplay loop muted playsinline preload="metadata"></video>
         </div>
         <div class="p-5"><p class="text-cream font-medium">Establecimiento por fuera</p><p class="text-stone text-xs mt-1">Fachada principal.</p></div>
       </div>
@@ -657,6 +677,7 @@
         <div id="res-mesa-card" class="hidden mt-4 rounded-xl border border-gold/20 bg-wine-black/40 overflow-hidden sm:flex"></div>
       </div>
 
+      <div class="cda-consent"><label><input type="checkbox" id="cda-reserva" required>Leí y acepto la <a href="privacidad.html" target="_blank" rel="noopener">Política de privacidad</a> y los <a href="terminos.html" target="_blank" rel="noopener">Términos y condiciones</a>.</label><small role="alert"></small></div>
       <p id="res-error" class="sm:col-span-2 hidden text-sm text-red-300" role="alert" tabindex="-1"></p>
 
       <div class="sm:col-span-2 pt-2">
@@ -720,7 +741,7 @@
 
 <!-- ============ FOOTER ============ -->
 <footer class="relative bg-wine-black border-t border-gold/10 pt-20 pb-10">
-<button type="button" id="cookie-settings" class="underline px-4 py-3">Preferencias de cookies</button>
+
   <div class="max-w-7xl mx-auto px-6 lg:px-10 grid sm:grid-cols-3 gap-12">
     <div>
       <div class="h-20 w-20 rounded-full overflow-hidden border-2 border-gold/40 bg-wine-black mb-4 shadow-lg shadow-wine-black/50">
@@ -757,6 +778,7 @@
   <div class="max-w-7xl mx-auto px-6 lg:px-10 pt-6 pb-8 border-t border-gold/10 mt-8">
     <p class="text-stone text-xs text-center">Página web desarrollada por <strong class="text-cream">Bautista López Oroda</strong> · <a href="mailto:bauuorodaa@gmail.com" class="text-gold-soft hover:underline">bauuorodaa@gmail.com</a></p>
   </div>
+<nav class="cda-links" aria-label="Información legal"><a href="privacidad.html">Política de privacidad</a><a href="terminos.html">Términos y condiciones</a><button type="button" id="cookie-settings">Preferencias de cookies</button><a href="acceso.html?modo=baja">Solicitar baja de cuenta</a></nav>
 </footer>
 
 <a id="whatsapp-fab" data-wa href="https://wa.me/5493537513148" target="_blank" rel="noopener noreferrer" class="fixed bottom-6 left-6 z-[76] flex h-14 w-14 items-center justify-center rounded-full bg-[#25D366] text-white shadow-lg shadow-black/30" aria-label="Escribinos por WhatsApp" title="¿Necesitás ayuda? Escribinos">
@@ -1062,7 +1084,7 @@ const validIdentity=value=>{const d=String(value||'');if(/^\d{7,8}$/.test(d))ret
       S.loaded[key] = false;
       let settled = false;
       const deliver = (snap) => {
-        settled = true; S.loaded[key] = true;
+        settled = true; S.loaded[key] = true; window.cdaLoaded?.(key);
         try { onData(snap.docs.map((d) => ({ id: d.id, ...d.data() }))); }
         catch (e) { console.error(`[render ${key}]`, e); }
       };
@@ -1269,16 +1291,18 @@ const validIdentity=value=>{const d=String(value||'');if(/^\d{7,8}$/.test(d))ret
     setSrc();
   }
 
+  const galleryFallback = $("gallery-grid").innerHTML;
+  let galleryKey;
   function renderGallery(items) {
-    const grid = $("gallery-grid"); if (!grid || !Array.isArray(items) || !items.length) return;
-    grid.innerHTML = items.slice(0, 8).map((it, i) => {
-      const url = typeof it === "string" ? it : it && it.url; if (!url) return "";
-      const isVid = (it && it.type === "video") || /\.(mp4|webm|mov)(\?|$)/i.test(url);
-      const media = isVid
-        ? `<video data-cda-video="${esc(url)}" class="w-full h-full object-cover" autoplay loop muted playsinline preload="none"></video>`
-        : `<img loading="lazy" decoding="async" src="${esc(cldUrl(url, 800))}" alt="Galería ${i + 1}" class="w-full h-full object-cover">`;
-      return `<div class="rounded-2xl overflow-hidden border border-gold/15 bg-wine-panel/50"><div class="aspect-[4/3] overflow-hidden bg-wine-black relative">${media}</div></div>`;
-    }).join("");
+    const rows = (Array.isArray(items) ? items : []).filter(item => item && /^https:\/\//i.test(item.url) && ["imagen","video"].includes(item.tipo)).sort((a,b)=>a.orden-b.orden).slice(0,12);
+    const key=JSON.stringify(rows);
+    if (galleryKey===key) return;
+    galleryKey=key;
+    const media = (item,i) => item.tipo === "video"
+      ? '<video data-cda-video="'+esc(item.url)+'" poster="'+esc(cldPoster(item.url)||'')+'" muted loop playsinline preload="none" class="w-full h-full object-cover"></video>'
+      : '<img '+(i?'loading="lazy" decoding="async"':'')+' src="'+esc(cldUrl(item.url,1600))+'" alt="'+esc(item.titulo||'')+'" class="w-full h-full object-cover">';
+    $("gallery-grid").innerHTML = rows.length ? rows.map((item,i)=>'<article><div>'+media(item,i)+'</div><div><p>'+esc(item.titulo||'')+'</p><p>'+esc(item.descripcion||'')+'</p></div></article>').join("") : galleryFallback;
+    document.dispatchEvent(new Event("cda:gallery"));
   }
 
   function applySettings(d) {
@@ -1287,7 +1311,7 @@ const validIdentity=value=>{const d=String(value||'');if(/^\d{7,8}$/.test(d))ret
     applyContact(d);
     renderSchedule(d);
     applyStoryVideo(d.videoUrl);
-    renderGallery(d.galeria);
+
     if (typeof refreshCheckoutIfOpen === "function") refreshCheckoutIfOpen();
   }
 
@@ -1311,7 +1335,7 @@ const validIdentity=value=>{const d=String(value||'');if(/^\d{7,8}$/.test(d))ret
     if (typeof renderCart === "function") renderCart();
   }
   if (db) {
-    onSnapshot(doc(db, "settings", "general"), (snap) => { if (snap.exists()) mergeSettings("general", snap.data()); }, (e) => console.warn("[settings]", e));
+    onSnapshot(doc(db, "settings", "general"), (snap) => { renderGallery(snap.data()?.recorridoVisual); if (snap.exists()) mergeSettings("general", snap.data()); window.cdaLoaded?.("general"); }, (e) => console.warn("[settings]", e));
     onSnapshot(doc(db, "ajustes", "general"), (snap) => { if (snap.exists()) mergeSettings("ajustes", snap.data()); }, (e) => console.warn("[ajustes]", e));
     onSnapshot(doc(db, "settings", "pago"), (snap) => mergeSettings("pago", snap.exists() ? snap.data() : {}), (e) => console.warn("[pago]", e));
     onSnapshot(doc(db, "settings", "envios"), (snap) => mergeSettings("envios", snap.exists() ? snap.data() : {}), (e) => console.warn("[envios]", e));
@@ -2416,6 +2440,7 @@ const validIdentity=value=>{const d=String(value||'');if(/^\d{7,8}$/.test(d))ret
       body.innerHTML = `
         <h4 class="font-display text-xl mb-3">Resumen del pedido</h4>
         <ul class="space-y-2 mb-5 text-sm">${t.lines.map(({ item, p }) => `<li class="flex justify-between gap-3"><span class="text-stone">${esc(item.qty)} × ${esc(p.titulo)}</span><span class="text-cream shrink-0">${fmt((payPrice(p) ?? 0) * item.qty)}</span></li>`).join("")}</ul>
+        <div class="cda-consent"><label><input type="checkbox" id="cda-pedido" required>Leí y acepto la <a href="privacidad.html" target="_blank" rel="noopener">Política de privacidad</a> y los <a href="terminos.html" target="_blank" rel="noopener">Términos y condiciones</a>.</label><small role="alert"></small></div>
         <div id="co-totals">${totalsHTML(t)}</div>
         <div class="mt-5 rounded-xl border border-gold/25 bg-gold/5 p-4 text-sm text-stone leading-relaxed">
           <p class="text-gold-soft font-medium mb-1">Pago en el local · al retirar</p>
@@ -2947,7 +2972,7 @@ const validIdentity=value=>{const d=String(value||'');if(/^\d{7,8}$/.test(d))ret
  function syncAge(){
    if(document.documentElement.classList.contains("age-locked")) {
      for(const child of document.body.children) {
-       if(child!==ageGate && !child.inert){child.inert=true;inertForAge.add(child);}
+       if(child!==ageGate && child.id!=="cda-loader" && !child.inert){child.inert=true;inertForAge.add(child);}
      }
    } else {
      for(const child of inertForAge) child.inert=false;
@@ -2963,14 +2988,8 @@ const validIdentity=value=>{const d=String(value||'');if(/^\d{7,8}$/.test(d))ret
  const net=document.createElement('div');net.className='cda-network';net.setAttribute('role','status');document.body.append(net);const update=()=>{net.hidden=navigator.onLine;net.textContent='Sin conexión. Tus cambios no se enviarán hasta recuperar internet.';};window.addEventListener('online',update);window.addEventListener('offline',update);update();
  const skip=document.createElement('a');skip.href='#main-content';skip.className='cda-skip';skip.textContent='Ir al contenido';const main=document.querySelector('main');if(main){main.id='main-content';main.tabIndex=-1;document.body.prepend(skip);}
 })();
-</script><script>(()=>{const svg='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80"><rect width="80" height="80" rx="40" fill="#442035"/><text x="40" y="56" text-anchor="middle" font-family="Georgia" font-size="52" fill="#e6cf9c">C</text></svg>');document.querySelectorAll('#site-logo,[data-site-logo],#side-logo,#login-logo,#verify-logo').forEach(el=>{el.addEventListener('error',()=>{if(el.src!==svg)el.src=svg;});if(el.complete&&!el.naturalWidth)el.src=svg;});})();</script><dialog id="cookie-preferences" aria-labelledby="cookie-title" style="max-width:min(28rem, calc(100vw - 2rem));padding:1.5rem;border:1px solid #c9a24b;border-radius:1rem;background:#26161a;color:#efe6d8">
-  <h2 id="cookie-title" class="font-display text-xl mb-3">Preferencias de cookies</h2>
-  <p class="mb-4">Usamos almacenamiento necesario para recordar el carrito, la sesión y la verificación de edad. Los videos de YouTube son opcionales y pueden usar almacenamiento de terceros.</p>
-  <form method="dialog" class="flex flex-wrap gap-3">
-    <button value="essential" class="rounded-full border border-gold px-4 py-3">Solo lo necesario</button>
-    <button value="allow" class="rounded-full bg-gold px-4 py-3 text-wine-black">Aceptar videos de YouTube</button>
-  </form>
-</dialog>
-<script src="/media-consent.js" defer></script>
+</script><script>(()=>{const svg='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80"><rect width="80" height="80" rx="40" fill="#442035"/><text x="40" y="56" text-anchor="middle" font-family="Georgia" font-size="52" fill="#e6cf9c">C</text></svg>');document.querySelectorAll('#site-logo,[data-site-logo],#side-logo,#login-logo,#verify-logo').forEach(el=>{el.addEventListener('error',()=>{if(el.src!==svg)el.src=svg;});if(el.complete&&!el.naturalWidth)el.src=svg;});})();</script>
+<script src="recorrido.js" defer></script>
+<script src="cookie-consent.js" defer></script>
 </body>
 </html>

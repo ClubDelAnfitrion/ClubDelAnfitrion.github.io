@@ -9,6 +9,10 @@
 button { min-height: 24px; }
 small, .micro, .hint { font-size: .75rem; }
 </style>
+<style id="cda-fx">
+.cda-links{display:flex;flex-wrap:wrap;justify-content:center;gap:.65rem 1.3rem;padding:1rem;font-size:.9rem}.cda-links a,.cda-links button,.cda-consent a{text-decoration:underline;color:inherit}.cda-links button{font:inherit;background:none;border:0;cursor:pointer}.cda-consent{display:block;margin:1rem 0;grid-column:1/-1}.cda-consent input{width:1.1rem;height:1.1rem;vertical-align:middle;margin-right:.5rem}.cda-links :focus-visible,:where(.cda-consent,#cookie-preferences) :focus-visible{outline:2px solid #c9a24b;outline-offset:2px}.cda-otp{position:relative;margin:.6rem 0}.cda-otp #code{position:absolute;inset:0;z-index:1;width:100%;height:100%;opacity:0;cursor:text}.cda-boxes{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:.35rem}.cda-boxes b{display:grid;place-items:center;min-height:2.8rem;border:1px solid #b4a293;border-radius:.65rem;font-size:1.5rem;animation:cda-box .4s both}.cda-boxes b:nth-child(2){animation-delay:60ms}.cda-boxes b:nth-child(3){animation-delay:120ms}.cda-boxes b:nth-child(4){animation-delay:180ms}.cda-boxes b:nth-child(5){animation-delay:240ms}.cda-boxes b:nth-child(6){animation-delay:300ms}@keyframes cda-box{from{transform:scale(.18);opacity:.4}}.cda-otp:focus-within .cda-cursor{outline:2px solid #c9a24b}#code-form[data-feedback=busy] .cda-boxes{opacity:.6}#code-form[data-feedback=busy] #check:before{content:'';display:inline-block;width:.9rem;height:.9rem;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:cda-turn .7s linear infinite;margin-right:.5rem}@keyframes cda-turn{to{transform:rotate(360deg)}}#code-form[data-feedback=error] .cda-boxes{animation:cda-shake .35s}#code-form[data-feedback=error] b{border-color:#e5646f;color:#e5646f}#code-form[data-feedback=ok] b{background:#85d6a2;color:transparent;transform:scale(.2);border-radius:50%;animation:none}@keyframes cda-shake{25%,75%{transform:translateX(-4px)}50%{transform:translateX(4px)}}#cda-code-mark{color:#85d6a2}#code-form[data-feedback=error] #cda-code-mark{color:#e5646f}#cda-code-mark svg{margin:auto}#cda-code-mark path{stroke-dasharray:1;animation:cda-check .4s}@keyframes cda-check{from{stroke-dashoffset:1}}.cda-reset-mark{display:none!important}.cda-reset-ok .cda-reset-mark{display:block!important;width:3.5rem;height:3.5rem;fill:none;stroke:#85d6a2;stroke-width:2;margin:auto}.cda-reset-ok .cda-reset-mark path{stroke-dasharray:1;animation:cda-check .5s}@media(prefers-reduced-motion:reduce){.cda-reset-ok .cda-reset-mark path{animation:none}}.cda-reset-ok:before{content:none;display:grid;place-items:center;margin:auto;width:3.4rem;height:3.4rem;border:2px solid;border-radius:50%;color:#85d6a2;font-size:2rem;animation:cda-box .4s}.cda-pass{color:#85d6a2}#cda-register-rules,#cda-reset-rules{text-align:left;font-size:.9rem;padding:.6rem 0}.cda-meter{display:flex;gap:4px;margin:.5rem 0}.cda-meter i{height:4px;flex:1;background:#645156}.cda-meter .on{background:#e5646f}.cda-meter[data-level=Media] .on{background:#c9a24b}.cda-meter[data-level=Fuerte] .on{background:#85d6a2}#cda-register-extra[hidden],#cda-account-terms[hidden]{display:none}@media(prefers-reduced-motion:reduce){.cda-boxes b,#code-form[data-feedback] .cda-boxes,#cda-code-mark path,.cda-reset-ok:before,#code-form[data-feedback=busy] #check:before{animation:none}}
+
+</style>
 </head><body><header><div class="header-inner"><a class="brand" href="/" aria-label="Club del Anfitrión, volver al inicio"><img id="site-logo" src="https://i.postimg.cc/8zY0R1pd/images.jpg" alt="Logo de Club del Anfitrión" width="64" height="64"><span>Club <em>del Anfitrión</em></span></a><a class="return-link" href="/"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="m14 6-6 6 6 6"/></svg>Volver al inicio</a></div></header>
 <main><div class="account-shell" id="shell" data-view="welcome"><section class="card" aria-labelledby="title"><p class="eyebrow">TU ESPACIO EN EL CLUB</p><h1 id="title">Bienvenido al Club</h1><p id="intro" class="intro">Iniciá sesión o registrate en Club del Anfitrión. Usá la misma cuenta en todas las páginas para disfrutar beneficios, promociones y más.</p>
 <section id="welcome"><div class="welcome-decoration" aria-hidden="true"><svg viewBox="0 0 24 32" fill="none" stroke="currentColor"><path d="M6 2h12l1 10a7 7 0 0 1-14 0L6 2Zm6 17v10m-5 1h10M5 10h14"/></svg></div><div class="choice"><a class="pill" id="choose-login" href="?modo=login"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/></svg>Ya tengo cuenta</a><div class="or" aria-hidden="true">O</div><a class="pill secondary" id="choose-register" href="?modo=registro">Registrarse<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a></div><p class="note">¿Ya compraste en nuestra tienda?<br>Ingresá con la misma cuenta para encontrar tus beneficios.</p></section>
@@ -23,7 +27,7 @@ small, .micro, .hint { font-size: .75rem; }
 </div>
 <div class="field"><label for="email">Correo electrónico<input id="email" type="email" autocomplete="email" required maxlength="254" aria-describedby="hint-email" placeholder="tu@correo.com"></label><small id="hint-email">Tu acceso al Club. También lo usamos para verificar tu cuenta y recuperar tu contraseña.</small></div>
 <div class="field" id="password-field"><label for="password">Contraseña<span class="password-wrap"><input id="password" type="password" autocomplete="current-password" required minlength="6" aria-describedby="password-help" placeholder="Tu contraseña"><button id="toggle-password" class="password-toggle" type="button" aria-label="Mostrar contraseña" aria-pressed="false">Ver</button></span></label><small id="password-help">La contraseña de tu cuenta. Nunca te la pediremos por correo.</small></div>
-<div class="actions"><button class="pill" id="submit" type="submit">Iniciar sesión</button><button id="reset" class="text-button" type="button">Olvidé mi contraseña</button></div></form>
+<div id="cda-register-extra" hidden><div class="field"><label>Repetí la contraseña nueva<input id="cda-repeat" type="password" autocomplete="new-password"></label></div><div id="cda-register-rules"></div></div><div id="cda-account-terms" hidden><div class="cda-consent"><label><input type="checkbox" id="cda-cuenta" required>Leí y acepto la <a href="privacidad.html" target="_blank" rel="noopener">Política de privacidad</a> y los <a href="terminos.html" target="_blank" rel="noopener">Términos y condiciones</a>.</label><small role="alert"></small></div></div><div class="actions"><button class="pill" id="submit" type="submit">Iniciar sesión</button><button id="reset" class="text-button" type="button">Olvidé mi contraseña</button></div></form>
 <section class="account-message" id="recovery" hidden>
   <form id="recovery-request" hidden>
     <div class="field"><label for="recovery-email">Correo electrónico<input id="recovery-email" type="email" autocomplete="email" maxlength="254" required></label></div>
@@ -31,9 +35,9 @@ small, .micro, .hint { font-size: .75rem; }
   </form>
   <form id="recovery-confirm" hidden>
     <p class="member-email" id="recovery-account"></p>
-    <div class="field"><label for="new-password">Contraseña nueva<input id="new-password" type="password" autocomplete="new-password" minlength="6" required></label></div>
-    <div class="field"><label for="new-password-confirm">Repetí la contraseña nueva<input id="new-password-confirm" type="password" autocomplete="new-password" minlength="6" required></label></div>
-    <button class="pill" type="submit">Guardar contraseña</button>
+    <div class="field"><label for="new-password">Contraseña nueva<input id="new-password" type="password" autocomplete="new-password" minlength="8" required></label></div>
+    <div class="field"><label for="new-password-confirm">Repetí la contraseña nueva<input id="new-password-confirm" type="password" autocomplete="new-password" minlength="8" required></label></div>
+    <button class="text-button" type="button" id="cda-show-reset">Ver contraseñas</button><div id="cda-reset-rules"></div><button class="pill" type="submit">Guardar contraseña</button>
   </form>
   <p><a href="acceso.html?modo=login">Volver a iniciar sesión</a></p>
 </section>
@@ -42,14 +46,14 @@ small, .micro, .hint { font-size: .75rem; }
   <p id="verification-help"></p>
   <form id="code-form" hidden>
     <label for="code">Código de 6 dígitos</label>
-    <input id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" required placeholder="000000">
+    <div class="cda-otp"><input id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" required placeholder="000000"><div class="cda-boxes" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b><b></b></div></div><span id="cda-code-mark" aria-live="polite"></span>
     <button class="pill" id="check" type="submit">Verificar código</button>
   </form>
   <button class="pill" id="resend" type="button">Enviar código</button>
   <p id="resend-timer" aria-live="off" hidden></p>
 </section>
 <section class="account-message" id="verification-result" hidden>
-  <p id="verification-result-text"></p>
+  <svg class="cda-reset-mark" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21"/><path pathLength="1" d="m13 24 7 7 15-16"/></svg><p id="verification-result-text"></p>
   <button class="pill" id="verification-accept" type="button">Aceptar</button>
 </section>
 <section class="account-message" id="session" hidden><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="19"/><path d="m15 24 6 6 13-14"/></svg><p class="member-email" id="session-name"></p><a class="pill" href="club-clientes.html">Ir a mi cuenta</a><a class="pill secondary" href="/">Volver a la tienda</a></section>
@@ -64,12 +68,14 @@ small, .micro, .hint { font-size: .75rem; }
 <div id="progress" class="progress-box" hidden><div class="progress-top"><span class="spinner" aria-hidden="true"></span><span id="progress-label" role="status">Preparando…</span></div><div class="progress-track" id="bar" role="progressbar" aria-label="Avance de la operación" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="progress-fill" id="progress-fill"></div></div><div class="stage-labels" id="stage-labels"><span>Crear cuenta</span><span>Verificar correo</span><span>Finalizar</span></div></div>
 <p id="message" role="status" aria-live="polite"></p><button class="text-button" id="logout" type="button" hidden>Cerrar sesión / usar otra cuenta</button><noscript><p>Habilitá JavaScript para iniciar sesión o registrarte.</p></noscript>
 </section><p class="bottom-line"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><rect x="4" y="9" width="12" height="8" rx="2"/><path d="M7 9V6a3 3 0 0 1 6 0v3"/></svg>Una misma cuenta para la tienda y el Club.</p></div></main>
-<footer>Club del Anfitrión · Córdoba 1309, Bell Ville<span>El placer de compartir buenos momentos.</span></footer>
+<footer>Club del Anfitrión · Córdoba 1309, Bell Ville<span>El placer de compartir buenos momentos.</span><p>Página web desarrollada por Bautista López Oroda · <a href="mailto:bauuorodaa@gmail.com">bauuorodaa@gmail.com</a></p><nav class="cda-links" aria-label="Información legal"><a href="privacidad.html">Política de privacidad</a><a href="terminos.html">Términos y condiciones</a><button type="button" id="cookie-settings">Preferencias de cookies</button><a href="acceso.html?modo=baja">Solicitar baja de cuenta</a></nav>
+</footer>
 <script>
 const logo=document.getElementById('site-logo');logo.addEventListener('error',()=>{logo.src='/favicon.svg';},{once:true});
 if(new URLSearchParams(location.search).has('modo')||new URLSearchParams(location.search).has('mode')){document.getElementById('welcome').hidden=true;document.getElementById('boot').hidden=false;}
 window.addEventListener('error',event=>{if(event.target?.tagName==='SCRIPT'){document.getElementById('boot').hidden=true;document.getElementById('message').textContent='No se pudo cargar el acceso. Revisá tu conexión y recargá esta página.';}},true);
-</script><script type="module">import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js';
+</script><script src="cuenta-visual.js"></script>
+<script type="module">import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js';
 import {getAuth,createUserWithEmailAndPassword,signInWithEmailAndPassword,signInWithCustomToken,updateProfile,signOut,reload,checkActionCode,applyActionCode,sendPasswordResetEmail,verifyPasswordResetCode,confirmPasswordReset,onAuthStateChanged} from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js';
 import {hasVerifiedSession} from './firebase-session.js';
 import {getFirestore,doc,getDoc} from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js';
@@ -136,10 +142,10 @@ function status(text,progress){
 }
 async function run(fn){
   if(busy)return;busy=true;
-  document.querySelectorAll('button,input').forEach(b=>b.disabled=true);
+  document.querySelectorAll('#shell button,#shell input').forEach(b=>b.disabled=true);
   $('account-form').setAttribute('aria-busy','true');
   try{await fn();}catch(e){status(e.userMessage||error(e));$('message').dataset.tone='error'; $('message').setAttribute('role','alert');}
-  finally{busy=false;document.querySelectorAll('button,input').forEach(b=>b.disabled=false);$('progress').hidden=true;$('account-form').removeAttribute('aria-busy');updateVerificationButton();}
+  finally{busy=false;document.querySelectorAll('#shell button,#shell input').forEach(b=>b.disabled=false);$('progress').hidden=true;$('account-form').removeAttribute('aria-busy');updateVerificationButton();}
 }
 let codeSent=false,cooldownUntil=0;
 let challenge={finalidad:'cuenta'};
@@ -153,7 +159,7 @@ function verificationChallenge(user, token, finalidad) {
 function updateVerificationButton(){
  if($('verification').hidden)return;
  const seconds=Math.max(0,Math.ceil((cooldownUntil-Date.now())/1000)),email=auth.currentUser?.email||'';
- $('code-form').hidden=!codeSent;
+ if($('code-form').hidden===codeSent)$('code-form').hidden=!codeSent;
  $('verification-help').textContent=codeSent?'Ingresá el código de 6 dígitos que te enviamos a '+email+'. Si no lo ves, revisá la carpeta de spam.':'Te vamos a enviar un código de 6 dígitos a '+email+'.';
  $('resend').textContent=codeSent?'Reenviar código':'Enviar código';
  $('resend').className=codeSent?'pill secondary':'pill';
@@ -211,7 +217,7 @@ function show(view){
  for(const id of ['nombre','apellido','dni','telefono'])$(id).required=register;
  $('email').readOnly=!!auth.currentUser;if(auth.currentUser)$('email').value=auth.currentUser.email||'';
  $('password-field').hidden=!!auth.currentUser;$('password').required=!auth.currentUser;$('password').autocomplete=register?'new-password':'current-password';
- $('password-help').textContent=register?'Elegí al menos 6 caracteres. Usá una contraseña que no compartas con nadie.':'La contraseña de tu cuenta. Nunca te la pediremos por correo.';
+ $('password-help').textContent=register?'Usá una contraseña de al menos 8 caracteres. Usá una contraseña que no compartas con nadie.':'La contraseña de tu cuenta. Nunca te la pediremos por correo.';
  $('submit').textContent=view==='completar'?'Guardar y continuar':register?'Continuar':'Iniciar sesión';
  $('reset').hidden=register||!!auth.currentUser;
  document.querySelectorAll('#modes a').forEach(a=>{if(a.search.includes(register?'registro':'login'))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
@@ -275,7 +281,7 @@ $('verification-accept').onclick=()=>run(async()=>{
 $('resend').onclick=()=>run(sendCode);
 $('code').addEventListener('input',e=>{e.target.value=e.target.value.replace(/\D/g,'').slice(0,6);if(e.target.value.length===6&&!busy)$('code-form').requestSubmit();});
 $('code-form').addEventListener('submit',e=>{e.preventDefault();if(!e.currentTarget.reportValidity())return;const codigo=$('code').value;run(async()=>{
- status('Comprobando el código…',70);
+ window.cdaOtp('busy');status('Comprobando el código…',70);
  try{
   const verification=await codigoApi({accion:'verificar',codigo,...challenge});
   if(challenge.solicitud&&!verification.tokenSesion)throw {userMessage:'No pudimos completar el inicio de sesión. Volvé a pedir un código.'};
@@ -285,7 +291,8 @@ $('code-form').addEventListener('submit',e=>{e.preventDefault();if(!e.currentTar
    await signInWithCustomToken(auth,verification.tokenSesion);
    sessionStorage.removeItem('email-otp:'+pending.uid+':'+token.authTime);
   }
- }catch(err){$('code').value='';throw err;}
+ }catch(err){$('code').value='';window.cdaOtp('error');throw err;}
+ window.cdaOtp('ok');await new Promise(resolve=>setTimeout(resolve,900));
  await route();
  if(!$('session').hidden)location.assign(destination);
 });});
@@ -320,7 +327,7 @@ $('recovery-confirm').addEventListener('submit', event=>{
   resetCode=null;
   $('recovery-confirm').reset();
   if(auth.currentUser)await signOut(auth);
-  showVerificationResult('Contraseña actualizada','Ya podés iniciar sesión con tu contraseña nueva.');
+  $('verification-result').classList.add('cda-reset-ok');showVerificationResult('Contraseña actualizada','Ya podés iniciar sesión con tu contraseña nueva.');
  });
 });
 $('logout').onclick=()=>run(async()=>{await signOut(auth);location.assign(accessURL());});
@@ -370,4 +377,5 @@ async function start(){
  }catch(e){$('boot').hidden=true;show(auth.currentUser?'verify':'login');status(error(e));$('message').dataset.tone='error'; $('message').setAttribute('role','alert');}
 }
 start();
-</script></body></html>
+</script><script src="cookie-consent.js" defer></script>
+</body></html>

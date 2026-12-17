@@ -10,10 +10,19 @@
       !connection?.saveData && !document.documentElement.classList.contains('age-locked');
     if (!shouldPlay) {
       video.pause();
+      if (video.id === 'hero-video' && video.hasAttribute('src') && (reducedMotion.matches || connection?.saveData)) {
+        video.removeAttribute('src');
+        video.load();
+      }
       return;
     }
     if (!video.hasAttribute('src')) video.src = video.dataset.cdaVideo;
-    void video.play().catch(() => {});
+    void video.play().catch(error => {
+      if (video.id === 'hero-video' && error.name === 'NotAllowedError' && video.hasAttribute('src')) {
+        video.removeAttribute('src');
+        video.load();
+      }
+    });
   }
 
   const observer = new IntersectionObserver(entries => {

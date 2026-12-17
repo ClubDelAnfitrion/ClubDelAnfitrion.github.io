@@ -112,6 +112,10 @@
   .product-import-table [aria-invalid="true"] { border-color: #b91c1c; }
   #product-import-modal button:disabled, #prod-export-btn:disabled { opacity: .5; cursor: not-allowed; }
 </style>
+<style id="cda-fx">
+#cda-tour button{border:1px solid #ac969b;border-radius:1rem;padding:.45rem .9rem;margin:.2rem}#cda-tour button:disabled{opacity:.5}#cda-save{background:#642135;color:white}#cda-list li{padding:1rem 0;border-top:1px solid #ddd;display:grid;gap:.45rem}#cda-list input{border:1px solid #a99;border-radius:.5rem;padding:.5rem;width:100%;display:block}#cda-list img,#cda-list video{width:7rem;height:4.5rem;object-fit:cover;border-radius:.5rem}#cda-tour :focus-visible{outline:2px solid #74213a;outline-offset:2px}
+
+</style>
 </head>
 <body class="min-h-screen bg-surface text-ink antialiased">
 
@@ -446,6 +450,16 @@
           </div>
           <p id="story-status" class="text-xs text-muted"></p>
         </div>
+
+<section class="rounded-2xl bg-card border border-black/5 shadow-soft p-5 space-y-4" id="cda-tour">
+<h3 class="font-display text-xl">Recorrido visual</h3>
+<p>Elegí hasta 12 imágenes (10 MB) o videos (100 MB). El orden de la lista es el orden del recorrido.</p>
+<label>Agregar archivos <input id="cda-files" type="file" multiple accept="image/jpeg,image/png,image/webp,video/mp4,video/webm"></label>
+<button type="button" id="cda-import">Importar los 4 actuales</button>
+<div id="cda-upload" aria-live="polite"></div><ol id="cda-list"></ol>
+<aside><strong>Vista previa</strong><h4 id="cda-preview-title"></h4><p id="cda-preview-desc"></p></aside>
+<button type="button" id="cda-save">Guardar recorrido</button><p id="cda-tour-status" role="status"></p>
+</section>
 
         <!-- Contacto y horarios -->
         <div class="rounded-2xl bg-card border border-black/5 shadow-soft p-5 space-y-4">
@@ -898,18 +912,76 @@
     if (pct >= 100) { bar.classList.add("done"); setTimeout(() => { bar.style.width = "0"; bar.classList.remove("done"); }, 600); }
   }
 
-  async function uploadFile(file, isVideo = false) {
+  async function uploadFile(file, isVideo = false, progress) {
     if (!file || !file.type.startsWith(isVideo?'video/':'image/') || file.size > (isVideo?100:10)*1024*1024) throw new Error('Formato o tamaño de archivo no permitido (imagen: 10 MB, video: 100 MB).');
     const fd = new FormData();
     fd.append("file", file);
     fd.append("upload_preset", CLOUDINARY_UPLOAD_PRESET);
     const endpoint = isVideo ? CLOUDINARY_VIDEO_URL : CLOUDINARY_IMAGE_URL;
+    if (progress) return new Promise((resolve,reject)=>{
+      const request=new XMLHttpRequest();request.open("POST",endpoint);request.responseType="json";request.timeout=180000;
+      request.upload.onprogress=e=>{if(e.lengthComputable)progress(e.loaded/e.total)};
+      request.onload=()=>request.status>=200 && request.status<300 && request.response?.secure_url ? resolve(request.response.secure_url) : reject(new Error("Cloudinary rechazó el archivo."));
+      request.onerror=request.ontimeout=()=>reject(new Error("No se completó la subida. Revisá la conexión."));
+      request.send(fd);
+    });
+
     const r = await fetch(endpoint, { method: "POST", body: fd });
     if (!r.ok) throw new Error("Error al subir archivo");
     const d = await r.json();
     if (!d.secure_url) throw new Error("Cloudinary no devolvió URL");
     return d.secure_url;
   }
+
+  const tourDefaults=[{"id": "club-1", "url": "https://res.cloudinary.com/wb9mhrpv/video/upload/v1788397451/vxpyjhopwarrwgskk5gi.mp4", "tipo": "video", "titulo": "Establecimiento por fuera", "descripcion": "Fachada principal.", "orden": 1}, {"id": "club-2", "url": "https://i.postimg.cc/4dbknkLZ/Whats-App-Image-2026-09-02-at-22-10-20.jpg", "tipo": "imagen", "titulo": "Nuestro showroom", "descripcion": "Espacio cálido y ambientado.", "orden": 2}, {"id": "club-3", "url": "https://i.postimg.cc/FRyg3XB3/images.jpg", "tipo": "imagen", "titulo": "Atención personalizada", "descripcion": "Atención personalizada en cada visita.", "orden": 3}, {"id": "club-4", "url": "https://i.postimg.cc/JnSVDJSL/caca.jpg", "tipo": "imagen", "titulo": "Momentos para compartir", "descripcion": "Picadas y charlas.", "orden": 4}];
+  const tourEl=id=>document.getElementById('cda-'+id);
+  let tour=[],tourDirty=false,tourBusy=false;
+  function loadTour(rows){tour=(Array.isArray(rows)?rows:[]).filter(r=>r&&/^https:\/\//i.test(r.url)).map(r=>({...r})).sort((a,b)=>a.orden-b.orden);drawTour(0)}
+  function drawTour(active){
+    const list=tourEl('list');list.replaceChildren();
+    const preview=row=>{tourEl('preview-title').textContent=row?.titulo||'';tourEl('preview-desc').textContent=row?.descripcion||''};
+    preview(tour[active]);
+    tour.forEach((row,index)=>{
+      const li=document.createElement('li'),media=document.createElement(row.tipo==='video'?'video':'img');media.src=row.url;media.setAttribute('aria-label','Miniatura');li.append(media);
+      for(const [key,label,max] of [['titulo','Título',60],['descripcion','Descripción',140]]){
+        const field=document.createElement('label'),input=document.createElement('input'),count=document.createElement('small');
+        input.maxLength=max;input.value=row[key]||'';input.required=key==='titulo';field.append(label,input,count);
+        const update=()=>{count.textContent=input.value.length+' / '+max};update();
+        input.oninput=()=>{row[key]=input.value;update();tourDirty=true;preview(row);tourEl('tour-status').textContent='Cambios sin guardar'};
+        input.onfocus=()=>preview(row);li.append(field);
+      }
+      const actions=document.createElement('div');
+      for(const [text,delta,label] of [['↑',-1,'Subir'],['↓',1,'Bajar'],['Eliminar',0,'Eliminar']]){
+        const btn=document.createElement('button');btn.type='button';btn.textContent=text;btn.setAttribute('aria-label',label+' ítem '+(index+1));
+        btn.disabled=delta!==0&&!tour[index+delta];btn.onclick=()=>{
+          if(delta){[tour[index],tour[index+delta]]=[tour[index+delta],row]}else{if(!confirm('¿Eliminar este ítem del recorrido?'))return;tour.splice(index,1)}
+          tourDirty=true;tourEl('tour-status').textContent='Cambios sin guardar';drawTour(Math.max(0,index+delta));list.children[Math.max(0,Math.min(tour.length-1,index+delta))]?.querySelector('input')?.focus();
+        };actions.append(btn);
+      }li.append(actions);list.append(li);
+    });
+  }
+  function tourLock(busy){tourBusy=busy;for(const id of ['files','import','save'])tourEl(id).disabled=busy;tourEl('list').inert=busy}
+  tourEl('import').onclick=()=>{if(tour.length&&!confirm('¿Reemplazar el borrador por los cuatro ítems originales?'))return;tourDirty=true;loadTour(tourDefaults);tourEl('tour-status').textContent='Revisá el recorrido y guardá los cambios.'};
+  tourEl('files').onchange=async event=>{
+    const files=[...event.target.files];event.target.value='';
+    const status=tourEl('tour-status'),gen=authGeneration;
+    if(tour.length+files.length>12){status.textContent='El recorrido admite hasta 12 ítems.';return}
+    if(files.some(f=>!['image/jpeg','image/png','image/webp','video/mp4','video/webm'].includes(f.type)||f.size>(f.type.startsWith('video/')?100:10)*1024*1024)){status.textContent='Revisá el formato y el tamaño de los archivos.';return}
+    tourLock(true);tourDirty=true;tourEl('upload').replaceChildren();
+    try{for(const f of files){
+      const label=document.createElement('label'),bar=document.createElement('progress');bar.max=1;bar.value=0;label.append(f.name+' ',bar);tourEl('upload').append(label);
+      const video=f.type.startsWith('video/'),url=await uploadFile(f,video,p=>bar.value=p);
+      if(gen!==authGeneration)return;bar.value=1;
+      tour.push({id:crypto.randomUUID(),tipo:video?'video':'imagen',url,titulo:'',descripcion:'',orden:tour.length+1});drawTour(tour.length-1);
+    }status.textContent='Completá los títulos y guardá el recorrido.'}catch(err){status.textContent=err.message}finally{tourLock(false)}
+  };
+  tourEl('save').onclick=async()=>{
+    if(tourBusy)return;
+    const missing=tour.findIndex(row=>!row.titulo?.trim());
+    if(missing>=0){tourEl('list').children[missing].querySelector('input').focus();tourEl('tour-status').textContent='Cada ítem necesita un título.';return}
+    tourLock(true);
+    try{await setDoc(doc(db,'settings','general'),{recorridoVisual:tour.map((r,i)=>({id:r.id,url:r.url,tipo:r.tipo,titulo:r.titulo.trim(),descripcion:(r.descripcion||'').trim(),orden:i+1}))},{merge:true});tourDirty=false;tourEl('tour-status').textContent='Guardado ✓'}catch{tourEl('tour-status').textContent='No se pudo guardar. Revisá la conexión y tus permisos.'}finally{tourLock(false)}
+  };
 
   const liveSubscriptions = new Set(); let authGeneration = 0;
   function listen(ref, next, error) {
@@ -919,6 +991,7 @@
   }
   function clearAdminState() {
     liveSubscriptions.forEach(off=>off()); liveSubscriptions.clear(); unsubPedidos=null;
+    tourDirty=false; loadTour([]);
     membersCache=[];settingsDirty=false;trackingDrafts.clear();products=[];promos=[];events=[];cupones=[];mesas=[];premios=[];pedidos=[];reservas=[];settings={};mediaFiles=[];
     document.querySelectorAll('#app-screen input, #app-screen textarea').forEach(el=>el.value='');
     document.querySelectorAll('#prod-list,#promo-list,#event-list,#cupon-list,#pedidos-list,#reservas-list').forEach(el=>el.replaceChildren());
@@ -1016,7 +1089,7 @@
 
   /* Boot data */
   let pointsConfig={pesosPorUnidad:1000,puntosPorUnidad:10}, membersCache=[], settingsDirty=false, adminOrdersLimit=100, trackingDrafts=new Map();
-  document.querySelectorAll('#sec-ajustes input').forEach(el=>el.addEventListener('input',()=>{settingsDirty=true;}));
+  document.querySelectorAll('#sec-ajustes input:not(#cda-tour input)').forEach(el=>el.addEventListener('input',()=>{settingsDirty=true;}));
   document.getElementById('pedidos-list').addEventListener('input',e=>{if(e.target.dataset.tracking)trackingDrafts.set(e.target.dataset.tracking,e.target.value);});
   function bootData() {
     listen(doc(db,'settings','puntos'),snap=>{pointsConfig=snap.exists()?snap.data():{pesosPorUnidad:1000,puntosPorUnidad:10};if(!settingsDirty){document.getElementById('set-pesos-punto').value=pointsConfig.pesosPorUnidad;document.getElementById('set-puntos-unidad').value=pointsConfig.puntosPorUnidad;}});
@@ -1065,6 +1138,7 @@
     });
     listen(doc(db, "settings", "general"), (snap) => {
       settings = snap.exists() ? snap.data() : {};
+      if (!tourDirty) loadTour(settings.recorridoVisual);
       if(!settingsDirty)fillSettingsForm();
       if (settings.logoUrl) {
         ["side-logo", "login-logo", "verify-logo", "logo-preview"].forEach(id => {
