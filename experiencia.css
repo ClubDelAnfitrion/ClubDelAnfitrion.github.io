@@ -1,5 +1,35 @@
 /* Tipografía, superficies y ritmo del sitio. Los estados funcionales viven en cada página. */
 :root { --cda-ease: cubic-bezier(.2,.75,.25,1); }
+.pp-layout,.pp-notes { display:grid; gap:clamp(1rem,3vw,3rem); align-items:start; }
+.pp-layout > *, .pp-notes > * { min-width:0; overflow-wrap:anywhere; }
+.pp-purchase {
+  border-block:1px solid #c9a24b50;
+  background:linear-gradient(140deg,#331d23,#211316 75%);
+  padding:clamp(1.25rem,3vw,3rem);
+  border-radius:.4rem 1.8rem .4rem .4rem;
+}
+.pp-purchase h1 { font-size:clamp(2.15rem,4.3vw,4rem); letter-spacing:-.035em; line-height:1.05; }
+#pp-gal #pp-main { background:radial-gradient(ellipse at 50% 45%,#35282a,#1a1113); }
+#pp-gal .pp-thumb { border-radius:.45rem; }
+#pp-gal .pp-thumb.on { box-shadow:0 0 0 1px #c9a24b inset; }
+.pp-purchase [data-pp^="q"] { min-width:44px; min-height:44px; }
+.pp-notes { margin-top:clamp(2.5rem,6vw,5rem); }
+.pp-notes > div { padding-top:1.2rem; border-top:1px solid #c9a24b50; }
+.pp-notes th,.pp-notes td { padding-block:.8rem; }
+@media(min-width:900px) {
+  .pp-layout { grid-template-columns:minmax(0,1.13fr) minmax(0,1fr); }
+  .pp-notes { grid-template-columns:1fr 1fr; }
+}
+@media(prefers-reduced-motion:no-preference) {
+  @supports (animation-timeline:view()) {
+    #inicio { view-timeline-name:--portada; }
+    #inicio > div:last-child {
+      animation:cda-hero-copy linear both; animation-timeline:--portada;
+      animation-range:exit 0% exit 85%;
+    }
+    @keyframes cda-hero-copy { from { transform:translateY(0); opacity:1; } to { transform:translateY(-1.1rem); opacity:.76; } }
+  }
+}
 :where(a,button,input,select,textarea,summary):focus-visible {
   outline: 2px solid currentColor;
   outline-offset: 3px;

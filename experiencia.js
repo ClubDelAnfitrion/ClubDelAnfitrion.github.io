@@ -10,7 +10,7 @@
     'section h2 + p', '#club-cta a', '#historia-video iframe',
     'footer > .grid > div', '.card-shell', '#canjes-grid > *', '#orders-list > *',
     '#actividad-list > *', '#vouchers-list > *', '#cart-items > *',
-    '#products-empty', '#promos-empty', '#events-empty'
+    '#products-empty', '#promos-empty', '#events-empty', '#pp-gal', '.pp-purchase > div', '.pp-notes > div'
   ].join(',');
   const seen = new WeakSet();
   const running = new Set();
@@ -40,7 +40,11 @@
       const delay = Math.min(order++, 3) * (small ? 18 : 42);
       let start = {opacity: .45, translate: small ? '0 6px' : '0 14px'};
       if (node.matches('h2')) start = {opacity: .4, clipPath: 'inset(0 0 32% 0)', translate: '0 .16em'};
-      if (node.matches('.cda-story-photo,#ubicacion .grid > :first-child,.card-shell')) start = {opacity: .6, scale: small ? '.995' : '.982'};
+      if (node.matches('.cda-story-photo,#ubicacion .grid > :first-child,#pp-gal')) start = {opacity: .5, scale: '.98'};
+      if (node.matches('.card-shell')) {
+        animate(node, {opacity: .12, translate: small ? '0 16px' : '0 24px', scale: '.982'}, delay, small ? 400 : 560);
+        continue;
+      }
       if (!small && node.matches('.label-serif')) start = {opacity: .5, filter: 'blur(1.5px)', translate: '-6px 0'};
       animate(node, start, delay, small ? 270 : 480);
     }
@@ -60,7 +64,7 @@
     for (const animation of running) animation.cancel();
     running.clear();
     if (motion.matches) return;
-    observer = new IntersectionObserver(reveal, {threshold: 0});
+    observer = new IntersectionObserver(reveal, {threshold: 0, rootMargin: '0px 0px -24px 0px'});
     visit(document.body, true);
     updates = new MutationObserver(records => {
       for (const record of records) {
