@@ -10,7 +10,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <script src="https://cdn.tailwindcss.com"></script>
 <script>
-  tailwind.config = {
+  if (window.tailwind) window.tailwind.config = {
     theme: {
       extend: {
         colors: {
@@ -27,6 +27,7 @@
   };
 </script>
 <style>
+  .hidden { display: none; }
   body {
     background-color: #140b0c;
     background-image: radial-gradient(ellipse 90% 60% at 15% -10%, rgba(124,31,47,0.35), transparent 60%);
@@ -36,6 +37,7 @@
   .btn-press { transition: transform .15s ease, background .2s; }
   .btn-press:active { transform: scale(.97); }
 </style>
+<link rel="stylesheet" href="experiencia.css">
 </head>
 <body class="font-sans text-cream antialiased min-h-screen">
 
@@ -527,5 +529,6 @@
     }
   });
 </script>
+<script src="experiencia.js" defer></script>
 </body>
 </html>

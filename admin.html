@@ -116,6 +116,7 @@
 #cda-tour button{border:1px solid #ac969b;border-radius:1rem;padding:.45rem .9rem;margin:.2rem}#cda-tour button:disabled{opacity:.5}#cda-save{background:#642135;color:white}#cda-list li{padding:1rem 0;border-top:1px solid #ddd;display:grid;gap:.45rem}#cda-list input{border:1px solid #a99;border-radius:.5rem;padding:.5rem;width:100%;display:block}#cda-list img,#cda-list video{width:7rem;height:4.5rem;object-fit:cover;border-radius:.5rem}#cda-tour :focus-visible{outline:2px solid #74213a;outline-offset:2px}
 
 </style>
+<link rel="stylesheet" href="experiencia.css">
 </head>
 <body class="min-h-screen bg-surface text-ink antialiased">
 
@@ -2753,5 +2754,6 @@
  const net=document.createElement('div');net.className='cda-network';net.setAttribute('role','status');document.body.append(net);const update=()=>{net.hidden=navigator.onLine;net.textContent='Sin conexión. Tus cambios no se enviarán hasta recuperar internet.';};window.addEventListener('online',update);window.addEventListener('offline',update);update();
  const skip=document.createElement('a');skip.href='#main-content';skip.className='cda-skip';skip.textContent='Ir al contenido';const main=document.querySelector('main');if(main){main.id='main-content';main.tabIndex=-1;document.body.prepend(skip);}
 })();
-</script><script>(()=>{const svg='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80"><rect width="80" height="80" rx="40" fill="#442035"/><text x="40" y="56" text-anchor="middle" font-family="Georgia" font-size="52" fill="#e6cf9c">C</text></svg>');document.querySelectorAll('#site-logo,[data-site-logo],#side-logo,#login-logo,#verify-logo').forEach(el=>{el.addEventListener('error',()=>{if(el.src!==svg)el.src=svg;});if(el.complete&&!el.naturalWidth)el.src=svg;});})();</script></body>
+</script><script>(()=>{const svg='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80"><rect width="80" height="80" rx="40" fill="#442035"/><text x="40" y="56" text-anchor="middle" font-family="Georgia" font-size="52" fill="#e6cf9c">C</text></svg>');document.querySelectorAll('#site-logo,[data-site-logo],#side-logo,#login-logo,#verify-logo').forEach(el=>{el.addEventListener('error',()=>{if(el.src!==svg)el.src=svg;});if(el.complete&&!el.naturalWidth)el.src=svg;});})();</script><script src="experiencia.js" defer></script>
+</body>
 </html>
