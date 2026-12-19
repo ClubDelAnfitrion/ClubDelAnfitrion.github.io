@@ -1,45 +1,68 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es"><!-- Página web desarrollada por Bautista López Oroda · bauuorodaa@gmail.com -->
 <head>
-<meta charset="UTF-8">
+<meta charset="UTF-8"><meta http-equiv="Content-Security-Policy" content="base-uri 'self'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow">
 <title>Local · Puntos | Club del Anfitrión</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<script src="https://cdn.tailwindcss.com"></script>
-<script>
-  if (window.tailwind) window.tailwind.config = {
-    theme: {
-      extend: {
-        colors: {
-          "wine-black": "#140b0c", "wine-dark": "#1e1114", "wine-panel": "#26161a",
-          "burgundy": "#5c1128", "garnet": "#7c1f2f", "garnet-light": "#9c3244",
-          "gold": "#c9a24b", "gold-soft": "#e6cf9c", "cream": "#efe6d8", "stone": "#b4a293",
-        },
-        fontFamily: {
-          display: ['"Fraunces"', "serif"],
-          sans: ['"Inter"', "sans-serif"],
-        },
-      },
-    },
-  };
-</script>
-<style>
-  .hidden { display: none; }
-  body {
-    background-color: #140b0c;
-    background-image: radial-gradient(ellipse 90% 60% at 15% -10%, rgba(124,31,47,0.35), transparent 60%);
-  }
-  .hairline { background: linear-gradient(90deg, transparent, rgba(201,162,75,0.55), transparent); height: 1px; }
-  input:focus, button:focus-visible { outline: 2px solid #c9a24b; outline-offset: 2px; }
-  .btn-press { transition: transform .15s ease, background .2s; }
-  .btn-press:active { transform: scale(.97); }
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet"></noscript>
+<style>*, ::before, ::after {--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x:  ;--tw-pan-y:  ;--tw-pinch-zoom:  ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position:  ;--tw-gradient-via-position:  ;--tw-gradient-to-position:  ;--tw-ordinal:  ;--tw-slashed-zero:  ;--tw-numeric-figure:  ;--tw-numeric-spacing:  ;--tw-numeric-fraction:  ;--tw-ring-inset:  ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur:  ;--tw-brightness:  ;--tw-contrast:  ;--tw-grayscale:  ;--tw-hue-rotate:  ;--tw-invert:  ;--tw-saturate:  ;--tw-sepia:  ;--tw-drop-shadow:  ;--tw-backdrop-blur:  ;--tw-backdrop-brightness:  ;--tw-backdrop-contrast:  ;--tw-backdrop-grayscale:  ;--tw-backdrop-hue-rotate:  ;--tw-backdrop-invert:  ;--tw-backdrop-opacity:  ;--tw-backdrop-saturate:  ;--tw-backdrop-sepia:  ;--tw-contain-size:  ;--tw-contain-layout:  ;--tw-contain-paint:  ;--tw-contain-style:  ;}::backdrop {--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x:  ;--tw-pan-y:  ;--tw-pinch-zoom:  ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position:  ;--tw-gradient-via-position:  ;--tw-gradient-to-position:  ;--tw-ordinal:  ;--tw-slashed-zero:  ;--tw-numeric-figure:  ;--tw-numeric-spacing:  ;--tw-numeric-fraction:  ;--tw-ring-inset:  ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur:  ;--tw-brightness:  ;--tw-contrast:  ;--tw-grayscale:  ;--tw-hue-rotate:  ;--tw-invert:  ;--tw-saturate:  ;--tw-sepia:  ;--tw-drop-shadow:  ;--tw-backdrop-blur:  ;--tw-backdrop-brightness:  ;--tw-backdrop-contrast:  ;--tw-backdrop-grayscale:  ;--tw-backdrop-hue-rotate:  ;--tw-backdrop-invert:  ;--tw-backdrop-opacity:  ;--tw-backdrop-saturate:  ;--tw-backdrop-sepia:  ;--tw-contain-size:  ;--tw-contain-layout:  ;--tw-contain-paint:  ;--tw-contain-style:  ;}/*
+! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com
+*/*,
+::before,
+::after {box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb;}::before,
+::after {--tw-content:'';}html,
+:host {line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:"Inter", sans-serif;font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent;}body {margin:0;line-height:inherit;}hr {height:0;color:inherit;border-top-width:1px;}abbr:where([title]) {text-decoration:underline dotted;}h1,
+h2,
+h3,
+h4,
+h5,
+h6 {font-size:inherit;font-weight:inherit;}a {color:inherit;text-decoration:inherit;}b,
+strong {font-weight:bolder;}code,
+kbd,
+samp,
+pre {font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em;}small {font-size:80%;}sub,
+sup {font-size:75%;line-height:0;position:relative;vertical-align:baseline;}sub {bottom:-0.25em;}sup {top:-0.5em;}table {text-indent:0;border-color:inherit;border-collapse:collapse;}button,
+input,
+optgroup,
+select,
+textarea {font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0;}button,
+select {text-transform:none;}button,
+input:where([type='button']),
+input:where([type='reset']),
+input:where([type='submit']) {-webkit-appearance:button;background-color:transparent;background-image:none;}:-moz-focusring {outline:auto;}:-moz-ui-invalid {box-shadow:none;}progress {vertical-align:baseline;}::-webkit-inner-spin-button,
+::-webkit-outer-spin-button {height:auto;}[type='search'] {-webkit-appearance:textfield;outline-offset:-2px;}::-webkit-search-decoration {-webkit-appearance:none;}::-webkit-file-upload-button {-webkit-appearance:button;font:inherit;}summary {display:list-item;}blockquote,
+dl,
+dd,
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+hr,
+figure,
+p,
+pre {margin:0;}fieldset {margin:0;padding:0;}legend {padding:0;}ol,
+ul,
+menu {list-style:none;margin:0;padding:0;}dialog {padding:0;}textarea {resize:vertical;}input::placeholder,
+textarea::placeholder {opacity:1;color:#9ca3af;}button,
+[role="button"] {cursor:pointer;}:disabled {cursor:default;}img,
+svg,
+video,
+canvas,
+audio,
+iframe,
+embed,
+object {display:block;vertical-align:middle;}img,
+video {max-width:100%;height:auto;}[hidden]:where(:not([hidden="until-found"])) {display:none;}.fixed {position:fixed;}.absolute {position:absolute;}.relative {position:relative;}.sticky {position:sticky;}.inset-0 {inset:0px;}.right-3 {right:0.75rem;}.top-0 {top:0px;}.top-3 {top:0.75rem;}.z-20 {z-index:20;}.z-50 {z-index:50;}.mx-auto {margin-left:auto;margin-right:auto;}.mb-1 {margin-bottom:0.25rem;}.mb-1\.5 {margin-bottom:0.375rem;}.mb-2 {margin-bottom:0.5rem;}.mb-4 {margin-bottom:1rem;}.mb-6 {margin-bottom:1.5rem;}.mt-1 {margin-top:0.25rem;}.mt-3 {margin-top:0.75rem;}.block {display:block;}.flex {display:flex;}.grid {display:grid;}.hidden {display:none;}.max-h-80 {max-height:20rem;}.min-h-screen {min-height:100vh;}.w-full {width:100%;}.min-w-0 {min-width:0px;}.min-w-\[7rem\] {min-width:7rem;}.max-w-3xl {max-width:48rem;}.max-w-md {max-width:28rem;}.max-w-sm {max-width:24rem;}.flex-1 {flex:1 1 0%;}.shrink-0 {flex-shrink:0;}.transform {transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y));}.cursor-not-allowed {cursor:not-allowed;}.flex-col {flex-direction:column;}.flex-wrap {flex-wrap:wrap;}.items-start {align-items:flex-start;}.items-center {align-items:center;}.justify-center {justify-content:center;}.justify-between {justify-content:space-between;}.gap-2 {gap:0.5rem;}.gap-3 {gap:0.75rem;}.gap-4 {gap:1rem;}.space-y-2 > :not([hidden]) ~ :not([hidden]) {--tw-space-y-reverse:0;margin-top:calc(0.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.5rem * var(--tw-space-y-reverse));}.space-y-3 > :not([hidden]) ~ :not([hidden]) {--tw-space-y-reverse:0;margin-top:calc(0.75rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.75rem * var(--tw-space-y-reverse));}.space-y-4 > :not([hidden]) ~ :not([hidden]) {--tw-space-y-reverse:0;margin-top:calc(1rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1rem * var(--tw-space-y-reverse));}.space-y-5 > :not([hidden]) ~ :not([hidden]) {--tw-space-y-reverse:0;margin-top:calc(1.25rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.25rem * var(--tw-space-y-reverse));}.space-y-6 > :not([hidden]) ~ :not([hidden]) {--tw-space-y-reverse:0;margin-top:calc(1.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.5rem * var(--tw-space-y-reverse));}.overflow-y-auto {overflow-y:auto;}.truncate {overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}.whitespace-nowrap {white-space:nowrap;}.rounded-2xl {border-radius:1rem;}.rounded-full {border-radius:9999px;}.rounded-lg {border-radius:0.5rem;}.rounded-xl {border-radius:0.75rem;}.border {border-width:1px;}.border-b {border-bottom-width:1px;}.border-gold\/15 {border-color:rgb(201 162 75 / 0.15);}.border-gold\/20 {border-color:rgb(201 162 75 / 0.2);}.border-gold\/25 {border-color:rgb(201 162 75 / 0.25);}.border-gold\/30 {border-color:rgb(201 162 75 / 0.3);}.border-gold\/40 {border-color:rgb(201 162 75 / 0.4);}.border-gold\/50 {border-color:rgb(201 162 75 / 0.5);}.border-stone\/30 {border-color:rgb(180 162 147 / 0.3);}.bg-black\/80 {background-color:rgb(0 0 0 / 0.8);}.bg-gold {--tw-bg-opacity:1;background-color:rgb(201 162 75 / var(--tw-bg-opacity, 1));}.bg-wine-black\/40 {background-color:rgb(20 11 12 / 0.4);}.bg-wine-black\/50 {background-color:rgb(20 11 12 / 0.5);}.bg-wine-black\/60 {background-color:rgb(20 11 12 / 0.6);}.bg-wine-dark\/80 {background-color:rgb(30 17 20 / 0.8);}.bg-wine-panel {--tw-bg-opacity:1;background-color:rgb(38 22 26 / var(--tw-bg-opacity, 1));}.bg-wine-panel\/70 {background-color:rgb(38 22 26 / 0.7);}.bg-wine-panel\/80 {background-color:rgb(38 22 26 / 0.8);}.p-3 {padding:0.75rem;}.p-4 {padding:1rem;}.p-6 {padding:1.5rem;}.p-8 {padding:2rem;}.px-3 {padding-left:0.75rem;padding-right:0.75rem;}.px-4 {padding-left:1rem;padding-right:1rem;}.px-5 {padding-left:1.25rem;padding-right:1.25rem;}.px-6 {padding-left:1.5rem;padding-right:1.5rem;}.py-1\.5 {padding-top:0.375rem;padding-bottom:0.375rem;}.py-10 {padding-top:2.5rem;padding-bottom:2.5rem;}.py-2\.5 {padding-top:0.625rem;padding-bottom:0.625rem;}.py-3 {padding-top:0.75rem;padding-bottom:0.75rem;}.py-3\.5 {padding-top:0.875rem;padding-bottom:0.875rem;}.py-4 {padding-top:1rem;padding-bottom:1rem;}.py-8 {padding-top:2rem;padding-bottom:2rem;}.text-center {text-align:center;}.font-display {font-family:"Fraunces", serif;}.font-sans {font-family:"Inter", sans-serif;}.text-2xl {font-size:1.5rem;line-height:2rem;}.text-3xl {font-size:1.875rem;line-height:2.25rem;}.text-lg {font-size:1.125rem;line-height:1.75rem;}.text-sm {font-size:0.875rem;line-height:1.25rem;}.text-xl {font-size:1.25rem;line-height:1.75rem;}.text-xs {font-size:0.75rem;line-height:1rem;}.font-medium {font-weight:500;}.uppercase {text-transform:uppercase;}.tracking-wide {letter-spacing:0.025em;}.text-cream {--tw-text-opacity:1;color:rgb(239 230 216 / var(--tw-text-opacity, 1));}.text-garnet-light {--tw-text-opacity:1;color:rgb(156 50 68 / var(--tw-text-opacity, 1));}.text-gold-soft {--tw-text-opacity:1;color:rgb(230 207 156 / var(--tw-text-opacity, 1));}.text-stone {--tw-text-opacity:1;color:rgb(180 162 147 / var(--tw-text-opacity, 1));}.text-wine-black {--tw-text-opacity:1;color:rgb(20 11 12 / var(--tw-text-opacity, 1));}.antialiased {-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;}.shadow-2xl {--tw-shadow:0 25px 50px -12px rgb(0 0 0 / 0.25);--tw-shadow-colored:0 25px 50px -12px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow);}.outline {outline-style:solid;}.filter {filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow);}.transition {transition-property:transform,opacity;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms;}.hover\:bg-gold-soft:hover {--tw-bg-opacity:1;background-color:rgb(230 207 156 / var(--tw-bg-opacity, 1));}.hover\:bg-gold\/10:hover {background-color:rgb(201 162 75 / 0.1);}.hover\:text-cream:hover {--tw-text-opacity:1;color:rgb(239 230 216 / var(--tw-text-opacity, 1));}.hover\:text-gold-soft:hover {--tw-text-opacity:1;color:rgb(230 207 156 / var(--tw-text-opacity, 1));}.focus\:border-gold:focus {--tw-border-opacity:1;border-color:rgb(201 162 75 / var(--tw-border-opacity, 1));}@media (min-width: 640px) {.sm\:col-span-2 {grid-column:span 2 / span 2;}.sm\:grid-cols-2 {grid-template-columns:repeat(2, minmax(0, 1fr));}.sm\:flex-row {flex-direction:row;}}</style>
+<style>.hidden {display:none;}body {background-color:#140b0c;background-image:radial-gradient(ellipse 90% 60% at 15% -10%, rgba(124,31,47,0.35), transparent 60%);}.hairline {background:linear-gradient(90deg, transparent, rgba(201,162,75,0.55), transparent);height:1px;}input:focus, button:focus-visible {outline:2px solid #c9a24b;outline-offset:2px;}.btn-press {transition:transform .15s ease;}.btn-press:active {transform:scale(.97);}
 </style>
 <link rel="stylesheet" href="experiencia.css">
-</head>
-<body class="font-sans text-cream antialiased min-h-screen">
+<style>.salto{position:fixed;top:10px;left:10px;z-index:2147483647;padding:12px;background:#efe6d8;color:#140b0c;transform:translateY(-160%)}.salto:focus{transform:none}a:hover,a:focus-visible,p a:not(.btn-press),label a,.firma a{text-decoration:underline;text-underline-offset:.22em}a:focus-visible{outline:2px solid currentColor;outline-offset:4px}.firma{font:12px/1.6 system-ui;text-align:center;padding:18px 12px 8px;overflow-wrap:anywhere;letter-spacing:normal}.firma a{color:inherit}@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}</style></head>
+<body class="font-sans text-cream antialiased min-h-screen"><a href="#main-content" class="salto">Saltar al contenido</a>
 
 <!-- LOGIN -->
 <div id="login-view" class="min-h-screen flex items-center justify-center px-4 py-10">
@@ -79,7 +102,7 @@
     </div>
   </header>
 
-  <main class="max-w-3xl mx-auto px-4 py-8 space-y-6">
+  <main id="main-content" tabindex="-1" class="max-w-3xl mx-auto px-4 py-8 space-y-6">
     <!-- Buscar DNI -->
     <section class="rounded-2xl border border-gold/20 bg-wine-panel/70 p-6">
       <h2 class="font-display text-2xl mb-4">Cliente</h2>
@@ -159,7 +182,7 @@
       </div>
     </section>
   </main>
-</div>
+</div><footer><div class="firma">Página web desarrollada por Bautista López Oroda · <a href="mailto:bauuorodaa@gmail.com">bauuorodaa@gmail.com</a></div></footer>
 
 <!-- Config puntos modal -->
 <div id="config-modal" class="hidden fixed inset-0 z-50 items-center justify-center bg-black/80 px-4">
@@ -182,353 +205,7 @@
   </div>
 </div>
 
-<script type="module">
-  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
-  import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
-  import {
-    getFirestore, collection, doc, getDoc, getDocs, setDoc, updateDoc, addDoc,
-    query, where, orderBy, serverTimestamp, increment, limit
-  } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
-
-  const firebaseConfig = {
-    apiKey: "AIzaSyALsNxhMyC-GSQULpcj3CpwbDr81alvC0M",
-    authDomain: "clubdelanfitrion-8a6f1.firebaseapp.com",
-    projectId: "clubdelanfitrion-8a6f1",
-    storageBucket: "clubdelanfitrion-8a6f1.firebasestorage.app",
-    messagingSenderId: "187086724994",
-    appId: "1:187086724994:web:59e14efb3c355bd794b99b",
-    measurementId: "G-2DN0H1022S"
-  };
-
-  const app = initializeApp(firebaseConfig);
-  const auth = getAuth(app);
-  const db = getFirestore(app);
-
-  let currentClient = null; // { id, data }
-  let puntosRule = { pesos: 1000, puntos: 50 };
-
-  const $ = (id) => document.getElementById(id);
-  const show = (el) => { el.classList.remove("hidden"); el.classList.add("flex"); };
-  const hide = (el) => { el.classList.add("hidden"); el.classList.remove("flex"); };
-
-  function onlyDigits(s) { return String(s || "").replace(/\D/g, ""); }
-
-  function calcPoints(monto) {
-    const pesos = Number(puntosRule.pesos) || 1000;
-    const pts = Number(puntosRule.puntos) || 0;
-    if (pesos <= 0 || pts <= 0) return 0;
-    return Math.floor(Number(monto) / pesos) * pts;
-  }
-
-  function updateRuleHint() {
-    $("rule-hint").textContent = `Regla actual: cada $${Number(puntosRule.pesos).toLocaleString("es-AR")} → ${puntosRule.puntos} puntos`;
-  }
-
-  async function loadPuntosRule() {
-    try {
-      const snap = await getDoc(doc(db, "settings", "puntos"));
-      if (snap.exists()) {
-        const d = snap.data();
-        if (d.pesosPorUnidad && d.puntosPorUnidad) {
-          puntosRule = { pesos: Number(d.pesosPorUnidad), puntos: Number(d.puntosPorUnidad) };
-        }
-      }
-    } catch (e) { console.warn("[rule]", e); }
-    updateRuleHint();
-    $("cfg-pesos").value = puntosRule.pesos;
-    $("cfg-puntos").value = puntosRule.puntos;
-  }
-
-  async function findClientByDni(dni) {
-    const q = query(collection(db, "usuarios"), where("dni", "==", dni), limit(5));
-    const snap = await getDocs(q);
-    if (snap.empty) return null;
-    const first = snap.docs[0];
-    return { id: first.id, data: first.data() };
-  }
-
-  function renderClient(client) {
-    currentClient = client;
-    $("register-box").classList.add("hidden");
-    $("client-box").classList.remove("hidden");
-    $("compra-panel").classList.add("hidden");
-    $("canje-panel").classList.add("hidden");
-    const d = client.data;
-    $("cli-name").textContent = `${d.nombre || ""} ${d.apellido || ""}`.trim() || "Sin nombre";
-    $("cli-dni").textContent = d.dni || "—";
-    $("cli-tel").textContent = d.telefono || d.tel || "—";
-    $("cli-points").textContent = String(typeof d.puntos === "number" ? d.puntos : 0);
-  }
-
-  // ---- Auth ----
-  $("login-form").addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const email = $("login-email").value.trim();
-    const pass = $("login-pass").value;
-    $("login-error").classList.add("hidden");
-    $("login-btn").disabled = true;
-    try {
-      await signInWithEmailAndPassword(auth, email, pass);
-    } catch (err) {
-      $("login-error").textContent = "No se pudo ingresar. Revisá correo y contraseña (cuenta Firebase).";
-      $("login-error").classList.remove("hidden");
-      console.error(err);
-    } finally {
-      $("login-btn").disabled = false;
-    }
-  });
-
-  $("logout-btn").addEventListener("click", () => signOut(auth));
-
-  onAuthStateChanged(auth, async (user) => {
-    if (user) {
-      $("login-view").classList.add("hidden");
-      $("app-view").classList.remove("hidden");
-      $("staff-email").textContent = user.email || "";
-      await loadPuntosRule();
-    } else {
-      $("app-view").classList.add("hidden");
-      $("login-view").classList.remove("hidden");
-      currentClient = null;
-    }
-  });
-
-  // ---- DNI search ----
-  $("dni-form").addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const dni = onlyDigits($("dni-input").value);
-    $("dni-msg").textContent = "Buscando…";
-    $("client-box").classList.add("hidden");
-    $("register-box").classList.add("hidden");
-    currentClient = null;
-    if (dni.length < 6 || dni.length > 10) {
-      $("dni-msg").textContent = "DNI inválido (6 a 10 dígitos).";
-      return;
-    }
-    try {
-      const client = await findClientByDni(dni);
-      if (client) {
-        $("dni-msg").textContent = "Cliente encontrado.";
-        renderClient(client);
-      } else {
-        $("dni-msg").textContent = "No hay registro con ese DNI.";
-        $("register-box").classList.remove("hidden");
-        $("reg-dni").value = dni;
-        $("reg-nombre").value = "";
-        $("reg-apellido").value = "";
-        $("reg-tel").value = "";
-      }
-    } catch (err) {
-      console.error(err);
-      $("dni-msg").textContent = "Error al buscar. Verificá reglas de Firestore y que la cuenta tenga permisos de admin.";
-    }
-  });
-
-  // ---- Register ----
-  $("register-form").addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const nombre = $("reg-nombre").value.trim();
-    const apellido = $("reg-apellido").value.trim();
-    const dni = onlyDigits($("reg-dni").value);
-    const telefono = $("reg-tel").value.trim();
-    if (!nombre || !apellido || !telefono || dni.length < 6) {
-      $("reg-msg").textContent = "Completá todos los campos.";
-      return;
-    }
-    $("reg-msg").textContent = "Guardando…";
-    try {
-      const existing = await findClientByDni(dni);
-      if (existing) {
-        $("reg-msg").textContent = "Ese DNI ya está registrado.";
-        renderClient(existing);
-        return;
-      }
-      const ref = doc(collection(db, "usuarios"));
-      const payload = {
-        nombre, apellido, dni, telefono,
-        email: "",
-        puntos: 0,
-        clubAdherido: true,
-        origen: "local",
-        creadoEn: serverTimestamp(),
-        actualizadoEn: serverTimestamp()
-      };
-      await setDoc(ref, payload);
-      $("reg-msg").textContent = "Cliente registrado.";
-      renderClient({ id: ref.id, data: { ...payload, puntos: 0 } });
-      $("register-box").classList.add("hidden");
-    } catch (err) {
-      console.error(err);
-      $("reg-msg").textContent = "No se pudo registrar. La cuenta debe ser admin en Firebase (custom claim admin:true).";
-    }
-  });
-
-  // ---- Compra ----
-  $("btn-compra").addEventListener("click", () => {
-    $("compra-panel").classList.toggle("hidden");
-    $("canje-panel").classList.add("hidden");
-    $("compra-msg").textContent = "";
-    updateRuleHint();
-  });
-
-  $("compra-confirm").addEventListener("click", async () => {
-    if (!currentClient) return;
-    const monto = Number($("compra-monto").value);
-    if (!isFinite(monto) || monto <= 0) {
-      $("compra-msg").textContent = "Ingresá un importe válido.";
-      return;
-    }
-    const sumar = calcPoints(monto);
-    if (sumar <= 0) {
-      $("compra-msg").textContent = "Con ese importe no se suman puntos según la regla actual.";
-      return;
-    }
-    $("compra-msg").textContent = "Acreditando…";
-    try {
-      const ref = doc(db, "usuarios", currentClient.id);
-      await updateDoc(ref, {
-        puntos: increment(sumar),
-        actualizadoEn: serverTimestamp()
-      });
-      await addDoc(collection(db, "movimientos_puntos"), {
-        uid: currentClient.id,
-        dni: currentClient.data.dni,
-        tipo: "compra",
-        monto,
-        puntos: sumar,
-        staffEmail: auth.currentUser?.email || "",
-        creadoEn: serverTimestamp()
-      });
-      const pts = (typeof currentClient.data.puntos === "number" ? currentClient.data.puntos : 0) + sumar;
-      currentClient.data.puntos = pts;
-      $("cli-points").textContent = String(pts);
-      $("compra-msg").textContent = `+${sumar} puntos acreditados. Total: ${pts}.`;
-      $("compra-monto").value = "";
-    } catch (err) {
-      console.error(err);
-      $("compra-msg").textContent = "Error al acreditar. Revisá permisos admin en Firestore.";
-    }
-  });
-
-  // ---- Canje ----
-  $("btn-canje").addEventListener("click", async () => {
-    $("canje-panel").classList.toggle("hidden");
-    $("compra-panel").classList.add("hidden");
-    if (!$("canje-panel").classList.contains("hidden")) await loadCanjes();
-  });
-
-  async function loadCanjes() {
-    const list = $("canje-list");
-    list.innerHTML = "";
-    $("canje-empty").classList.add("hidden");
-    $("canje-msg").textContent = "";
-    try {
-      const snap = await getDocs(query(collection(db, "canjes"), orderBy("creadoEn", "desc")));
-      const items = snap.docs.map(d => ({ id: d.id, ...d.data() })).filter(c => c.disponible !== false);
-      if (!items.length) {
-        $("canje-empty").classList.remove("hidden");
-        return;
-      }
-      const ptsCliente = typeof currentClient?.data?.puntos === "number" ? currentClient.data.puntos : 0;
-      items.forEach(c => {
-        const need = Number(c.puntosNecesarios) || 0;
-        const ok = ptsCliente >= need;
-        const row = document.createElement("div");
-        row.className = "flex items-center gap-3 rounded-lg border border-gold/15 bg-wine-panel/80 p-3";
-        row.innerHTML = `
-          <div class="flex-1 min-w-0">
-            <p class="text-cream text-sm font-medium truncate">${escapeHtml(c.titulo || "Sin título")}</p>
-            <p class="text-stone text-xs">${need} puntos${ok ? "" : " · no te alcanzan"}</p>
-          </div>
-          <button type="button" data-id="${c.id}" data-need="${need}" data-title="${escapeHtml(c.titulo || "")}"
-            class="canje-btn shrink-0 rounded-full px-3 py-1.5 text-xs font-medium ${ok ? "bg-gold text-wine-black" : "border border-stone/30 text-stone cursor-not-allowed"}"
-            ${ok ? "" : "disabled"}>Canjear</button>`;
-        list.appendChild(row);
-      });
-      list.querySelectorAll(".canje-btn:not([disabled])").forEach(btn => {
-        btn.addEventListener("click", () => doCanje(btn.dataset.id, Number(btn.dataset.need), btn.dataset.title));
-      });
-    } catch (err) {
-      console.error(err);
-      $("canje-msg").textContent = "No se pudieron cargar los canjes.";
-    }
-  }
-
-  async function doCanje(canjeId, need, title) {
-    if (!currentClient || need <= 0) return;
-    if (!confirm(`¿Confirmás el canje de "${title}" por ${need} puntos?`)) return;
-    $("canje-msg").textContent = "Procesando canje…";
-    try {
-      const ref = doc(db, "usuarios", currentClient.id);
-      const snap = await getDoc(ref);
-      if (!snap.exists()) throw new Error("Cliente no encontrado");
-      const pts = typeof snap.data().puntos === "number" ? snap.data().puntos : 0;
-      if (pts < need) {
-        $("canje-msg").textContent = "Puntos insuficientes.";
-        return;
-      }
-      await updateDoc(ref, {
-        puntos: pts - need,
-        actualizadoEn: serverTimestamp()
-      });
-      await addDoc(collection(db, "movimientos_puntos"), {
-        uid: currentClient.id,
-        dni: currentClient.data.dni,
-        tipo: "canje",
-        canjeId,
-        canjeTitulo: title,
-        puntos: -need,
-        staffEmail: auth.currentUser?.email || "",
-        creadoEn: serverTimestamp()
-      });
-      currentClient.data.puntos = pts - need;
-      $("cli-points").textContent = String(pts - need);
-      $("canje-msg").textContent = `Canje OK: ${title}. Restan ${pts - need} puntos.`;
-      await loadCanjes();
-    } catch (err) {
-      console.error(err);
-      $("canje-msg").textContent = "Error al canjear. Revisá permisos.";
-    }
-  }
-
-  function escapeHtml(s) {
-    return String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;" }[c]));
-  }
-
-  // ---- Config ----
-  $("open-config-btn").addEventListener("click", () => {
-    $("cfg-pesos").value = puntosRule.pesos;
-    $("cfg-puntos").value = puntosRule.puntos;
-    $("cfg-msg").textContent = "";
-    show($("config-modal"));
-  });
-  $("config-close").addEventListener("click", () => hide($("config-modal")));
-  $("config-modal").addEventListener("click", (e) => { if (e.target === $("config-modal")) hide($("config-modal")); });
-
-  $("config-form").addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const pesos = Number($("cfg-pesos").value);
-    const puntos = Number($("cfg-puntos").value);
-    if (!pesos || !puntos || pesos < 1 || puntos < 1) {
-      $("cfg-msg").textContent = "Valores inválidos.";
-      return;
-    }
-    try {
-      await setDoc(doc(db, "settings", "puntos"), {
-        pesosPorUnidad: pesos,
-        puntosPorUnidad: puntos,
-        actualizadoEn: serverTimestamp()
-      }, { merge: true });
-      puntosRule = { pesos, puntos };
-      updateRuleHint();
-      $("cfg-msg").textContent = "Regla guardada.";
-      setTimeout(() => hide($("config-modal")), 800);
-    } catch (err) {
-      console.error(err);
-      $("cfg-msg").textContent = "No se pudo guardar (hace falta claim admin).";
-    }
-  });
-</script>
+<script type="module">import{initializeApp as e}from"https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";import{getAuth as t,signInWithEmailAndPassword as n,signOut as a,onAuthStateChanged as o}from"https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";import{getFirestore as s,collection as i,doc as r,getDoc as d,getDocs as c,setDoc as l,updateDoc as u,addDoc as m,query as p,where as g,orderBy as f,serverTimestamp as b,increment as v,limit as C}from"https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";const x={apiKey:"AIzaSyALsNxhMyC-GSQULpcj3CpwbDr81alvC0M",authDomain:"clubdelanfitrion-8a6f1.firebaseapp.com",projectId:"clubdelanfitrion-8a6f1",storageBucket:"clubdelanfitrion-8a6f1.firebasestorage.app",messagingSenderId:"187086724994",appId:"1:187086724994:web:59e14efb3c355bd794b99b",measurementId:"G-2DN0H1022S"};const h=e(x);const y=t(h);const L=s(h);let j=null;let w={pesos:1e3,puntos:50};const $=e=>document.getElementById(e);const show=e=>{e.classList.remove("hidden");e.classList.add("flex")};const hide=e=>{e.classList.add("hidden");e.classList.remove("flex")};function onlyDigits(e){return String(e||"").replace(/\D/g,"")}function calcPoints(e){const t=Number(w.pesos)||1e3;const n=Number(w.puntos)||0;if(t<=0||n<=0)return 0;return Math.floor(Number(e)/t)*n}function updateRuleHint(){$("rule-hint").textContent=`Regla actual: cada $${Number(w.pesos).toLocaleString("es-AR")} → ${w.puntos} puntos`}async function loadPuntosRule(){try{const e=await d(r(L,"settings","puntos"));if(e.exists()){const t=e.data();if(t.pesosPorUnidad&&t.puntosPorUnidad){w={pesos:Number(t.pesosPorUnidad),puntos:Number(t.puntosPorUnidad)}}}}catch(e){console.warn("[rule]",e)}updateRuleHint();$("cfg-pesos").value=w.pesos;$("cfg-puntos").value=w.puntos}async function findClientByDni(e){const t=p(i(L,"usuarios"),g("dni","==",e),C(5));const n=await c(t);if(n.empty)return null;const a=n.docs[0];return{id:a.id,data:a.data()}}function renderClient(e){j=e;$("register-box").classList.add("hidden");$("client-box").classList.remove("hidden");$("compra-panel").classList.add("hidden");$("canje-panel").classList.add("hidden");const t=e.data;$("cli-name").textContent=`${t.nombre||""} ${t.apellido||""}`.trim()||"Sin nombre";$("cli-dni").textContent=t.dni||"—";$("cli-tel").textContent=t.telefono||t.tel||"—";$("cli-points").textContent=String(typeof t.puntos==="number"?t.puntos:0)}$("login-form").addEventListener("submit",async e=>{e.preventDefault();const t=$("login-email").value.trim();const a=$("login-pass").value;$("login-error").classList.add("hidden");$("login-btn").disabled=true;try{await n(y,t,a)}catch(e){$("login-error").textContent="No se pudo ingresar. Revisá correo y contraseña (cuenta Firebase).";$("login-error").classList.remove("hidden");console.error(e)}finally{$("login-btn").disabled=false}});$("logout-btn").addEventListener("click",()=>a(y));o(y,async e=>{if(e){$("login-view").classList.add("hidden");$("app-view").classList.remove("hidden");$("staff-email").textContent=e.email||"";await loadPuntosRule()}else{$("app-view").classList.add("hidden");$("login-view").classList.remove("hidden");j=null}});$("dni-form").addEventListener("submit",async e=>{e.preventDefault();const t=onlyDigits($("dni-input").value);$("dni-msg").textContent="Buscando…";$("client-box").classList.add("hidden");$("register-box").classList.add("hidden");j=null;if(t.length<6||t.length>10){$("dni-msg").textContent="DNI inválido (6 a 10 dígitos).";return}try{const e=await findClientByDni(t);if(e){$("dni-msg").textContent="Cliente encontrado.";renderClient(e)}else{$("dni-msg").textContent="No hay registro con ese DNI.";$("register-box").classList.remove("hidden");$("reg-dni").value=t;$("reg-nombre").value="";$("reg-apellido").value="";$("reg-tel").value=""}}catch(e){console.error(e);$("dni-msg").textContent="Error al buscar. Verificá reglas de Firestore y que la cuenta tenga permisos de admin."}});$("register-form").addEventListener("submit",async e=>{e.preventDefault();const t=$("reg-nombre").value.trim();const n=$("reg-apellido").value.trim();const a=onlyDigits($("reg-dni").value);const o=$("reg-tel").value.trim();if(!t||!n||!o||a.length<6){$("reg-msg").textContent="Completá todos los campos.";return}$("reg-msg").textContent="Guardando…";try{const e=await findClientByDni(a);if(e){$("reg-msg").textContent="Ese DNI ya está registrado.";renderClient(e);return}const s=r(i(L,"usuarios"));const d={nombre:t,apellido:n,dni:a,telefono:o,email:"",puntos:0,clubAdherido:true,origen:"local",creadoEn:b(),actualizadoEn:b()};await l(s,d);$("reg-msg").textContent="Cliente registrado.";renderClient({id:s.id,data:{...d,puntos:0}});$("register-box").classList.add("hidden")}catch(e){console.error(e);$("reg-msg").textContent="No se pudo registrar. La cuenta debe ser admin en Firebase (custom claim admin:true)."}});$("btn-compra").addEventListener("click",()=>{$("compra-panel").classList.toggle("hidden");$("canje-panel").classList.add("hidden");$("compra-msg").textContent="";updateRuleHint()});$("compra-confirm").addEventListener("click",async()=>{if(!j)return;const e=Number($("compra-monto").value);if(!isFinite(e)||e<=0){$("compra-msg").textContent="Ingresá un importe válido.";return}const t=calcPoints(e);if(t<=0){$("compra-msg").textContent="Con ese importe no se suman puntos según la regla actual.";return}$("compra-msg").textContent="Acreditando…";try{const n=r(L,"usuarios",j.id);await u(n,{puntos:v(t),actualizadoEn:b()});await m(i(L,"movimientos_puntos"),{uid:j.id,dni:j.data.dni,tipo:"compra",monto:e,puntos:t,staffEmail:y.currentUser?.email||"",creadoEn:b()});const a=(typeof j.data.puntos==="number"?j.data.puntos:0)+t;j.data.puntos=a;$("cli-points").textContent=String(a);$("compra-msg").textContent=`+${t} puntos acreditados. Total: ${a}.`;$("compra-monto").value=""}catch(e){console.error(e);$("compra-msg").textContent="Error al acreditar. Revisá permisos admin en Firestore."}});$("btn-canje").addEventListener("click",async()=>{$("canje-panel").classList.toggle("hidden");$("compra-panel").classList.add("hidden");if(!$("canje-panel").classList.contains("hidden"))await loadCanjes()});async function loadCanjes(){const e=$("canje-list");e.innerHTML="";$("canje-empty").classList.add("hidden");$("canje-msg").textContent="";try{const t=await c(p(i(L,"canjes"),f("creadoEn","desc")));const n=t.docs.map(e=>({id:e.id,...e.data()})).filter(e=>e.disponible!==false);if(!n.length){$("canje-empty").classList.remove("hidden");return}const a=typeof j?.data?.puntos==="number"?j.data.puntos:0;n.forEach(t=>{const n=Number(t.puntosNecesarios)||0;const o=a>=n;const s=document.createElement("div");s.className="flex items-center gap-3 rounded-lg border border-gold/15 bg-wine-panel/80 p-3";s.innerHTML=`\n          <div class="flex-1 min-w-0">\n            <p class="text-cream text-sm font-medium truncate">${escapeHtml(t.titulo||"Sin título")}</p>\n            <p class="text-stone text-xs">${n} puntos${o?"":" · no te alcanzan"}</p>\n          </div>\n          <button type="button" data-id="${t.id}" data-need="${n}" data-title="${escapeHtml(t.titulo||"")}"\n            class="canje-btn shrink-0 rounded-full px-3 py-1.5 text-xs font-medium ${o?"bg-gold text-wine-black":"border border-stone/30 text-stone cursor-not-allowed"}"\n            ${o?"":"disabled"}>Canjear</button>`;e.appendChild(s)});e.querySelectorAll(".canje-btn:not([disabled])").forEach(e=>{e.addEventListener("click",()=>doCanje(e.dataset.id,Number(e.dataset.need),e.dataset.title))})}catch(e){console.error(e);$("canje-msg").textContent="No se pudieron cargar los canjes."}}async function doCanje(e,t,n){if(!j||t<=0)return;if(!confirm(`¿Confirmás el canje de "${n}" por ${t} puntos?`))return;$("canje-msg").textContent="Procesando canje…";try{const a=r(L,"usuarios",j.id);const o=await d(a);if(!o.exists())throw new Error("Cliente no encontrado");const s=typeof o.data().puntos==="number"?o.data().puntos:0;if(s<t){$("canje-msg").textContent="Puntos insuficientes.";return}await u(a,{puntos:s-t,actualizadoEn:b()});await m(i(L,"movimientos_puntos"),{uid:j.id,dni:j.data.dni,tipo:"canje",canjeId:e,canjeTitulo:n,puntos:-t,staffEmail:y.currentUser?.email||"",creadoEn:b()});j.data.puntos=s-t;$("cli-points").textContent=String(s-t);$("canje-msg").textContent=`Canje OK: ${n}. Restan ${s-t} puntos.`;await loadCanjes()}catch(e){console.error(e);$("canje-msg").textContent="Error al canjear. Revisá permisos."}}function escapeHtml(e){return String(e).replace(/[&<>"']/g,e=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[e]))}$("open-config-btn").addEventListener("click",()=>{$("cfg-pesos").value=w.pesos;$("cfg-puntos").value=w.puntos;$("cfg-msg").textContent="";show($("config-modal"))});$("config-close").addEventListener("click",()=>hide($("config-modal")));$("config-modal").addEventListener("click",e=>{if(e.target===$("config-modal"))hide($("config-modal"))});$("config-form").addEventListener("submit",async e=>{e.preventDefault();const t=Number($("cfg-pesos").value);const n=Number($("cfg-puntos").value);if(!t||!n||t<1||n<1){$("cfg-msg").textContent="Valores inválidos.";return}try{await l(r(L,"settings","puntos"),{pesosPorUnidad:t,puntosPorUnidad:n,actualizadoEn:b()},{merge:true});w={pesos:t,puntos:n};updateRuleHint();$("cfg-msg").textContent="Regla guardada.";setTimeout(()=>hide($("config-modal")),800)}catch(e){console.error(e);$("cfg-msg").textContent="No se pudo guardar (hace falta claim admin)."}});</script>
 <script src="experiencia.js" defer></script>
 </body>
 </html>
