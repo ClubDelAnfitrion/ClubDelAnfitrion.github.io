@@ -1,0 +1,10 @@
+{
+  "functions": {
+    "source": "functions",
+    "codebase": "club-avisos"
+  },
+  "firestore": {
+    "rules": "firestore.rules",
+    "indexes": "firestore.indexes.json"
+  }
+}

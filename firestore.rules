@@ -1,0 +1,280 @@
+rules_version = '2';
+// Club del Anfitrión · clubdelanfitrion.com.ar
+// Actualizado: Clubcito (Cloudflare Worker) solo puede leer
+// productos | promociones | eventos | cupones | seguimiento (get por código)
+// Admin: custom claim admin==true (preferido) o email verificado de respaldo
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ——— Helpers ———
+    function signedIn() {
+      return request.auth != null
+        && (request.auth.token.firebase.sign_in_provider == 'google.com'
+            || request.auth.token.get('cda_email_otp', false) == true);
+    }
+
+    function isAdminEmail() {
+      return signedIn()
+        && request.auth.token.email == 'clubdelanfitrion@gmail.com'
+        && request.auth.token.email_verified == true;
+    }
+
+    // Preferir custom claim. Email de respaldo solo mientras se migran claims.
+    function isAdmin() {
+      return signedIn() && (request.auth.token.get('admin', false) == true || isAdminEmail());
+    }
+
+    function isOwner(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+
+    function str(v, max) {
+      return v is string && v.size() <= max;
+    }
+
+    function num(v) {
+      return v is int || v is float;
+    }
+
+    function isHttpsUrl(v) {
+      return v is string && v.size() <= 2000 && (v == '' || v.matches('^https://.*'));
+    }
+
+    // ——— Catálogo público (solo lectura; escritura admin) ———
+    // Clubcito usa list + get sobre estas 4 colecciones
+    match /productos/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    match /promociones/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    match /eventos/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    match /mesas/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    match /premios_canje/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    // Alias legacy de premios (mantener compatibilidad)
+    match /canjes/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    match /ajustes/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // ——— Cupones ———
+    // Ahora allow read completo (get + list) para que Clubcito pueda
+    // mostrar cupones activos. Escritura solo admin.
+    match /cupones/{id} {
+      // Validación por código exacto; el listado público requiere opt-in explícito.
+      allow get: if true;
+      allow list: if isAdmin() || (resource.data.publico == true && resource.data.activo == true);
+      allow write: if isAdmin();
+    }
+    match /cupones_historial/{id} {
+      allow read, create: if isAdmin();
+      allow delete: if false;
+      allow update: if isAdmin() || validCouponExpiry(id);
+      match /eventos/{eventId} {
+        allow read, create: if isAdmin();
+        allow update, delete: if false;
+      }
+    }
+    function validCouponExpiry(id) {
+      let c = get(/databases/$(database)/documents/cupones/$(id)).data;
+      return c.fechaVencimiento is timestamp
+        && c.fechaVencimiento <= request.time
+        && resource.data.estado != 'vencido'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['estado','vencioEl','detectadoEn'])
+        && request.resource.data.estado == 'vencido'
+        && request.resource.data.vencioEl == c.fechaVencimiento
+        && request.resource.data.detectadoEn == request.time;
+    }
+
+    // ——— Settings del sitio ———
+    // Estructura usada por el admin actual: settings/general (con envios anidados),
+    // settings/puntos, y opcionalmente settings/pago y settings/envios planos.
+    match /settings/{docId} {
+      allow read: if true;
+      allow write: if isAdmin() && (
+        docId == 'general'
+          ? (
+              (!('logoUrl' in request.resource.data)
+                || (request.resource.data.logoUrl is string
+                    && (request.resource.data.logoUrl == ''
+                        || request.resource.data.logoUrl.matches('^https://res\\.cloudinary\\.com/.*')
+                        || request.resource.data.logoUrl.matches('^https://i\\.postimg\\.cc/.*')
+                        || request.resource.data.logoUrl.matches('^https://.*'))))
+              && (!('videoUrl' in request.resource.data) || isHttpsUrl(request.resource.data.videoUrl))
+              && (!('whatsapp' in request.resource.data) || str(request.resource.data.whatsapp, 30))
+              && (!('email' in request.resource.data) || str(request.resource.data.email, 120))
+              && (!('address' in request.resource.data) || str(request.resource.data.address, 200))
+              && (!('alias' in request.resource.data) || str(request.resource.data.alias, 80))
+              && (!('titular' in request.resource.data) || str(request.resource.data.titular, 120))
+              && (!('cuit' in request.resource.data) || str(request.resource.data.cuit, 20))
+              && (!('medioPago' in request.resource.data) || str(request.resource.data.medioPago, 80))
+              && (!('cbu' in request.resource.data) || (request.resource.data.cbu == null || str(request.resource.data.cbu, 30)))
+              && (!('horarios' in request.resource.data) || request.resource.data.horarios is map)
+              && (!('envios' in request.resource.data) || request.resource.data.envios is map)
+              && (!('galeria' in request.resource.data)
+                  || (request.resource.data.galeria is list && request.resource.data.galeria.size() <= 12))
+            )
+          : docId == 'pago'
+            ? (request.resource.data.keys().hasOnly(['alias', 'titular', 'cuit', 'banco', 'cbu', 'medioPago', 'actualizadoEn'])
+                && (!('alias' in request.resource.data) || str(request.resource.data.alias, 80))
+                && (!('titular' in request.resource.data) || str(request.resource.data.titular, 120))
+                && (!('cuit' in request.resource.data) || str(request.resource.data.cuit, 20))
+                && (!('banco' in request.resource.data) || str(request.resource.data.banco, 80))
+                && (!('medioPago' in request.resource.data) || str(request.resource.data.medioPago, 80))
+                && (!('cbu' in request.resource.data) || str(request.resource.data.cbu, 30)))
+          : docId == 'envios'
+            ? (request.resource.data.keys().hasOnly([
+                  'cadeteriaBellVille', 'envioGratisDesde', 'andreaniDomicilio', 'andreaniSucursal',
+                  'viaCargoAgencia', 'viaCargoDomicilio', 'recargoCada6Botellas',
+                  'bellVille', 'minGratis', 'andreani', 'viaCargo', 'actualizadoEn'])
+                && true)
+          : docId == 'puntos'
+            ? (request.resource.data.keys().hasOnly(['pesosPorUnidad', 'puntosPorUnidad', 'niveles', 'actualizadoEn'])
+                && (!('pesosPorUnidad' in request.resource.data) || (num(request.resource.data.pesosPorUnidad) && request.resource.data.pesosPorUnidad >= 1))
+                && (!('puntosPorUnidad' in request.resource.data) || (num(request.resource.data.puntosPorUnidad) && request.resource.data.puntosPorUnidad >= 1))
+                && (!('niveles' in request.resource.data)
+                    || (request.resource.data.niveles is list && request.resource.data.niveles.size() <= 8)))
+          : true
+      );
+    }
+
+    function validPersonalData(d) {
+      return (!('direccion' in d) || str(d.direccion, 200))
+        && (!('localidad' in d) || str(d.localidad, 100))
+        && (!('nacimiento' in d) || (str(d.nacimiento, 10) && (d.nacimiento == '' || d.nacimiento.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$'))))
+        && (!('telefono' in d) || (str(d.telefono, 30) && d.telefono.size() >= 6))
+        && (!('fotoUrl' in d) || isHttpsUrl(d.fotoUrl));
+    }
+
+    // Profiles and uniqueness are managed atomically by cdaSaveMemberProfile.
+    match /usuarios/{uid} {
+      allow get: if isOwner(uid) || isAdmin();
+      allow list: if isAdmin();
+      allow create, update, delete: if isAdmin();
+    }
+    match /usuarios_lookup/{key} {
+      allow read, write: if isAdmin();
+    }
+
+    // ——— Movimientos de puntos ———
+    // Solo admin (panel) o Cloud Functions (Admin SDK) pueden crear.
+    // El cliente NUNCA escribe aquí directamente.
+    match /movimientos_puntos/{id} {
+      allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow create: if isAdmin()
+        && request.resource.data.keys().hasAll(['uid', 'tipo', 'puntos', 'creadoEn'])
+        && request.resource.data.tipo in ['compra', 'canje', 'ajuste']
+        && request.resource.data.creadoEn == request.time;
+      allow update, delete: if isAdmin();
+    }
+
+    // ——— Vouchers de canje ———
+    // Lectura: dueño o admin. Escritura: solo Admin SDK (Functions).
+    // El cliente no puede crear vouchers ni marcarlos como usados.
+    match /vouchers_canje/{id} {
+      allow get: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow list: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow create, update, delete: if false; // solo Admin SDK
+    }
+
+    // ——— Seguimiento público (sin DNI/dirección/teléfono en claro) ———
+    // Clubcito solo hace GET por código exacto (nunca list).
+    // El documento no debe contener datos sensibles en claro.
+    match /seguimiento/{codigo} {
+      allow get: if true;
+      allow list: if isAdmin();
+      allow create: if isAdmin(); // createOrder usa Admin SDK
+      // Updates de estado solo admin / Functions
+      allow update, delete: if isAdmin();
+    }
+
+    // ——— Pedidos ———
+    // Create: solo Admin SDK (createOrder Function). El cliente ya no escribe pedidos.
+    // Get/list: admin o dueño.
+    // Update cliente: solo cancelación en estados permitidos.
+    match /pedidos/{id} {
+      allow get: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow list: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+
+      // Create denegado al cliente: debe usar la Cloud Function createOrder
+      allow create: if isAdmin() && request.resource.data.get('backendVersion', '') != 'pickup-v1';
+
+      allow update: if isAdmin() && resource.data.get('backendVersion', '') != 'pickup-v1';
+
+      allow delete: if isAdmin() && resource.data.get('backendVersion', '') != 'pickup-v1';
+    }
+
+    // ——— Reservas de mesas ———
+    match /reservas/{id} {
+      allow create: if validReservation();
+      allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow update, delete: if isAdmin();
+    }
+
+    function validReservation() {
+      let d = request.resource.data;
+      return d.keys().hasAll(['nombre', 'telefono', 'personas', 'fecha', 'horario', 'estado', 'creadoEn'])
+        && d.keys().hasOnly(['nombre', 'telefono', 'personas', 'fecha', 'horario', 'mesaId', 'mesaNombre', 'estado', 'uid', 'creadoEn', 'notas'])
+        && d.nombre is string && d.nombre.size() >= 2 && d.nombre.size() <= 100
+        && d.telefono is string && d.telefono.size() >= 6 && d.telefono.size() <= 30
+        && d.personas is int && d.personas >= 1 && d.personas <= 40
+        && d.fecha is string && d.fecha.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && d.horario is string && d.horario.size() <= 10
+        && d.estado == 'pendiente'
+        && (!('mesaId' in d) || d.mesaId == null || (d.mesaId is string && d.mesaId.size() <= 100))
+        && (!('mesaNombre' in d) || d.mesaNombre == null || (d.mesaNombre is string && d.mesaNombre.size() <= 150))
+        && (!('uid' in d) || d.uid == null || (signedIn() && d.uid == request.auth.uid))
+        && d.creadoEn == request.time;
+    }
+
+    match /auditoria_admin/{id} {
+      allow read, create: if isAdmin();
+      allow update, delete: if false;
+    }
+    // El secreto de instalación no se expone en lecturas públicas.
+    function validDevice(id) {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['token','fechaActualizacion','plataforma','dispositivo'])
+        && id.matches('^[a-zA-Z0-9_:-]{60,1400}$')
+        && d.token == id && d.fechaActualizacion == request.time
+        && d.plataforma in ['Android','Web','iOS']
+        && d.dispositivo is string && d.dispositivo.matches('^[a-f0-9-]{36}$');
+    }
+    match /tokens_notificaciones/{id} {
+      allow create: if validDevice(id);
+      allow update: if validDevice(id) && request.resource.data.dispositivo == resource.data.dispositivo;
+      allow read: if isAdmin();
+    }
+    match /cola_notificaciones/{id} {
+      allow read: if isAdmin();
+      allow create: if isAdmin()
+        && request.resource.data.keys().hasOnly(['titulo','mensaje','link','estado','creadoEn'])
+        && request.resource.data.estado == 'pendiente'
+        && request.resource.data.creadoEn == request.time
+        && str(request.resource.data.titulo,90) && request.resource.data.titulo.size() > 0
+        && str(request.resource.data.mensaje,300) && request.resource.data.mensaje.size() > 0
+        && str(request.resource.data.link,500)
+        && (request.resource.data.link.matches('^/([^/].*)?$') || isHttpsUrl(request.resource.data.link));
+    }
+
+    // Por defecto: denegar
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
