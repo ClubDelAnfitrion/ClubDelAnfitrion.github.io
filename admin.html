@@ -181,7 +181,7 @@
           <h3 class="font-display text-lg mb-4">Accesos rápidos</h3>
           <div class="flex flex-wrap gap-2.5">
             <button type="button" data-quick="producto" class="btn-press rounded-full bg-wine px-5 py-2.5 text-white text-sm font-medium hover:bg-wine-dark">+ Nuevo Producto</button>
-            <button type="button" id="push-open" class="btn-press rounded-full border border-wine/30 px-5 py-2.5 text-wine text-sm font-medium hover:bg-wine/5">🔔 Enviar Notificación Manual</button>
+            <button type="button" id="push-open" class="btn-press rounded-full border border-wine/30 px-5 py-2.5 text-wine text-sm font-medium hover:bg-wine/5">🔔 Enviar Notificación Manual</button><span id="push-last" role="status" class="text-sm text-wine"></span>
 <dialog id="push-dialog" style="margin:auto;width:min(92vw,440px);border-radius:22px;padding:24px;color:#39181a;background:#fffaf4">
 <style>#push-dialog::backdrop{background:#16090aba}#push-dialog label{display:block;margin:15px 0;font-size:14px}#push-dialog input,#push-dialog textarea,#push-text{display:block;width:100%;border:1px solid #bda99d;border-radius:12px;padding:10px;margin-top:5px;color:#341119;background:white}</style>
 <form id="push-form">
@@ -752,7 +752,29 @@
     </div>
   </form>
 </dialog>
-<script type="module">import{initializeApp as e}from"https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";import{todayInCordoba as t,promotionIsActive as o,hasValidPromotionDates as n}from"./catalog-calendar.js";import{getAuth as a,signOut as r,onAuthStateChanged as i}from"https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";import{getFirestore as s,collection as d,doc as c,getDoc as l,getDocs as u,getDocsFromServer as m,setDoc as p,addDoc as g,updateDoc as f,deleteDoc as v,query as y,where as E,orderBy as b,onSnapshot as h,serverTimestamp as x,writeBatch as I,increment as w,limit as B,runTransaction as k,Timestamp as S}from"https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";import{getFunctions as C,httpsCallable as L,httpsCallableFromURL as $}from"https://www.gstatic.com/firebasejs/10.12.5/firebase-functions.js";import{hasVerifiedSession as N}from"./firebase-session.js";import{firebaseConfig as P}from"./firebase-session.js";const T=e(P);const M=a(T);const A=s(T);import {getCountFromServer} from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
+<script type="module">import{initializeApp as e}from"https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";import{todayInCordoba as t,promotionIsActive as o,hasValidPromotionDates as n}from"./catalog-calendar.js";import{getAuth as a,signOut as r,onAuthStateChanged as i}from"https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";import{getFirestore as s,collection as d,doc as c,getDoc as l,getDocs as u,getDocsFromServer as m,setDoc as p,addDoc as g,updateDoc as f,deleteDoc as v,query as y,where as E,orderBy as b,onSnapshot as h,serverTimestamp as x,writeBatch as I,increment as w,limit as B,runTransaction as k,Timestamp as S}from"https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";import{getFunctions as C,httpsCallable as L,httpsCallableFromURL as $}from"https://www.gstatic.com/firebasejs/10.12.5/firebase-functions.js";import{hasVerifiedSession as N}from"./firebase-session.js";import{firebaseConfig as P}from"./firebase-session.js";const T=e(P);const M=a(T);const A=s(T);const notifyClub = $(C(T,"us-central1"),"https://club-del-anfitrion-api-8a6f1.netlify.app/.netlify/functions/avisos");
+function pushError(err) {
+  if(err.code==='functions/permission-denied') return 'La cuenta no tiene permisos de administración.';
+  if(err.code==='functions/unauthenticated') return 'Volvé a iniciar sesión.';
+  return 'No se pudo consultar Netlify ('+(err.code || 'sin conexión')+').';
+}
+async function dispatchClub(ref,report){
+  try {
+    let result;
+    do {
+      const {data}=await notifyClub({accion:'enviar',id:ref.id});
+      result=data;
+      if(data.estado==='continuar') report('Procesando avisos… '+(data.aceptadas+data.fallidas)+' dispositivos.');
+    } while(result.estado==='continuar');
+    if(result.estado==='enviando') return 'El envío ya está en curso.';
+    if(result.estado==='vencido') return 'Aviso vencido o inexistente.';
+    if(result.estado==='error') return 'Falló el envío en Netlify ('+result.codigo+').';
+    if(!result.aceptadas && !result.fallidas) return 'Sin dispositivos registrados. Activá Recibir novedades en la app.';
+    return 'Aceptados por Firebase: '+result.aceptadas+' · Fallidos: '+result.fallidas+' · Registros eliminados: '+result.eliminadas+(result.codigo?' ('+result.codigo+')':'');
+  } catch(err) {
+    return 'Aviso guardado. Envío sin confirmar. '+pushError(err)+' Revisá la cola antes de repetir.';
+  }
+}
 const pushEl = id => document.getElementById(id);
 const pushCheck = pushEl('push-check'), pushText = pushEl('push-text');
 let pushType, pushEdit, pushChanged;
@@ -780,17 +802,24 @@ pushEl('ef-titulo').addEventListener('input',() => {
 function queuePush(batch,titulo,mensaje,link){
   const ref = c(d(A,'cola_notificaciones'));
   batch.set(ref,{titulo,mensaje,link,estado:'pendiente',creadoEn:x()});
+  return ref;
 }
 async function publishClub(collectionName,id,item){
   const batch = I(A);
   const ref = id ? c(A,collectionName,id) : c(d(A,collectionName));
   if (id) batch.update(ref,item);
   else batch.set(ref,{...item,creadoEn:x()});
+  let notice;
   if (pushCheck.checked){
     const param = {productos:'producto',promociones:'promo',eventos:'evento'}[collectionName];
-    queuePush(batch,'Club del Anfitrión',pushText.value.trim() || defaultPush(),'/?'+param+'='+encodeURIComponent(ref.id));
+    notice=queuePush(batch,'Club del Anfitrión',pushText.value.trim() || defaultPush(),'/?'+param+'='+encodeURIComponent(ref.id));
   }
   await batch.commit();
+  if(notice) {
+    const feedback=await dispatchClub(notice,msg=>toast(msg));
+    toast(feedback);
+    pushEl('push-last').textContent=feedback;
+  }
 }
 const pushDialog = pushEl('push-dialog'), pushForm = pushEl('push-form');
 pushEl('push-open').onclick = async () => {
@@ -799,9 +828,9 @@ pushEl('push-open').onclick = async () => {
   const total = pushEl('push-total');
   total.textContent = 'Consultando dispositivos…';
   try {
-    const summary = await getCountFromServer(d(A,'tokens_notificaciones'));
-    total.textContent = summary.data().count+' dispositivos registrados';
-  } catch { total.textContent = 'Cantidad de dispositivos no disponible'; }
+    const summary=await notifyClub({accion:'contar'});
+    total.textContent = summary.data.total+(summary.data.total===1?' dispositivo registrado':' dispositivos registrados');
+  } catch(err) { total.textContent=pushError(err); }
 };
 pushEl('push-close').onclick = () => pushDialog.close();
 pushForm.onsubmit = async event => {
@@ -824,11 +853,13 @@ pushForm.onsubmit = async event => {
   output.textContent = 'Guardando…';
   try {
     const batch = I(A);
-    queuePush(batch,title,body,link || '/');
+    const notice=queuePush(batch,title,body,link || '/');
     await batch.commit();
     pushForm.reset();
-    output.textContent = 'Aviso en cola para envío.';
-  } catch { output.textContent = 'No se pudo guardar el aviso.'; }
+    output.textContent='Aviso guardado. Enviando…';
+    output.textContent=await dispatchClub(notice,msg=>{output.textContent=msg;});
+    pushEl('push-last').textContent=output.textContent;
+  } catch(err) { output.textContent = 'No se pudo guardar el aviso en Firestore ('+(err.code || 'sin conexión')+').'; }
   finally { submit.disabled = false; }
 };
 
