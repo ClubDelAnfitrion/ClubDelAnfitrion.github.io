@@ -1,0 +1,23 @@
+{
+  "name": "Club del Anfitrión · Administración",
+  "short_name": "Club Admin",
+  "id": "/admin.html",
+  "start_url": "/admin.html",
+  "scope": "/admin.html",
+  "display": "standalone",
+  "theme_color": "#56152a",
+  "background_color": "#faf6ee",
+  "lang": "es-AR",
+  "icons": [
+    {
+      "src": "/admin-192.png",
+      "type": "image/png",
+      "sizes": "192x192"
+    },
+    {
+      "src": "/admin-512.png",
+      "type": "image/png",
+      "sizes": "512x512"
+    }
+  ]
+}
