@@ -1,7 +1,6 @@
 rules_version = '2';
 // Club del Anfitrión · clubdelanfitrion.com.ar
-// Actualizado: Clubcito (Cloudflare Worker) solo puede leer
-// productos | promociones | eventos | cupones | seguimiento (get por código)
+// Los accesos administrativos y los datos personales requieren una sesión verificada.
 // Admin: custom claim admin==true (preferido) o email verificado de respaldo
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -9,6 +8,7 @@ service cloud.firestore {
     // ——— Helpers ———
     function signedIn() {
       return request.auth != null
+        && request.auth.token.email_verified == true
         && (request.auth.token.firebase.sign_in_provider == 'google.com'
             || request.auth.token.get('cda_email_otp', false) == true);
     }
@@ -41,7 +41,6 @@ service cloud.firestore {
     }
 
     // ——— Catálogo público (solo lectura; escritura admin) ———
-    // Clubcito usa list + get sobre estas 4 colecciones
     match /productos/{id} {
       allow read: if true;
       allow write: if isAdmin();
@@ -68,44 +67,36 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
     match /ajustes/{id} {
-      allow read: if true;
+      allow read: if isAdmin();
       allow write: if isAdmin();
     }
 
     // ——— Cupones ———
-    // Ahora allow read completo (get + list) para que Clubcito pueda
-    // mostrar cupones activos. Escritura solo admin.
     match /cupones/{id} {
-      // Validación por código exacto; el listado público requiere opt-in explícito.
-      allow get: if true;
-      allow list: if isAdmin() || (resource.data.publico == true && resource.data.activo == true);
+        allow get: if isAdmin() || (signedIn() &&
+        resource.data.get('destinatarioUid','') in ['',null,request.auth.uid])
+        || (resource.data.publico == true && resource.data.activo == true
+            && resource.data.get('destinatarioUid','') in ['',null]);
+      allow list: if isAdmin();
       allow write: if isAdmin();
     }
     match /cupones_historial/{id} {
       allow read, create: if isAdmin();
       allow delete: if false;
-      allow update: if isAdmin() || validCouponExpiry(id);
+      allow update: if isAdmin();
       match /eventos/{eventId} {
         allow read, create: if isAdmin();
         allow update, delete: if false;
       }
     }
-    function validCouponExpiry(id) {
-      let c = get(/databases/$(database)/documents/cupones/$(id)).data;
-      return c.fechaVencimiento is timestamp
-        && c.fechaVencimiento <= request.time
-        && resource.data.estado != 'vencido'
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['estado','vencioEl','detectadoEn'])
-        && request.resource.data.estado == 'vencido'
-        && request.resource.data.vencioEl == c.fechaVencimiento
-        && request.resource.data.detectadoEn == request.time;
-    }
-
     // ——— Settings del sitio ———
     // Estructura usada por el admin actual: settings/general (con envios anidados),
     // settings/puntos, y opcionalmente settings/pago y settings/envios planos.
     match /settings/{docId} {
-      allow read: if true;
+      allow get: if isAdmin() || docId in ['puntos','envios','clubcito']
+        || (docId == 'general' && (!exists(/databases/$(database)/documents/settings/general)
+        || !resource.data.keys().hasAny(['cbu','alias','medioPago','banco'])));
+      allow list: if isAdmin();
       allow write: if isAdmin() && (
         docId == 'general'
           ? (
@@ -153,14 +144,6 @@ service cloud.firestore {
       );
     }
 
-    function validPersonalData(d) {
-      return (!('direccion' in d) || str(d.direccion, 200))
-        && (!('localidad' in d) || str(d.localidad, 100))
-        && (!('nacimiento' in d) || (str(d.nacimiento, 10) && (d.nacimiento == '' || d.nacimiento.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$'))))
-        && (!('telefono' in d) || (str(d.telefono, 30) && d.telefono.size() >= 6))
-        && (!('fotoUrl' in d) || isHttpsUrl(d.fotoUrl));
-    }
-
     // Profiles and uniqueness are managed atomically by cdaSaveMemberProfile.
     match /usuarios/{uid} {
       allow get: if isOwner(uid) || isAdmin();
@@ -192,11 +175,10 @@ service cloud.firestore {
       allow create, update, delete: if false; // solo Admin SDK
     }
 
-    // ——— Seguimiento público (sin DNI/dirección/teléfono en claro) ———
-    // Clubcito solo hace GET por código exacto (nunca list).
+    // ——— Seguimiento administrativo (sin DNI/dirección/teléfono en claro) ———
     // El documento no debe contener datos sensibles en claro.
     match /seguimiento/{codigo} {
-      allow get: if true;
+      allow get: if isAdmin();
       allow list: if isAdmin();
       allow create: if isAdmin(); // createOrder usa Admin SDK
       // Updates de estado solo admin / Functions
@@ -206,7 +188,6 @@ service cloud.firestore {
     // ——— Pedidos ———
     // Create: solo Admin SDK (createOrder Function). El cliente ya no escribe pedidos.
     // Get/list: admin o dueño.
-    // Update cliente: solo cancelación en estados permitidos.
     match /pedidos/{id} {
       allow get: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
       allow list: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
@@ -221,26 +202,25 @@ service cloud.firestore {
 
     // ——— Reservas de mesas ———
     match /reservas/{id} {
-      allow create: if validReservation();
+      allow create: if false;
       allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
       allow update, delete: if isAdmin();
     }
 
-    function validReservation() {
-      let d = request.resource.data;
-      return d.keys().hasAll(['nombre', 'telefono', 'personas', 'fecha', 'horario', 'estado', 'creadoEn'])
-        && d.keys().hasOnly(['nombre', 'telefono', 'personas', 'fecha', 'horario', 'mesaId', 'mesaNombre', 'estado', 'uid', 'creadoEn', 'notas'])
-        && d.nombre is string && d.nombre.size() >= 2 && d.nombre.size() <= 100
-        && d.telefono is string && d.telefono.size() >= 6 && d.telefono.size() <= 30
-        && d.personas is int && d.personas >= 1 && d.personas <= 40
-        && d.fecha is string && d.fecha.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
-        && d.horario is string && d.horario.size() <= 10
-        && d.estado == 'pendiente'
-        && (!('mesaId' in d) || d.mesaId == null || (d.mesaId is string && d.mesaId.size() <= 100))
-        && (!('mesaNombre' in d) || d.mesaNombre == null || (d.mesaNombre is string && d.mesaNombre.size() <= 150))
-        && (!('uid' in d) || d.uid == null || (signedIn() && d.uid == request.auth.uid))
-        && d.creadoEn == request.time;
+    match /actividad_club/{uid} {
+      allow get: if isOwner(uid) || isAdmin();
+      allow list: if isAdmin();
+      function validActivity(keys) {
+        let d = request.resource.data;
+        return keys.hasOnly(['ultimaVisita','correos','consentimientoEn'])
+          && (!keys.hasAny(['ultimaVisita']) || d.ultimaVisita == request.time)
+          && (!keys.hasAny(['correos','consentimientoEn']) ||
+              (d.correos is bool && d.consentimientoEn == request.time));
+      }
+      allow create: if isOwner(uid) && validActivity(request.resource.data.keys());
+      allow update: if isOwner(uid) && validActivity(request.resource.data.diff(resource.data).affectedKeys());
     }
+    match /arrepentimientos/{id} { allow read: if isAdmin(); }
 
     match /auditoria_admin/{id} {
       allow read, create: if isAdmin();
@@ -250,7 +230,7 @@ service cloud.firestore {
     function validDevice(id) {
       let d = request.resource.data;
       return d.keys().hasOnly(['token','fechaActualizacion','plataforma','dispositivo'])
-        && id.matches('^[a-zA-Z0-9_:-]{60,1400}$')
+        && id.size() >= 60 && id.size() <= 1400 && id.matches('^[a-zA-Z0-9_:-]+$')
         && d.token == id && d.fechaActualizacion == request.time
         && d.plataforma in ['Android','Web','iOS']
         && d.dispositivo is string && d.dispositivo.matches('^[a-f0-9-]{36}$');

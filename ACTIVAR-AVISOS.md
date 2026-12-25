@@ -1,19 +1,9 @@
-# Activación de los avisos de Club del Anfitrión
+# Avisos y correos
 
-La publicación en GitHub Pages sirve la web. El envío requiere desplegar la función y las reglas en Firebase por separado.
+La función avisos.js se despliega en el sitio de Netlify de api-gratis. Requiere la cuenta de servicio privada del mismo proyecto Firebase y los permisos para enviar con Firebase Cloud Messaging. Verificá en Firebase que la clave pública VAPID de index.html corresponda al proyecto. No publiques la clave privada.
 
-1. En Firebase, seleccioná clubdelanfitrion-8a6f1. En Configuración del proyecto → Cloud Messaging → Configuración web → Certificados push web, generá el par de claves y copiá la pública entre las comillas del marcador en index.html. La privada queda en Firebase.
-2. Para desplegar Cloud Functions, el proyecto requiere el plan Blaze. Verificá que estén habilitadas Firebase Cloud Messaging API y FCM Registration API en Google Cloud. Usá Node.js 22 y Firebase CLI con acceso al proyecto.
-3. Desde la raíz descomprimida ejecutá una vez los siguientes comandos. Las reglas reemplazan las publicadas con la versión adjunta ampliada.
-   
-   ```sh
-   firebase login
-   npm --prefix functions install
-   firebase deploy --only firestore:rules,functions:club-avisos --project clubdelanfitrion-8a6f1
-   ```
+El visitante toca Recibir novedades y decide el permiso del navegador. La suscripción guarda un token de dispositivo en Firestore. En el panel se puede solicitar el recuento y revisar el estado de la cola. Un aviso manual o una publicación con aviso seleccionado usa lotes de hasta 50 destinatarios. La aceptación por FCM no acredita que se haya mostrado en cada dispositivo. Revisá la cola antes de repetir envíos sin confirmar.
 
-4. Subí los archivos del ZIP con el index.html actualizado a la raíz de GitHub Pages. Excluí functions/node_modules y archivos locales generados al desplegar. No subas claves privadas. El service worker usa HTTPS en el dominio de la tienda.
-5. En un dispositivo de prueba, aceptá la verificación de edad y tocá Recibir novedades al pie de la tienda o después de instalar. En iOS abrí la app desde la pantalla de inicio. En Chrome la instalación depende de que el navegador ofrezca el diálogo nativo.
-6. En el panel, usá Resumen → Accesos rápidos → Enviar Notificación Manual. Los avisos llegan a todos los dispositivos suscritos, incluso a navegadores autorizados sin instalación. Las publicaciones con el interruptor activado se notifican al guardar, incluso con vigencia futura. En Firestore, cada documento de cola_notificaciones informa el estado y los totales aceptados por FCM, fallidos y eliminados. La aceptación por FCM no garantiza la visualización.
+Para correo comercial, configurá en el panel o en EMAILJS_NEWS_TEMPLATE_ID una plantilla de EmailJS diferente de la de acceso con to_email, to_name, subject y message. Sin plantilla se mantiene la apertura del cliente de correo para socios con permiso. Usá una casilla autorizada. Confirmá límites de envío y remitentes en el plan gratuito existente.
 
-La verificación local incluyó pruebas simuladas. Quedan pendientes el despliegue y la comprobación real de permisos, instalación y entrega en dispositivos con la clave del proyecto.
+La función cumpleanos está programada a las 13 UTC en api-gratis/netlify.toml. Solo procesa saludos si el administrador activó esa opción y el socio aceptó correos y tiene fecha de nacimiento. Consultá los registros de Netlify y EmailJS ante errores o límites de cuota. No se envió ningún mensaje durante la preparación del ZIP.

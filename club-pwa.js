@@ -81,12 +81,12 @@ export async function startClub(sdk) {
     if (busy) return;
     busy = true;
     news.disabled = el('#yes').disabled = true;
-    const report = text => {
+    const report = text => { if (silent) return;
       status.textContent = text;
       if (mode === 'news') el('#copy').textContent = text;
     };
     try {
-      if (sdk.vapidKey.startsWith('PEGAR_')) return report('Los avisos todavía no están disponibles.');
+      if (!sdk.vapidKey) return report('Los avisos todavía no están disponibles.');
       const permission = Notification.permission === 'default' && !silent ?
         await Notification.requestPermission() : Notification.permission;
       if (permission !== 'granted') {
@@ -131,5 +131,5 @@ export async function startClub(sdk) {
     news.onclick = () => subscribe();
     if (Notification.permission === 'granted') await subscribe(true);
     refresh();
-  } catch { status.textContent = 'No se pudo iniciar el servicio de avisos.'; }
+  } catch { status.textContent = ''; }
 }

@@ -1,5 +1,5 @@
 'use strict';
-const cacheName = 'cda-app-1';
+const cacheName = 'cda-app-2';
 const root = self.registration.scope;
 const assets = ['icon-192.png','icon-512.png','manifest.json','sin-conexion.html'];
 self.addEventListener('install', event => event.waitUntil(
