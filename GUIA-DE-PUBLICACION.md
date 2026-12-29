@@ -1,26 +1,47 @@
 # Publicación de Club del Anfitrión
 
-## Antes de publicar
+**Configurá reCAPTCHA antes de subir el sitio.** Mientras falten la clave pública, las variables o la nueva API, el registro y el ingreso quedan bloqueados, incluido el formulario que se usa para entrar al panel. Conservá una sesión administrativa de respaldo durante el cambio. No pegues secretos en el chat, en JavaScript ni en archivos del repositorio.
 
-1. Verificá que el titular Fernando Carlini, la razón social Carlini Fernando Alberto y el CUIT coincidan con la constancia de inscripción de ARCA. La constancia no venía en el repositorio. Los datos publicados en el HTML son los aportados por el responsable. Revisá también la gestión de datos, los plazos de conservación y el circuito de arrepentimiento con el titular.
-2. Conservá una copia de los ajustes actuales y del despliegue anterior de Netlify. El ZIP original no incluía las funciones de avisos, administración de Clubcito ni consultas públicas. Compará las versiones si había otras en producción. La versión incluida usa respuestas locales predeterminadas. No hay un modelo generativo conectado, análisis automático de imágenes ni uso de AI Gateway. Las instrucciones de IA del panel quedan guardadas para una futura integración.
-3. Configurá el proyecto existente de Netlify con directorio base api-gratis, publicación public y funciones functions. Conservá el dominio club-del-anfitrion-api-8a6f1.netlify.app. La API acepta la URL principal con HTTPS y sin www. Conservá la redirección de www al dominio principal en el hosting. Netlify debe instalar firebase-admin desde package.json. No borres funciones remotas sin comparar antes.
-4. En el entorno privado de las funciones configurá FIREBASE_SERVICE_ACCOUNT_JSON para clubdelanfitrion-8a6f1, CODIGO_SECRET y EMAILJS_PRIVATE_KEY o CDA_EMAILJS_PRIVATE_KEY. No subas esos valores al repositorio. Confirmá las referencias públicas EMAILJS_SERVICE_ID, EMAILJS_PUBLIC_KEY y EMAILJS_CODE_TEMPLATE_ID en EmailJS. La plantilla de acceso recibe to_email, codigo, motivo, reset_url, email_titulo y email_mensaje. La ruta heredada por enlace usa EMAILJS_VERIFY_TEMPLATE_ID, verification_code y origin. La recuperación estándar usa Firebase Authentication. Verificá el dominio autorizado y el enlace de acción a https://clubdelanfitrion.com.ar/acceso.html.
-5. Publicá Netlify. Ingresá al panel actualizado con la cuenta autorizada y revisá los valores de Ajustes antes de guardar. Usá una copia local o de prepublicación autorizada para preparar la migración. Guardar Ajustes mueve los campos de pago de settings/general a settings/pago en un lote y elimina los campos bancarios públicos. Confirmá que settings/general no contenga alias, cbu, banco ni medioPago. Si están presentes las nuevas reglas bloquean la lectura pública de ese documento completo. Revisá que los campos de contacto, horarios y galería estén en settings/general y no dependan del antiguo ajustes/general.
-6. Revisá settings/puntos en el panel. Usá 1000 pesos y 10 puntos. Un valor ya guardado en Firestore tiene prioridad sobre los valores predeterminados. El cambio no modifica saldos históricos. No hay niveles ni vencimiento de puntos mientras la cuenta permanezca activa.
-7. Desde la raíz publicá las reglas y los índices en el proyecto correspondiente con el comando siguiente, después de revisar el proyecto seleccionado y cualquier aviso de borrado de índices.
+## 1. Google Cloud y Firebase
 
-```sh
-firebase deploy --only firestore:rules,firestore:indexes --project clubdelanfitrion-8a6f1
-```
+1. Usá tu cuenta de Google y un proyecto bajo tu control. En [reCAPTCHA de Google Cloud](https://console.cloud.google.com/security/recaptcha) habilitá **reCAPTCHA Enterprise API**. El nombre de la API es el mismo para Essentials. Revisá en la consola el nivel, la cuota y la facturación del proyecto.
+2. Creá una clave para **sitio web, basada en puntuación**, con verificación de dominio activa. Agregá `clubdelanfitrion.com.ar` sin protocolo, puerto ni ruta. El sitio usa HTTPS sin www. Redirigí www a la raíz canónica. Para desarrollo usá preferentemente una clave separada con el dominio `localhost` y un entorno de prueba. También podés añadir localhost como segundo dominio en la interfaz de Google.
+3. Copiá la clave pública en `acceso-recaptcha.js`, **línea 1**, entre las comillas de `SITE_KEY`. El mismo valor va en la variable de Netlify `RECAPTCHA_SITE_KEY`. No edites el archivo comprimido interno, que es una copia de entrega sin configurar.
+4. En [Credenciales](https://console.cloud.google.com/apis/credentials) creá una clave de API del mismo proyecto y restringila a **reCAPTCHA Enterprise API**. Sólo la usa el servidor. No uses una restricción de referentes HTTP de navegador para esta credencial. Si tenés una IP de salida estable, restringila también por IP.
+5. En **Firebase Authentication → Configuración → Dominios autorizados**, comprobá el dominio principal y agregá `localhost` al proyecto de prueba. Mantené habilitado correo y contraseña. Revisá que el enlace de acción de recuperación apunte a `https://clubdelanfitrion.com.ar/acceso.html`.
 
-8. Subí el contenido de la raíz del ZIP a la rama que sirve GitHub Pages. Conservá CNAME, .nojekyll y el archivo de verificación de Google. El ZIP interno se conserva como copia actualizada del repositorio. No requiere otra extracción para publicar. GitHub Pages sirve contenido estático. Un commit por sí solo no actualiza Firestore ni ejecuta las funciones de Netlify.
-9. Comprobá en el dominio final el acceso del cliente y administrador, un pedido de prueba, la recepción de correos, un canje, un arrepentimiento y los avisos en un dispositivo autorizado. No envíes notificaciones a toda la clientela durante las pruebas. Controlá las cuotas gratuitas de Firebase, Netlify, Cloudinary y EmailJS. No se incorporan suscripciones ni funciones de Firebase que requieran Blaze.
+## 2. Netlify
 
-## Seguimiento
+En **Project configuration → Environment variables**, cargá estas variables para Functions. Elegí el contexto de despliegue correcto y marcá los secretos como tales.
 
-- La guía ACTIVAR-AVISOS.md explica los avisos y las plantillas opcionales.
-- Las solicitudes web de arrepentimiento se registran en Firestore y reciben un código en pantalla. Revisá Pedidos en el panel. El enlace de correo y el de WhatsApp abren un borrador que debe enviar el cliente. Las solicitudes recibidas directamente por esos canales necesitan una constancia del equipo dentro de las 24 horas. La recepción no cancela automáticamente la compra.
-- La baja, la supresión y el cumplimiento de los plazos de conservación requieren gestión del titular. El sitio no borra comprobantes automáticamente. Revisá periódicamente los registros de avisos, correos y límites de uso.
-- Revisá el preset de subida pública en Cloudinary, con formatos, tamaños, carpeta y límites restringidos. La clave de configuración web de Firebase y la clave pública VAPID son visibles por diseño. Aplicá restricciones de API compatibles con los dominios y proveedores de acceso habilitados.
-- En Search Console reenviá sitemap.xml y solicitá rastreo de la portada. La imagen social lleva ?v=2. Para probar una nueva lectura en WhatsApp se puede compartir https://clubdelanfitrion.com.ar/?v=2. Google y WhatsApp deciden las fechas de actualización.
+| Variable | Valor |
+| --- | --- |
+| RECAPTCHA_PROJECT_ID | ID textual del proyecto de Google Cloud de la clave |
+| RECAPTCHA_SITE_KEY | Clave pública de la línea 1 |
+| RECAPTCHA_API_KEY | Clave privada de API restringida a reCAPTCHA Enterprise API |
+| RECAPTCHA_LOGIN_THRESHOLD | `0.5` como punto de partida |
+| RECAPTCHA_REGISTER_THRESHOLD | `0.7` como punto de partida |
+| RECAPTCHA_LOCAL_ORIGIN | Sólo en pruebas, por ejemplo `http://localhost:4173` con el puerto exacto y sin barra final |
+| FIREBASE_SERVICE_ACCOUNT_JSON | Cuenta de servicio existente del proyecto Firebase, en JSON privado |
+| CODIGO_SECRET | Secreto aleatorio largo existente, compartido por las funciones de cuentas, código y reCAPTCHA |
+| CDA_EMAILJS_PRIVATE_KEY | Clave privada de EmailJS. La función de códigos también admite EMAILJS_PRIVATE_KEY |
+
+Conservá los valores existentes de `EMAILJS_SERVICE_ID`, `EMAILJS_PUBLIC_KEY`, `EMAILJS_CODE_TEMPLATE_ID` y, si se usa el envío antiguo por enlace, `EMAILJS_VERIFY_TEMPLATE_ID`. Revisá las demás variables que ya use el sitio antes de reemplazar el despliegue. Los puntajes son propuestas iniciales. Observá el tráfico real y ajustalos entre 0 y 1, excluyendo 0. No se aceptan valores faltantes o inválidos.
+
+Usá el sitio Netlify existente `club-del-anfitrion-api-8a6f1.netlify.app`, con directorio base `api-gratis`, publicación `public`, funciones `functions` y Node 22. Netlify instala `firebase-admin` desde `package.json`. Compará las funciones remotas con las del ZIP antes de reemplazarlas. En particular, si hay un servicio antiguo de asistencia desplegado por separado, apagalo y retirale las credenciales. El ZIP no modifica servicios remotos.
+
+El frontend apunta a la API de ese dominio. Para un entorno separado ajustá los enlaces de la API en la copia de pruebas y usá los valores públicos de prueba. No habilites localhost en el servidor de producción. En el directorio del sitio podés servir los archivos con `python -m http.server 4173 --bind 127.0.0.1` y entrar por `http://localhost:4173`. El permiso local de la API se limita a cuentas, código y verificación. Las operaciones comerciales mantienen sus restricciones originales.
+
+## 3. Orden de publicación
+
+1. Conservá copia de los despliegues y ajustes actuales. Probá las dos vistas contra la API configurada en un entorno aislado. Coordiná el cambio de Netlify y GitHub Pages en la misma ventana. El backend nuevo exige una constancia que el frontend anterior no envía. Si quedan pestañas con la versión vieja, recargá y volvé a ingresar.
+2. Descomprimí el ZIP exterior. Subí el contenido a la raíz del repositorio y conservá `.nojekyll`, `CNAME` y el archivo de verificación de Google. No subas una carpeta contenedora adicional. El ZIP interno ya estaba en el proyecto y queda como copia actualizada. Si GitHub web limita la cantidad de archivos, usá GitHub Desktop o el ZIP adicional de cambios sobre la misma versión original.
+3. Confirmá que Netlify haya desplegado por separado la API con sus variables. GitHub Pages sirve archivos estáticos. Verificá también la publicación de `firestore.rules` en el proyecto correcto tras revisar las reglas vigentes. El único cambio de reglas retira la lectura pública de la antigua configuración del asistente. No hace falta reemplazar los índices por este cambio.
+4. Probá con una cuenta controlada el registro, ingreso, código, recuperación y salida. La evaluación falla de forma cerrada. Un código pendiente iniciado antes de la actualización o una verificación vencida pueden requerir cerrar sesión e ingresar otra vez. Seguí `ACTIVAR-AVISOS.md` para los avisos.
+5. En el teléfono, abrí Administración con conexión. Firebase conserva la sesión local si el sistema lo admite. Safari y la app instalada pueden tener almacenamiento separado y pedir otro ingreso inicial. El sistema puede volver a pedir identificación si se eliminan los datos, se revoca la sesión o cambian los permisos. Cerrá sesión en los equipos compartidos. El cambio de nombre e ícono puede requerir reinstalar la app.
+
+## 4. Google Search Console
+
+- Reenviá [sitemap.xml](https://clubdelanfitrion.com.ar/sitemap.xml). Inspeccioná [la portada](https://clubdelanfitrion.com.ar/) y [el Club](https://clubdelanfitrion.com.ar/club-clientes.html), probá las URL publicadas y pedí indexación para ambas.
+- En **Indexación → Páginas → No se ha encontrado (404) → Ejemplos**, revisá las rutas exactas del aviso. Para una URL movida, corregí el enlace de origen y configurá una redirección HTTP 301 al destino equivalente en el proveedor que sirve el dominio. GitHub Pages no interpreta las redirecciones del Netlify de la API. Si una URL ya no existe y no tiene reemplazo, que responda 404 es correcto.
+- El 404 personalizado ofrece salidas y reconoce rutas históricas de productos en navegadores con JavaScript. Eso no cambia el estado HTTP de una ruta inexistente. Usá **Validar corrección** cuando estén resueltas las URL afectadas. Google decide cuándo indexa, el favicon y qué enlaces adicionales muestra. La recuperación está enlazada en el sitio, pero queda excluida de los resultados independientes para respetar el límite de dos páginas.

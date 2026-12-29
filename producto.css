@@ -1,8 +1,7 @@
 /* Club del Anfitrión · ficha de producto */
-body #whatsapp-fab,body #clubcito-root{bottom:calc(18px + env(safe-area-inset-bottom))!important;right:max(18px,env(safe-area-inset-right))!important;left:auto!important}
-body:has(#clubcito-root) #whatsapp-fab{right:auto!important;left:max(18px,env(safe-area-inset-left))!important}
-body #whatsapp-fab,body #clubcito-fab{width:54px!important;height:54px!important;box-shadow:0 6px 22px #10030640}
-body:has(#clubcito-root.is-open) #whatsapp-fab,body:has(#cart-modal:not(.hidden)) #whatsapp-fab,body:has(#detail-modal:not(.hidden)) #whatsapp-fab{visibility:hidden}
+body #whatsapp-fab{bottom:calc(18px + env(safe-area-inset-bottom))!important;right:max(18px,env(safe-area-inset-right))!important;left:auto!important}
+body #whatsapp-fab{width:54px!important;height:54px!important;box-shadow:0 6px 22px #10030640}
+body:has(#cart-modal:not(.hidden)) #whatsapp-fab,body:has(#detail-modal:not(.hidden)) #whatsapp-fab{visibility:hidden}
 #producto-page{background:radial-gradient(ellipse at 24% 14%,#341d23 0,transparent 48%),#160d10}
 #pp-content .pp-layout{background:none;border:0;overflow:visible;box-shadow:none;gap:clamp(22px,4.4vw,74px);align-items:start;display:grid;grid-template-columns:minmax(0,1.07fr) minmax(0,1fr)}
 #pp-content #pp-gal{isolation:isolate;position:sticky;top:105px;min-width:0;background:radial-gradient(ellipse at center,#fffdf8,#efe4d4);border-radius:22px;padding:clamp(16px,2vw,28px);border:1px solid #e4cca8;box-shadow:0 18px 45px #08040742}
@@ -38,4 +37,6 @@ body:has(#clubcito-root.is-open) #whatsapp-fab,body:has(#cart-modal:not(.hidden)
 #detail-desc{border-block:1px solid #ddbb8040;padding:18px 0;white-space:pre-line}
 @media(min-width:900px){#detail-modal>div{display:grid;grid-template-columns:1fr 1fr;max-width:980px}#detail-hero{height:100%;min-height:min(68vh,510px)}#detail-body{align-self:center;max-height:88vh}}
 @media(max-width:899px){#pp-content .pp-layout{grid-template-columns:minmax(0,1fr);gap:16px}#pp-content #pp-gal{position:relative;top:0;padding:14px}#pp-content #pp-main{height:clamp(224px,34svh,375px)}#pp-content .pp-purchase h1{font-size:clamp(31px,8.2vw,44px)}#pp-content .pp-cost{padding:12px 0;margin:14px 0}#pp-content .pp-units{flex-wrap:wrap}#pp-content .pp-purchase{padding:6px 3px}#pp-content .pp-order{padding-inline:0}#pp-content #pp-gal .pp-thumb{width:44px;height:46px}.club-tabs [role=tablist]{gap:16px}#pp-content .pp-kicker{flex-wrap:wrap}}
-@media(prefers-reduced-motion:no-preference){#producto-page:not(.hidden) .pp-purchase,#detail-modal:not(.hidden)>div,.club-tabs [role=tabpanel]:not([hidden]){animation:club-rise .38s ease-out both}#pp-main img,#cda-loader .intro-stage{animation:club-in .6s ease-out both}#cda-loader.cda-leaving .intro-stage{transition:scale .38s;scale:1.04}#pp-content button:active{scale:.97}@keyframes club-rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}@keyframes club-in{from{opacity:.2;scale:.975}to{opacity:1;scale:1}}}
+@media(prefers-reduced-motion:no-preference){#producto-page:not(.hidden) #pp-content{animation:club-detail .26s ease-out both}@keyframes club-detail{from{opacity:0}to{opacity:1}}#detail-modal:not(.hidden)>div,.club-tabs [role=tabpanel]:not([hidden]){animation:club-rise .38s ease-out both}#cda-loader .intro-stage{animation:club-in .6s ease-out both}#cda-loader.cda-leaving .intro-stage{transition:scale .38s;scale:1.04}#pp-content button:active{scale:.97}@keyframes club-rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}@keyframes club-in{from{opacity:.2;scale:.975}to{opacity:1;scale:1}}}
+
+@media(max-width:760px){body:has(#producto-page:not(.hidden)) #whatsapp-fab{visibility:hidden}}

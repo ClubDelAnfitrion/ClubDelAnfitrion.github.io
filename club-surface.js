@@ -5,7 +5,6 @@ import {firebaseConfig,hasVerifiedSession} from './firebase-session.js';
 let app;
 try{app=getApp()}catch{app=initializeApp(firebaseConfig)}
 const auth=getAuth(app);
-const club=!!document.querySelector('#clubcito-mount[data-section="club"]');
 const consent=document.getElementById('club-emails'), status=document.getElementById('club-email-status');
 async function activity(user){
  if(consent){consent.disabled=true;consent.checked=false}
@@ -33,11 +32,3 @@ async function activity(user){
 }
 onIdTokenChanged(auth,u=>activity(u).catch(()=>{if(status)status.textContent='Preferencia no disponible.'}));
 window.addEventListener('pageshow',e=>{if(e.persisted)activity(auth.currentUser).catch(()=>{})});
-async function mount(){
- const flags=(await getDoc(doc(getFirestore(app),'settings','clubcito'))).data();
- if(!flags?.[club?'club':'catalogo'])return;
- const script=document.createElement('script');
- script.src='./clubcito.js?v=4';
- document.body.append(script);
-}
-window.addEventListener('load',()=>mount().catch(()=>{}),{once:true});

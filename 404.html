@@ -18,13 +18,12 @@
 <meta name="twitter:title" content="Error 404 | Club del Anfitrión">
 <meta name="twitter:description" content="Error 404. Vinos, picadas y regalos. Pedí online para retirar, reservá mesa y sumá puntos. Córdoba 1309, Bell Ville, Córdoba.">
 <meta name="twitter:image" content="https://clubdelanfitrion.com.ar/og-club-del-anfitrion.jpg?v=2">
-<link rel="icon" href="https://clubdelanfitrion.com.ar/favicon.ico">
+<link rel="icon" href="/favicon.ico">
+<link rel="icon" type="image/svg+xml" sizes="any" href="/favicon.svg">
 <link rel="icon" sizes="48x48" type="image/png" href="https://clubdelanfitrion.com.ar/icon-48.png">
 <link rel="icon" sizes="96x96" type="image/png" href="https://clubdelanfitrion.com.ar/icon-96.png">
 <link rel="icon" sizes="144x144" type="image/png" href="https://clubdelanfitrion.com.ar/icon-144.png">
 <link rel="apple-touch-icon" sizes="180x180" type="image/png" href="https://clubdelanfitrion.com.ar/apple-touch-icon.png">
-<link rel="icon" sizes="192x192" type="image/png" href="https://clubdelanfitrion.com.ar/icon-192.png">
-<link rel="icon" sizes="512x512" type="image/png" href="https://clubdelanfitrion.com.ar/icon-512.png">
 <link rel="manifest" href="/manifest.json">
 
 
@@ -81,5 +80,15 @@
 
 
 <meta http-equiv="Content-Security-Policy" content="base-uri 'self'; object-src 'none'"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#140b0c"><style>*{box-sizing:border-box}body{margin:0;background:#140b0c;color:#efe6d8;min-height:100vh;font:16px/1.75 system-ui;display:flex;flex-direction:column}header,footer{padding:26px max(24px,6vw);font-size:12px;letter-spacing:.08em;border-bottom:1px solid #c9a24b22}header a{text-decoration:none;color:#e2c78d}main{margin:auto;width:min(100%,760px);padding:60px 28px}.code{color:#b58b45;font:90px/1 Georgia;margin:0 0 24px}h1{font:clamp(34px,6vw,58px)/1.12 Georgia;font-weight:400;max-width:640px;margin:0 0 24px}p{color:#bdb0aa;max-width:540px}nav{display:flex;gap:14px;flex-wrap:wrap;margin-top:32px}nav a{border:1px solid #b58b45;border-radius:40px;padding:12px 22px;color:#e2c78d;text-decoration:none}nav a:first-child{background:#c9a24b;color:#140b0c}a:focus-visible{outline:3px solid #efe6d8;outline-offset:5px}footer{border-top:1px solid #c9a24b22;border-bottom:0;color:#bdb0aa}</style><link rel="stylesheet" href="/experiencia.css">
-<style>.salto{position:fixed;top:10px;left:10px;z-index:2147483647;padding:12px;background:#efe6d8;color:#140b0c;transform:translateY(-160%)}.salto:focus{transform:none}a:hover,a:focus-visible,p a:not(.btn-press),label a,.firma a{text-decoration:underline;text-underline-offset:.22em}a:focus-visible{outline:2px solid currentColor;outline-offset:4px}.firma{font:12px/1.6 system-ui;text-align:center;padding:18px 12px 8px;overflow-wrap:anywhere;letter-spacing:normal}.firma a{color:inherit}@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}</style></head><body><a href="#main-content" class="salto">Saltar al contenido</a><header><a href="/">CLUB DEL ANFITRIÓN</a></header><main id="main-content" tabindex="-1"><p class="code">404</p><h1>Este encuentro quedó pendiente</h1><p>La página que buscás no está disponible. Te esperamos en la tienda.</p><nav><a href="/">Volver a la tienda</a><a href="https://wa.me/5493537513148" target="_blank" rel="noopener">Contactar al local</a></nav></main><footer>Córdoba 1309 · Bell Ville, Córdoba<div class="firma">página web desarrollada por Bautista Lopéz Oroda · Dudas, consultas, fallos o sugerencias sobre la web: <a href="mailto:bauuorodaa@gmail.com">bauuorodaa@gmail.com</a></div></footer><script src="/experiencia.js" defer></script>
+<style>.salto{position:fixed;top:10px;left:10px;z-index:2147483647;padding:12px;background:#efe6d8;color:#140b0c;transform:translateY(-160%)}.salto:focus{transform:none}a:hover,a:focus-visible,p a:not(.btn-press),label a,.firma a{text-decoration:underline;text-underline-offset:.22em}a:focus-visible{outline:2px solid currentColor;outline-offset:4px}.firma{font:12px/1.6 system-ui;text-align:center;padding:18px 12px 8px;overflow-wrap:anywhere;letter-spacing:normal}.firma a{color:inherit}@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}</style><script>
+  // Sólo las rutas históricas que el catálogo sabe interpretar.
+  const product = location.pathname.match(/^\/(?:productos?|product)\/([^/]+)\/?$/i);
+  if (product) {
+    const target = new URL('/', location.origin);
+    try {
+      target.searchParams.set('producto', decodeURIComponent(product[1]));
+      location.replace(target);
+    } catch {}
+  }
+</script></head><body><a href="#main-content" class="salto">Saltar al contenido</a><header><a href="/">CLUB DEL ANFITRIÓN</a></header><main id="main-content" tabindex="-1"><p class="code">404</p><h1>Este encuentro quedó pendiente</h1><p>La página que buscás no está disponible. Te esperamos en la tienda.</p><nav><a href="/">Volver a la tienda</a><a href="/club-clientes.html">Club de clientes</a><a href="/acceso.html?modo=recuperar">Recuperar contraseña</a><a href="https://wa.me/5493537513148" target="_blank" rel="noopener">Contactar al local</a></nav></main><footer>Córdoba 1309 · Bell Ville, Córdoba<div class="firma">página web desarrollada por Bautista Lopéz Oroda · Dudas, consultas, fallos o sugerencias sobre la web: <a href="mailto:bauuorodaa@gmail.com">bauuorodaa@gmail.com</a></div></footer><script src="/experiencia.js" defer></script>
 </body></html>

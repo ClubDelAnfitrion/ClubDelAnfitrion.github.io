@@ -1,9 +1,9 @@
-# Avisos y correos
+# Avisos a teléfonos
 
-La función avisos.js se despliega en el sitio de Netlify de api-gratis. Requiere la cuenta de servicio privada del mismo proyecto Firebase y los permisos para enviar con Firebase Cloud Messaging. Verificá en Firebase que la clave pública VAPID de index.html corresponda al proyecto. No publiques la clave privada.
+1. Desplegá `api-gratis/functions/avisos.js` en el mismo sitio Netlify que el resto de la API. Se usa `FIREBASE_SERVICE_ACCOUNT_JSON` del proyecto existente. La cuenta necesita acceso a Firestore, Auth y envío por Firebase Cloud Messaging (FCM). Habilitá la API de FCM. Comprobá que la clave VAPID pública de `index.html` corresponda al proyecto. Guardá las credenciales privadas fuera de GitHub.
+2. El usuario de la tienda habilita **Recibir novedades**. En iOS se requiere una versión que admita Web Push y abrir el sitio desde la pantalla de inicio. La app de administración permite enviar avisos a los dispositivos suscriptos a la tienda. Instalarla por sí solo no suscribe un teléfono.
+3. Abrí **Resumen → Enviar aviso** con una cuenta autorizada. Revisá cantidad de dispositivos, título, mensaje, enlace y vista previa antes de confirmar. También podés activar el aviso al publicar. Probá primero en un proyecto de prueba con un único teléfono suscripto. En producción la audiencia es toda la lista.
+4. La función exige un token Firebase verificado, sesión con proveedor admitido y permiso de administración. Trabaja en lotes de 50. El panel solicita el lote siguiente al terminar el anterior. Los tokens definitivamente inválidos se eliminan. Los mensajes tienen una hora de vigencia. La aceptación por FCM no confirma la entrega al teléfono.
+5. Ante un fallo o si cerraste la pestaña durante el envío, revisá `cola_notificaciones` y los registros de la función antes de repetir. Un lote con resultado incierto no se reenvía automáticamente. No hay un proceso periódico que continúe con el panel cerrado.
 
-El visitante toca Recibir novedades y decide el permiso del navegador. La suscripción guarda un token de dispositivo en Firestore. En el panel se puede solicitar el recuento y revisar el estado de la cola. Un aviso manual o una publicación con aviso seleccionado usa lotes de hasta 50 destinatarios. La aceptación por FCM no acredita que se haya mostrado en cada dispositivo. Revisá la cola antes de repetir envíos sin confirmar.
-
-Para correo comercial, configurá en el panel o en EMAILJS_NEWS_TEMPLATE_ID una plantilla de EmailJS diferente de la de acceso con to_email, to_name, subject y message. Sin plantilla se mantiene la apertura del cliente de correo para socios con permiso. Usá una casilla autorizada. Confirmá límites de envío y remitentes en el plan gratuito existente.
-
-La función cumpleanos está programada a las 13 UTC en api-gratis/netlify.toml. Solo procesa saludos si el administrador activó esa opción y el socio aceptó correos y tiene fecha de nacimiento. Consultá los registros de Netlify y EmailJS ante errores o límites de cuota. No se envió ningún mensaje durante la preparación del ZIP.
+En **Actividad y contacto** podés consultar visitas y preparar correos con el cliente de correo del dispositivo, sólo para socios que aceptaron recibirlos. La API incluida en el ZIP original no ofrecía un servicio de campañas ni un proceso programado de cumpleaños.

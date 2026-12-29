@@ -1,6 +1,6 @@
 {
-  "name": "Club del Anfitrión · Administración",
-  "short_name": "Club Admin",
+  "name": "Administración · Club del Anfitrión",
+  "short_name": "Administración",
   "id": "/admin.html",
   "start_url": "/admin.html",
   "scope": "/admin.html",
@@ -10,12 +10,12 @@
   "lang": "es-AR",
   "icons": [
     {
-      "src": "/admin-192.png",
+      "src": "/admin-192.png?v=2",
       "type": "image/png",
       "sizes": "192x192"
     },
     {
-      "src": "/admin-512.png",
+      "src": "/admin-512.png?v=2",
       "type": "image/png",
       "sizes": "512x512"
     }

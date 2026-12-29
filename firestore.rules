@@ -93,7 +93,7 @@ service cloud.firestore {
     // Estructura usada por el admin actual: settings/general (con envios anidados),
     // settings/puntos, y opcionalmente settings/pago y settings/envios planos.
     match /settings/{docId} {
-      allow get: if isAdmin() || docId in ['puntos','envios','clubcito']
+      allow get: if isAdmin() || docId in ['puntos','envios']
         || (docId == 'general' && (!exists(/databases/$(database)/documents/settings/general)
         || !resource.data.keys().hasAny(['cbu','alias','medioPago','banco'])));
       allow list: if isAdmin();
