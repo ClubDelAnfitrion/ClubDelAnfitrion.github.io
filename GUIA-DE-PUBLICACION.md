@@ -1,12 +1,12 @@
 # Publicación de Club del Anfitrión
 
-**Configurá reCAPTCHA antes de subir el sitio.** Mientras falten la clave pública, las variables o la nueva API, el registro y el ingreso quedan bloqueados, incluido el formulario que se usa para entrar al panel. Conservá una sesión administrativa de respaldo durante el cambio. No pegues secretos en el chat, en JavaScript ni en archivos del repositorio.
+**Este ZIP ya incluye la clave pública del Club en la línea 1 de acceso-recaptcha.js. Confirmá que la API de Netlify esté operativa antes de publicar.** Mientras falten la clave pública, las variables o la nueva API, el registro y el ingreso quedan bloqueados, incluido el formulario que se usa para entrar al panel. Conservá una sesión administrativa de respaldo durante el cambio. No pegues secretos en el chat, en JavaScript ni en archivos del repositorio.
 
 ## 1. Google Cloud y Firebase
 
 1. Usá tu cuenta de Google y un proyecto bajo tu control. En [reCAPTCHA de Google Cloud](https://console.cloud.google.com/security/recaptcha) habilitá **reCAPTCHA Enterprise API**. El nombre de la API es el mismo para Essentials. Revisá en la consola el nivel, la cuota y la facturación del proyecto.
 2. Creá una clave para **sitio web, basada en puntuación**, con verificación de dominio activa. Agregá `clubdelanfitrion.com.ar` sin protocolo, puerto ni ruta. El sitio usa HTTPS sin www. Redirigí www a la raíz canónica. Para desarrollo usá preferentemente una clave separada con el dominio `localhost` y un entorno de prueba. También podés añadir localhost como segundo dominio en la interfaz de Google.
-3. Copiá la clave pública en `acceso-recaptcha.js`, **línea 1**, entre las comillas de `SITE_KEY`. El mismo valor va en la variable de Netlify `RECAPTCHA_SITE_KEY`. No edites el archivo comprimido interno, que es una copia de entrega sin configurar.
+3. Copiá la clave pública en `acceso-recaptcha.js`, **línea 1**, entre las comillas de `SITE_KEY`. El mismo valor va en la variable de Netlify `RECAPTCHA_SITE_KEY`. No edites el archivo comprimido interno, que es una copia de entrega.
 4. En [Credenciales](https://console.cloud.google.com/apis/credentials) creá una clave de API del mismo proyecto y restringila a **reCAPTCHA Enterprise API**. Sólo la usa el servidor. No uses una restricción de referentes HTTP de navegador para esta credencial. Si tenés una IP de salida estable, restringila también por IP.
 5. En **Firebase Authentication → Configuración → Dominios autorizados**, comprobá el dominio principal y agregá `localhost` al proyecto de prueba. Mantené habilitado correo y contraseña. Revisá que el enlace de acción de recuperación apunte a `https://clubdelanfitrion.com.ar/acceso.html`.
 
