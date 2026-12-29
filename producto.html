@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, follow">
+  <link rel="canonical" href="https://clubdelanfitrion.com.ar/">
+  <link rel="icon" href="/favicon.ico">
+  <title>Catálogo | Club del Anfitrión</title>
+  <script>
+    // Los enlaces antiguos del catálogo usaban distintos nombres para el identificador.
+    const params = new URLSearchParams(location.search);
+    const id = (params.get('id') || params.get('producto') || params.get('product') || '').trim();
+    const target = new URL('/', location.origin);
+    if (id && id.length <= 256 && id !== '.' && id !== '..' && !/[\/\\\u0000-\u001f]/.test(id)) {
+      target.searchParams.set('producto', id);
+    } else {
+      target.hash = 'productos';
+    }
+    location.replace(target.href);
+  </script>
+  <noscript><meta http-equiv="refresh" content="0;url=/#productos"></noscript>
+  <style>
+    body { margin: 0; padding: 12vh 6vw; background: #140b0c; color: #efe6d8; text-align: center; font: 16px/1.6 system-ui; }
+    h1 { font: 2rem Georgia, serif; }
+    a { color: #e2c78d; }
+    footer { margin-top: 3rem; font-size: .8rem; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Club del Anfitrión</h1>
+    <a href="/#productos">Ir al catálogo</a>
+  </main>
+  <footer>página web desarrollada por Bautista Lopéz Oroda</footer>
+</body>
+</html>
