@@ -1,8 +1,7 @@
 const { approved, permittedOrigin } = require('../acceso');
-const { cert, getApps, initializeApp } = require('firebase-admin/app');
+const init = require('../init');
 const { getAuth } = require('firebase-admin/auth');
 
-const projectId = 'clubdelanfitrion-8a6f1';
 const origin = 'https://clubdelanfitrion.com.ar';
 const headers = {
   'Content-Type': 'application/json; charset=utf-8',
@@ -22,7 +21,7 @@ const httpStatuses = {
   'unavailable': 503,
 };
 const accountOperations = new Set(['cdaVerificationEmailJs', 'cdaSaveMemberProfile']);
-const orderOperations = new Set(['createPickupOrder','cdaRegisterStoreSale','managePickupOrder','cdaOrderHistory','requestPickupCancellation']);
+const orderOperations = new Set(['processPayment','createPickupOrder','cdaRegisterStoreSale','managePickupOrder','cdaOrderHistory','requestPickupCancellation']);
 
 const clubOperations = new Set(['cdaRedeemReward', 'cdaUseVoucher', 'cdaCreateReservation']);
 
@@ -67,11 +66,7 @@ async function handle(event, localAccount) {
   }
 
   try {
-    if (!getApps().length) {
-      const account = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT_JSON || '{}');
-      if (account.project_id !== projectId) throw new Error('invalid-project-credentials');
-      initializeApp({ projectId, credential: cert(account) });
-    }
+    init();
     const identity = token ? await getAuth().verifyIdToken(token, true) : null;
     const needsProof = (operation === 'cdaVerificationEmailJs' && payload.data?.action === 'send') ||
       (operation === 'cdaSaveMemberProfile' && identity.firebase?.sign_in_provider === 'password' && !identity.cda_email_otp);
