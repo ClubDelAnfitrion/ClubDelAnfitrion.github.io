@@ -1,5 +1,15 @@
 # Club del Anfitrión · Demo de compra y retiro
 
+## Cómo aplicar la actualización
+
+El ZIP de cambios es incremental. Descomprimilo sobre la raíz del proyecto original, conservá las subcarpetas y aceptá reemplazar los archivos. Hacé una copia de seguridad antes de publicar. El ZIP no contiene los recursos que ya tenías sin cambios.
+
+Si ya publicaste los archivos de raíz de la entrega anterior en GitHub Pages, para reparar esa versión alcanza con reemplazar `index.html`, `club-clientes.html` y `admin.html` en la misma ubicación. Mantené los demás archivos públicos, incluido `pedido-detalle.js`. Una vez terminado el despliegue, recargá con Ctrl + F5. El catálogo, el portal y el lector ya llevan sus módulos nuevos integrados. Si la suscripción de Firebase tarda, la tienda intenta una lectura pública de productos, promociones y eventos. Los pedidos y datos de clientes quedan fuera de ese mecanismo.
+
+Para modificar el código fuente de esos módulos, editá `pago/` o `cuenta/` y ejecutá `npm ci` y `npm run preparar`. Eso actualiza los bloques marcados en los tres HTML. Comprobalo con `node scripts/inline.js --check`. Para generar todo el sitio estático usá `npm run pages`. Nunca publiques el ZIP de cambios completo como raíz de Pages ni subas el archivo `.env`.
+
+## Demo en el servidor local
+
 **Empezá en `/prueba`.** La demo funciona sin credenciales y sin llamadas a Mercado Pago. También admite Payment Brick y Orders con claves de prueba. El servidor rechaza un modo de producción.
 
 La tienda original conserva Firebase, el alta de clientes, WhatsApp, el pedido web con pago en el local, las reservas y Netlify. **Esos servicios originales siguen apuntando al proyecto existente.** Para un ensayo aislado usá las tres rutas de la muestra. No confirmes pedidos, reservas ni cambios en la cuenta real para probar el simulador.
