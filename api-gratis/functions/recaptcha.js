@@ -4,7 +4,7 @@ exports.handler = async (event) => {
   const origin = event.headers?.origin;
   const headers = {
     'Content-Type': 'application/json', 'Cache-Control': 'no-store', Vary: 'Origin',
-    'Access-Control-Allow-Headers': 'Content-Type', 'Access-Control-Allow-Methods': 'POST, OPTIONS'
+    'Access-Control-Max-Age': '600', 'Access-Control-Allow-Headers': 'Content-Type', 'Access-Control-Allow-Methods': 'POST, OPTIONS'
   };
   const reply = (statusCode, data = { ok: false }) =>
     ({ statusCode, headers, body: statusCode === 204 ? '' : JSON.stringify(data) });
