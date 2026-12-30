@@ -1,3 +1,4 @@
+const { approved, permittedOrigin } = require('../acceso');
 const { cert, getApps, initializeApp } = require('firebase-admin/app');
 const { getAuth } = require('firebase-admin/auth');
 
@@ -36,7 +37,15 @@ function failure(code, message, details) {
 }
 
 exports.handler = async (event) => {
-  if (event.headers?.origin !== origin) {
+  const requestOrigin = event.headers?.origin;
+  const localAccount = accountOperations.has(event.queryStringParameters?.op) && permittedOrigin(requestOrigin);
+  const result = await handle(event, localAccount);
+  if (localAccount) result.headers = { ...headers, 'Access-Control-Allow-Origin': requestOrigin, Vary: 'Origin' };
+  return result;
+};
+
+async function handle(event, localAccount) {
+  if (event.headers?.origin !== origin && !localAccount) {
     return reply(403, { error: { status: 'PERMISSION_DENIED', message: 'Origen no permitido.' } });
   }
   if (event.httpMethod === 'OPTIONS') return reply(204);
@@ -64,6 +73,11 @@ exports.handler = async (event) => {
       initializeApp({ projectId, credential: cert(account) });
     }
     const identity = token ? await getAuth().verifyIdToken(token, true) : null;
+    const needsProof = (operation === 'cdaVerificationEmailJs' && payload.data?.action === 'send') ||
+      (operation === 'cdaSaveMemberProfile' && identity.firebase?.sign_in_provider === 'password' && !identity.cda_email_otp);
+    if (needsProof && !approved(payload.data?.proof, identity, event.headers.origin, 'register')) {
+      return failure('permission-denied', 'Verificación vencida. Cerrá sesión y volvé a ingresar.');
+    }
     if (operation === 'cdaVerificationEmailJs' && payload.data?.action === 'send' &&
         !process.env.CDA_EMAILJS_PRIVATE_KEY) {
       throw new Error('missing-emailjs-secret');

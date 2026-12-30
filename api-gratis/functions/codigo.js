@@ -1,3 +1,4 @@
+const { approved, permittedOrigin } = require('../acceso');
 // Club del Anfitrión · Código de 6 dígitos por correo (EmailJS + Firebase Admin)
 // Variables en Netlify: FIREBASE_SERVICE_ACCOUNT o FIREBASE_SERVICE_ACCOUNT_JSON (JSON),
 // EMAILJS_PRIVATE_KEY o CDA_EMAILJS_PRIVATE_KEY, y CODIGO_SECRET (texto largo al azar).
@@ -75,7 +76,7 @@ exports.handler = async (event) => {
   const origin = event.headers.origin || '';
   const headers = {
     'Content-Type': 'application/json', 'Cache-Control': 'no-store', Vary: 'Origin',
-    'Access-Control-Allow-Origin': ORIGENES.includes(origin) ? origin : ORIGENES[0],
+    'Access-Control-Allow-Origin': ORIGENES.includes(origin) || permittedOrigin(origin) ? origin : ORIGENES[0],
     'Access-Control-Allow-Headers': 'Authorization, Content-Type', 'Access-Control-Allow-Methods': 'POST, OPTIONS'
   };
   const reply = (statusCode, body) => ({ statusCode, headers, body: JSON.stringify(body) });
@@ -90,7 +91,7 @@ exports.handler = async (event) => {
     catch { throw new Fallo('Tu sesión venció. Iniciá sesión de nuevo.', 401); }
 
     const { uid, auth_time: authTime } = identidad;
-    const { accion, finalidad, codigo, solicitud } = JSON.parse(event.body || '{}');
+    const { accion, finalidad, codigo, solicitud, proof } = JSON.parse(event.body || '{}');
     const fin = ['cambio', 'sesion'].includes(finalidad) ? finalidad : 'cuenta';
     const verifiedSession = identidad.firebase?.sign_in_provider === "google.com" || identidad.cda_email_otp === true;
     const conClave = identidad.firebase?.sign_in_provider === 'password';
@@ -122,6 +123,9 @@ exports.handler = async (event) => {
     }
 
     if (accion === 'enviar') {
+      if (fin !== 'cambio' && !approved(proof, identidad, origin, fin === 'sesion' ? 'login' : undefined)) {
+        throw new Fallo('Venció la verificación. Cerrá sesión y volvé a ingresar para pedir un código.', 403);
+      }
       if (fin === 'cuenta' && user.emailVerified) return reply(200, { verificado: true });
       // La transacción reserva el envío para que dos clics simultáneos no manden dos correos.
       const code = await store.runTransaction(async (tx) => {
