@@ -2,6 +2,12 @@
 
 **Este ZIP ya incluye la clave pública del Club en la línea 1 de acceso-recaptcha.js. Confirmá que la API de Netlify esté operativa antes de publicar.** Mientras falten la clave pública, las variables o la nueva API, el registro y el ingreso quedan bloqueados, incluido el formulario que se usa para entrar al panel. Conservá una sesión administrativa de respaldo durante el cambio. No pegues secretos en el chat, en JavaScript ni en archivos del repositorio.
 
+## Servicio temporal de verificación
+
+La rama `club-acceso-recaptcha` de Netlify atiende exclusivamente la verificación desde la web hasta que la función principal esté publicada. Mantené la rama disponible. Al abrir el ingreso o el registro, el cliente comprueba con OPTIONS si la función principal está lista y selecciona el servidor antes de enviar un único token. Las funciones de cuentas y códigos permanecen en producción. Mientras sigan en su versión anterior, no exigen por sí mismas la constancia del servidor temporal.
+
+Cuando haya saldo suficiente, integrá la solicitud de GitHub y comprobá que la función principal responda 204 a OPTIONS, rechace tokens inválidos y valide las dos acciones con una cuenta controlada. Después de actualizar las pestañas anteriores, se puede retirar la ruta temporal y las excepciones de la rama. Cada entorno tiene su propio secreto.
+
 ## 1. Google Cloud y Firebase
 
 1. Usá tu cuenta de Google y un proyecto bajo tu control. En [reCAPTCHA de Google Cloud](https://console.cloud.google.com/security/recaptcha) habilitá **reCAPTCHA Enterprise API**. El nombre de la API es el mismo para Essentials. Revisá en la consola el nivel, la cuota y la facturación del proyecto.
