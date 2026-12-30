@@ -41,6 +41,24 @@ service cloud.firestore {
     }
 
     // ——— Catálogo público (solo lectura; escritura admin) ———
+    // Un carrito por titular. Los importes se resuelven en el servidor.
+    match /carritos/{uid} {
+      allow get, delete: if isOwner(uid);
+      allow create, update: if isOwner(uid)
+        && request.resource.data.keys().hasOnly(['items','updatedAt'])
+        && request.resource.data.updatedAt == request.time
+        && request.resource.data.items is list
+        && request.resource.data.items.size() <= 100;
+    }
+    match /descuentos/activos {
+      allow get: if true;
+      allow create, update: if isAdmin()
+        && request.resource.data.keys().hasOnly(['rules','updatedAt'])
+        && request.resource.data.rules is list
+        && request.resource.data.rules.size() <= 500
+        && request.resource.data.updatedAt == request.time;
+    }
+
     match /productos/{id} {
       allow read: if true;
       allow write: if isAdmin();
@@ -69,21 +87,6 @@ service cloud.firestore {
     match /ajustes/{id} {
       allow read: if isAdmin();
       allow write: if isAdmin();
-    }
-
-    match /carritos/{uid} {
-      allow get, delete: if isOwner(uid);
-      allow create, update: if isOwner(uid)
-        && request.resource.data.keys().hasOnly(['items','updatedAt'])
-        && request.resource.data.items is list && request.resource.data.items.size() <= 100
-        && request.resource.data.updatedAt == request.time;
-    }
-    match /descuentos/activos {
-      allow get: if true;
-      allow write: if isAdmin();
-    }
-    match /comisiones/{id} {
-      allow get: if isAdmin();
     }
 
     // ——— Cupones ———
@@ -202,6 +205,10 @@ service cloud.firestore {
       allow create: if isAdmin(); // createOrder usa Admin SDK
       // Updates de estado solo admin / Functions
       allow update, delete: if isAdmin();
+    }
+
+    match /comisiones/{id} {
+      allow get: if isAdmin();
     }
 
     // ——— Pedidos ———
