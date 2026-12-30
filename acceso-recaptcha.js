@@ -52,9 +52,16 @@ const start = document.getElementById('captcha-start');
 const container = document.getElementById('captcha-widget');
 const widgets = new Map();
 let current, mode, generation = 0;
-function size() {
-  return innerWidth < 380 || container.clientWidth < 304 ? 'compact' : 'normal';
+// La casilla horizontal mide 304 × 78. Adaptar su contenedor sin volver a cargar Google.
+function fitWidget() {
+  const width = container.clientWidth;
+  if (!width) return;
+  const ratio = Math.min(1, width / 304);
+  container.style.setProperty('--widget-scale', String(ratio));
+  container.style.setProperty('--widget-height', Math.ceil(78 * ratio) + 'px');
 }
+if ('ResizeObserver' in window) new ResizeObserver(fitWidget).observe(container);
+else window.addEventListener('resize', fitWidget);
 function clearWidget() {
   generation++;
   if (current) {
@@ -73,7 +80,8 @@ async function render() {
     const api = await load();
     if (version !== generation || !active()) return;
     if (current) return current;
-    const key = mode + size();
+    fitWidget();
+    const key = mode;
     let widget = widgets.get(key);
     if (!widget) {
       const host = document.createElement('div');
@@ -84,7 +92,7 @@ async function render() {
       };
       let id;
       try { id = api.render(host, {
-        sitekey: SITE_KEY, theme: 'dark', size: size(), action: mode,
+        sitekey: SITE_KEY, theme: 'dark', size: 'normal', action: mode,
         callback: () => say(''),
         'expired-callback': () => { api.reset(id); say('La verificación venció. Volvé a marcar la casilla.'); },
         'error-callback': () => {
@@ -123,12 +131,6 @@ export function setView(view) {
     requestAnimationFrame(() => render());
   }
 }
-window.addEventListener('resize', () => {
-  if (current && active() && current !== widgets.get(mode + size())) {
-    clearWidget();
-    render();
-  }
-});
 export async function verify(action, email) {
   feedback.textContent = '';
   const widget = current || await render();
