@@ -177,6 +177,10 @@ service cloud.firestore {
 
     // ——— Seguimiento administrativo (sin DNI/dirección/teléfono en claro) ———
     // El documento no debe contener datos sensibles en claro.
+    match /cola_whatsapp/{event}/{path=**} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
     match /seguimiento/{codigo} {
       allow get: if isAdmin();
       allow list: if isAdmin();
@@ -189,8 +193,8 @@ service cloud.firestore {
     // Create: solo Admin SDK (createOrder Function). El cliente ya no escribe pedidos.
     // Get/list: admin o dueño.
     match /pedidos/{id} {
-      allow get: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
-      allow list: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow get: if isAdmin() || isOwner(resource.data.uid);
+      allow list: if isAdmin() || isOwner(resource.data.uid);
 
       // Create denegado al cliente: debe usar la Cloud Function createOrder
       allow create: if isAdmin() && request.resource.data.get('backendVersion', '') != 'pickup-v1';

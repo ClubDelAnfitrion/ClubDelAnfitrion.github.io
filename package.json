@@ -1,0 +1,21 @@
+{
+  "name": "club-anfitrion-sandbox",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "start": "node --env-file-if-exists=.env server/start.js",
+    "test": "node --test test/*.test.js api-gratis/test/*.test.js",
+    "pages": "node scripts/pages.js"
+  },
+  "dependencies": {
+    "cookie-parser": "^1.4.7",
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.6",
+    "jose": "^6.3.1",
+    "mercadopago": "^3.7.0"
+  }
+}

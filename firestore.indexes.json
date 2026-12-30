@@ -3,17 +3,58 @@
     {
       "collectionGroup": "pedidos",
       "queryScope": "COLLECTION",
-      "fields": [{"fieldPath": "uid", "order": "ASCENDING"}, {"fieldPath": "creadoEn", "order": "DESCENDING"}]
+      "fields": [
+        {
+          "fieldPath": "uid",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "creadoEn",
+          "order": "DESCENDING"
+        }
+      ]
     },
     {
       "collectionGroup": "movimientos_puntos",
       "queryScope": "COLLECTION",
-      "fields": [{"fieldPath": "uid", "order": "ASCENDING"}, {"fieldPath": "creadoEn", "order": "DESCENDING"}]
+      "fields": [
+        {
+          "fieldPath": "uid",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "creadoEn",
+          "order": "DESCENDING"
+        }
+      ]
     },
     {
       "collectionGroup": "vouchers_canje",
       "queryScope": "COLLECTION",
-      "fields": [{"fieldPath": "uid", "order": "ASCENDING"}, {"fieldPath": "creadoEn", "order": "DESCENDING"}]
+      "fields": [
+        {
+          "fieldPath": "uid",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "creadoEn",
+          "order": "DESCENDING"
+        }
+      ]
+    },
+    {
+      "collectionGroup": "cola_whatsapp",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "status",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "due",
+          "order": "ASCENDING"
+        }
+      ]
     }
   ],
   "fieldOverrides": []
