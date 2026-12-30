@@ -1,4 +1,4 @@
-const SITE_KEY = 'PEGAR_SITE_KEY_RECAPTCHA_ACA';
+const SITE_KEY = '6LcLSVQuAAAAACvB2600XCd_ieHgrjCaMgtQllUH';
 const endpoint = 'https://club-del-anfitrion-api-8a6f1.netlify.app/.netlify/functions/recaptcha';
 const form = document.getElementById('account-form');
 const feedback = document.getElementById('captcha-error');

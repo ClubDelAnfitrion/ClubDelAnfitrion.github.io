@@ -2,7 +2,7 @@
 
 ## Verificado en el entorno local
 
-- Chromium recorrió los 26 documentos HTML, incluidos la página de la API y el archivo de verificación de Google. Se probaron anchos de 320, 360, 375, 390, 768, 1280 y 1366 px en diferentes recorridos. Las vistas de usuario revisadas no presentaron desplazamiento horizontal de página. El archivo de Google contiene sólo texto de verificación.
+- Chromium recorrió los 26 documentos HTML iniciales, incluidos la página de la API y el archivo de verificación de Google. Se probaron anchos de 320, 360, 375, 390, 768, 1280 y 1366 px en diferentes recorridos. Las vistas de usuario revisadas no presentaron desplazamiento horizontal de página. El archivo de Google contiene sólo texto de verificación.
 - Se revisaron las referencias locales estáticas, los identificadores HTML duplicados, la sintaxis de los scripts externos e integrados, los JSON y los datos estructurados. Se leyeron las cabeceras de 37 imágenes y los datos del video H.264.
 - Acceso en escritorio y móvil con cambio entre registro e ingreso. Se midieron 15 px a cada lado del aviso. Se probó el orden de evaluación, autenticación, guardado de perfil y solicitud del código. Se simularon token vacío, rechazo, caída de red, script bloqueado y falta de clave. En esos casos no se inició la autenticación ni se pidió un código y el botón volvió a estar disponible. Se verificó un reintento correcto y la recuperación desde el enlace sin cargar reCAPTCHA.
 - Con Node se ejecutaron las 14 pruebas de `api-gratis/test/acceso.test.js` sobre el endpoint y la constancia. Pasaron las 14. Para repetirlas desde la raíz, ejecutá `node --test api-gratis/test/acceso.test.js`. Se ensayó además el rechazo de solicitudes de correo sin constancia válida y de un guardado inicial sin verificación.
@@ -14,4 +14,9 @@
 
 - Estas pruebas usaron Chromium con vistas adaptadas y servicios simulados. No se crearon cuentas reales, no se enviaron correos ni notificaciones y no se hicieron compras, reservas o escrituras de producción. Quedan por comprobar la instalación, la cámara y la recepción de avisos en teléfonos físicos, la persistencia entre aperturas y los servicios con las credenciales del titular.
 - La verificación del servidor protege el flujo implementado, el guardado inicial por contraseña y el envío de códigos de acceso. La autenticación de correo y contraseña sigue usando el SDK público de Firebase. Una evaluación propia previa no impone esa política a llamadas externas directas a Firebase Auth. Si necesitás esa garantía, evaluá también la protección propia de Identity Platform según el plan del proyecto.
-- Una consulta pública previa al despliegue devolvió HTTP 200 para la portada, Club, acceso, administración, favicon.ico, robots.txt y sitemap.xml. No se recibió la lista de URL que Search Console reportó como 404. No se cambió el hosting, no se publicó el sitio y no se pidió un nuevo rastreo.
+
+## Seguimiento de publicación
+
+- Google Search Console detectó un único 404 en `/producto`. GitHub Pages ya ofrece la página de transición en esa ruta, sin añadirla al sitemap. Se verificó HTTP 200 para `/producto`, `/producto.html` y `/producto?id=ejemplo`. Se probaron ocho variantes del destino con y sin identificador.
+- Se inició la validación de la corrección en Search Console. El sitemap reenviado aparece como correcto con dos páginas descubiertas. Las inspecciones de la portada y del Club confirmaron que ambas estaban indexadas. Se solicitó la retirada individual de `terminos.html` de los resultados mientras Google vuelve a rastrear la etiqueta `noindex`. La página sigue disponible en el sitio.
+- En la vista previa de Netlify, las acciones `login` y `register` admitieron la solicitud OPTIONS del dominio del Club (204) y rechazaron el envío sin token (400). La vista previa no usa las claves de reCAPTCHA de producción. La prueba completa requiere la publicación conjunta del frontend y las funciones, y una cuenta de prueba controlada.
