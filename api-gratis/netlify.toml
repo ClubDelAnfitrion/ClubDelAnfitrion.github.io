@@ -10,3 +10,16 @@
   from = "/producto"
   to = "/.netlify/functions/compartir-producto"
   status = 200
+
+[[redirects]]
+  from = "/api/mercadopago/process-payment"
+  to = "/.netlify/functions/process-payment"
+  status = 200
+
+[[redirects]]
+  from = "/api/mercadopago/webhook"
+  to = "/.netlify/functions/mp-webhook"
+  status = 200
+
+[functions."mantenimiento"]
+  schedule = "*/5 * * * *"
