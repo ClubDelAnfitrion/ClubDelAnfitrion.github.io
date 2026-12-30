@@ -1,5 +1,14 @@
 const SITE_KEY = '6LcaSVQuAAAAAD8aXswTI3Jmk-I3Ab2OEsJJ6vto';
-const endpoint = 'https://club-del-anfitrion-api-8a6f1.netlify.app/.netlify/functions/recaptcha';
+const primary = 'https://club-del-anfitrion-api-8a6f1.netlify.app/.netlify/functions/recaptcha';
+const temporary = 'https://club-acceso-recaptcha--club-del-anfitrion-api-8a6f1.netlify.app/.netlify/functions/recaptcha';
+let destination;
+function selectServer() {
+  // La rama verifica tokens hasta que se publique la función principal.
+  // Seleccionar el destino antes de enviar el token evita repetirlo.
+  return fetch(primary + '?op=login', { method: 'OPTIONS', signal: AbortSignal.timeout(2500) })
+    .then(response => response.status === 204 ? primary : temporary)
+    .catch(() => temporary);
+}
 const form = document.getElementById('account-form');
 const feedback = document.getElementById('captcha-error');
 const unavailable = 'No se cargó la casilla de Google. Tocá para reintentar. Si sigue fallando, revisá tu conexión o el bloqueador de anuncios.';
@@ -14,6 +23,7 @@ function timeout(promise, ms) {
 
 function load() {
   if (loading) return loading;
+  destination ||= selectServer();
   if (SITE_KEY.startsWith('PEGAR_')) return Promise.reject();
   const tag = document.createElement('script');
   tag.async = true;
@@ -49,7 +59,7 @@ function clearWidget() {
   generation++;
   if (current) {
     current.host.hidden = true;
-    current.api.reset(current.id);
+    // Cada panel conserva su casilla. Solo se consume el token enviado.
     current = null;
   }
   start.hidden = false;
@@ -58,7 +68,7 @@ function clearWidget() {
 async function render() {
   if (!active() || !mode) return;
   const version = generation;
-  start.textContent = 'Cargando verificación…';
+  start.hidden = true;
   try {
     const api = await load();
     if (version !== generation || !active()) return;
@@ -76,10 +86,11 @@ async function render() {
       try { id = api.render(host, {
         sitekey: SITE_KEY, theme: 'dark', size: size(), action: mode,
         callback: () => say(''),
-        'expired-callback': () => say('La verificación venció. Volvé a marcar la casilla.'),
+        'expired-callback': () => { api.reset(id); say('La verificación venció. Volvé a marcar la casilla.'); },
         'error-callback': () => {
           if (current?.host !== host) return;
           clearWidget();
+          api.reset(id);
           feedback.textContent = unavailable;
         }
       }); } catch (error) { host.remove(); throw error; }
@@ -93,25 +104,24 @@ async function render() {
     return widget;
   } catch {
     if (version !== generation) return;
+    start.hidden = false;
     start.textContent = 'Reintentar verificación';
     feedback.textContent = unavailable;
   }
 }
-function prepare(event) {
-  if (!event.isTrusted || !active() || current || event.target.closest('#reset,#captcha-start') || feedback.textContent) return;
-  render();
-}
-for (const type of ['pointerdown', 'keydown', 'input']) form.addEventListener(type, prepare);
 start.addEventListener('click', () => render());
-document.getElementById('modes').addEventListener('click', () => {
-  requestAnimationFrame(() => render());
-});
 export function setView(view) {
-  clearWidget();
+  const next = view === 'registro' ? 'register' : view === 'login' ? 'login' : null;
+  if (next !== mode) clearWidget();
+  mode = next;
   feedback.textContent = '';
-  mode = view === 'registro' ? 'register' : view === 'login' ? 'login' : null;
   document.getElementById('captcha-notice').hidden = !mode;
-  if (mode && loading) requestAnimationFrame(() => render());
+  if (!mode) return;
+  start.hidden = true;
+  if (!current) {
+    load().catch(() => {});
+    requestAnimationFrame(() => render());
+  }
 }
 window.addEventListener('resize', () => {
   if (current && active() && current !== widgets.get(mode + size())) {
@@ -130,6 +140,8 @@ export async function verify(action, email) {
     token = widget.api.getResponse(widget.id);
     if (!token) throw Error();
     message = 'No pudimos conectar con el servicio de verificación del Club. Intentá de nuevo más tarde.';
+    const endpoint = await destination;
+    if (generation !== version) return false;
     const response = await fetch(endpoint + '?op=' + action, {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ token, email }), signal: AbortSignal.timeout(12000)
@@ -146,7 +158,7 @@ export async function verify(action, email) {
     if (version === generation) feedback.textContent = message;
     return false;
   } finally {
-    if (token && current === widget) widget.api.reset(widget.id);
+    if (token) widget.api.reset(widget.id);
   }
 }
 export function accessProof() {

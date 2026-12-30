@@ -2,8 +2,8 @@
 
 La entrega incluye todos los archivos originales por ruta y los nuevos. El ZIP interno se regeneró con el contenido actualizado, sin incluirse a sí mismo. La referencia para la clave pública es la línea 1 de `acceso-recaptcha.js`. Revisá `GUIA-DE-PUBLICACION.md` antes de desplegar.
 
-- **Acceso.** Se usa reCAPTCHA Essentials con casilla oscura y evaluación por puntaje. Se carga por interacción con el formulario o al cambiar de panel. En cada envío se pide un token nuevo y se consulta la función de Netlify. Google recibe el token, la clave pública y la acción esperada. La API comprueba origen, dominio, acción, validez y puntaje. Emite una constancia firmada ligada al correo y al origen, con un plazo de 20 minutos y una ventana de inicio de sesión de dos minutos. El enlace de recuperación abre su propia pantalla. No existe un archivo functions/index.js de autenticación en el proyecto.
-- **Catálogo y Club.** La ficha aparece mediante un fundido sin movimiento desde abajo. Volver al catálogo recupera la posición de lectura. En móvil se priorizan los accesos del Club y las cinco pestañas de socios quedan a la vista. El favicon usa un monograma de alto contraste. Se conservaron los logos internos.
+- **Acceso.** Se usa reCAPTCHA Essentials con casilla oscura y evaluación por puntaje. Se carga automáticamente al mostrar el ingreso o el registro. Cada panel mantiene su casilla y la misma clave pública. Cada envío consume un token único. En cada envío se pide un token nuevo y se consulta la función de Netlify. Google recibe el token, la clave pública y la acción esperada. La API comprueba origen, dominio, acción, validez y puntaje. Emite una constancia firmada ligada al correo y al origen, con un plazo de 20 minutos y una ventana de inicio de sesión de dos minutos. El enlace de recuperación abre su propia pantalla. No existe un archivo functions/index.js de autenticación en el proyecto.
+- **Catálogo y Club.** La ficha aparece mediante un fundido sin movimiento desde abajo. Volver al catálogo recupera la posición de lectura. En móvil se priorizan los accesos del Club y las cinco pestañas de socios quedan a la vista. Se restauró el favicon original y se reservó el dibujo con ADMIN para la app administrativa. Se conservaron los logos internos.
 - **Búsqueda.** El sitemap contiene únicamente la raíz y el Club. Se corrigieron las directivas de indexación de las páginas legales, la descripción del Club y los enlaces de recuperación. La dirección histórica `/producto` se resuelve mediante `producto.html` en GitHub Pages. Lleva al catálogo o conserva el identificador de la ficha y queda fuera del índice. La pantalla de error incluye accesos útiles y reconoce rutas históricas de productos.
 - **Administración.** La app instalada se llama Administración, con iconos propios. Mantiene la sesión local de Firebase donde lo permite el dispositivo y sigue verificando la autorización. Hay filtros para stock bajo y archivados, listado compacto, atajos de ajustes, cámara, optimización de fotos y progreso de transferencia. Se incorporó el envío de avisos que faltaba en la API original.
 - **Retiro del asistente.** Se retiraron la interfaz, administración, consultas, carga remota y lecturas públicas de su configuración. Las rutas antiguas del script y la hoja de estilos quedan inertes para sobrescribir las copias que ya existan al cargar por GitHub web. El antiguo controlador de Cloudflare devuelve 410 al desplegarse. Se conservaron las herramientas de contacto manual y asignación de cupones. Los controles de correo automatizado que dependían de la función de administración ausente se retiraron junto con ese módulo.
@@ -11,7 +11,7 @@ La entrega incluye todos los archivos originales por ruta y los nuevos. El ZIP i
 
 ## Inventario de archivos incluidos en la actualización
 
-### Modificados (34)
+### Modificados (29)
 
 - `404.html`
 - `ACTIVAR-AVISOS.md`
@@ -35,13 +35,8 @@ La entrega incluye todos los archivos originales por ruta y los nuevos. El ZIP i
 - `clubcito.js`
 - `experiencia.css`
 - `experiencia.js`
-- `favicon.ico`
-- `favicon.svg`
 - `firebase-messaging-sw.js`
 - `firestore.rules`
-- `icon-144.png`
-- `icon-48.png`
-- `icon-96.png`
 - `index.html`
 - `privacidad.html`
 - `producto.css`
